@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nails Studio
 
-## Getting Started
+Concept landing page for **Nails Studio**, a fictional nail and lash salon in Balbriggan, Co. Dublin. Designed and built as a portfolio project.
 
-First, run the development server:
+**Stack:** Next.js 16 (static export) · Tailwind CSS 4 · TypeScript · React Three Fiber · Lottie · Cloudflare
 
+## Highlights
+- Scroll-driven Lottie that follows the visitor through the page
+- Shade studio: try polish colours, nail shapes and finishes on an SVG hand and a real-time 3D bottle, then share the look by URL or call to book it
+- Tabbed price list and an interactive bundle discount calculator
+- Custom hand-drawn SVG icon set with draw-on and hover micro-interactions
+- Public design system at `/styleguide` and a project write-up at `/case-study`
+- FAQ and aftercare with `FAQPage` structured data
+- Cookie-free Cloudflare Web Analytics
+- WCAG 2.2 AA, reduced-motion support, Lighthouse targets in `docs/Tech.md`
+
+## Docs (spec-driven)
+| | |
+|---|---|
+| [`docs/PRD.md`](docs/PRD.md) | What and why, requirements with acceptance criteria |
+| [`docs/Tech.md`](docs/Tech.md) | Stack, architecture, implementation details |
+| [`docs/tasks.md`](docs/tasks.md) | Ordered tasks linked to acceptance criteria |
+| [`AGENTS.md`](AGENTS.md) | Rules for AI coding agents |
+| [`docs/ai-prompts.md`](docs/ai-prompts.md) | Prompts used for AI-generated media |
+| [`docs/image-credits.md`](docs/image-credits.md) | Source and licence of every asset |
+
+## Scripts
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm dev        # local dev server
+pnpm build      # static export to out/
+pnpm lint && pnpm typecheck && pnpm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+Nails Studio is a fictional brand. Names, address, phone numbers and reviews are illustrative.

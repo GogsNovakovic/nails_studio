@@ -1,0 +1,257 @@
+# PRD: Nails Studio
+
+> Status: **v1.0** (10 Dec 2026). All docs and all site copy are in English (site copy uses Irish/British spelling).
+> **[ASSUMPTION]** = our best guess, confirm before relying on it. **[TODO]** = waiting on input.
+
+## 1. Summary
+
+A one-page marketing site for **Nails Studio**, a fictional nail, lash and waxing salon in Balbriggan, Co. Dublin, Ireland. This is a **portfolio concept**: it shows design that looks expensive, smart interactions, Lottie and 3D, with top-tier performance and accessibility.
+
+The brand is fictional, but the services, prices and opening hours are modelled on a real local salon so the content feels believable. **The name, address, phone number and reviews are invented**, and no real salon is mentioned anywhere. The footer states clearly that the site is a concept.
+
+No backend, no booking, no payments, no user accounts, no newsletter.
+
+## 2. Brand data
+
+| Field | Value |
+|---|---|
+| Name | **Nails Studio** |
+| Logo | Goran's logo (circle, lotus, "NAILS" in magenta italic + "STUDIO" in grey, hand with polish brush). Originals in `assets-src/logo/`. Will be vectorised to SVG (T0.5) |
+| Town | Balbriggan, Co. Dublin **[ASSUMPTION]** |
+| Address | Fictional, e.g. "Unit 5, Harbour Court, Balbriggan, Co. Dublin" **[ASSUMPTION]** |
+| Phone | Fictional placeholder in `content/studio.ts` **[ASSUMPTION]** |
+| Social | No real accounts. Social links are not shown in the main UI; the footer links to Goran's portfolio instead |
+| Domain | Free Cloudflare subdomain (`*.workers.dev` or `*.pages.dev`) |
+| Opening hours | Mon–Wed 10:00–18:00, Thu–Fri 10:00–19:00, Sat 10:00–18:00, Sun closed |
+| Photos | Unsplash / Pexels or AI-generated only. Goran's 6 reference photos (some from a third-party Instagram) live in `assets-src/reference-only/` and are **style reference only** (almond and coffin shapes, chrome, cat-eye, ombre, neon French, 3D flowers). They are never published |
+
+### 2.1 Price list (€, durations are typical and illustrative)
+
+**Hands** (every hand treatment includes a hot towel and hand cream)
+
+| Service | Price | Time |
+|---|---|---|
+| File & Polish | €20 | 20 min |
+| Manicure | €25 | 30 min |
+| Shellac Manicure | €32 | 45 min |
+| Shellac Polish (no manicure) | €26 | 30 min |
+| BIAB Full Set | €43 | 60 min |
+| BIAB with French Tip | €45 | 75 min |
+| Acrylic Refill, Normal Colour | €40 | 60 min |
+| Acrylic Refill, Shellac | €45 | 75 min |
+| Acrylic Full Set, Normal Colour | €45 | 75 min |
+| Acrylic Full Set, Shellac | €53 | 90 min |
+| French Tip Full Set | €55 | 90 min |
+| Ombre Full Set | €55 | 90 min |
+| Ombre Refill | €45 | 75 min |
+| Overlay | €45 | 60 min |
+| Nail Art | €1–5 per finger | +5 min |
+| Gel / Acrylic Removal | €15 | 20 min |
+| Add-on: French Tips | €5 | +10 min |
+
+**Feet**
+
+| Service | Price | Time |
+|---|---|---|
+| File & Polish | €15 | 20 min |
+| Mini Pedicure | €26 | 30 min |
+| Mini Pedicure with Shellac | €35 | 45 min |
+| Spa Pedicure | €40 | 50 min |
+| Spa Pedicure with Normal Colour | €45 | 60 min |
+| Deluxe Hot Towel Spa Pedicure with Shellac | €50 | 75 min |
+| Men's Deluxe Spa Pedicure | €50 | 60 min |
+| Add-on: French Tips | €5 | +10 min |
+
+**Eyelash Extensions**
+
+| Service | Price | Time |
+|---|---|---|
+| Classic Lashes | €50 | 90 min |
+| Volume Lashes (6D) | €55 | 105 min |
+| Russian Volume (10D) | €60 | 120 min |
+| Russian Volume (14D) | €70 | 120 min |
+| Mega Volume (20D) | €80 | 150 min |
+
+**Waxing & Tinting**
+
+| Service | Price | Time |
+|---|---|---|
+| Eyebrow Wax | €10 | 15 min |
+| Lip Wax | €10 | 10 min |
+| Chin Wax | €10 | 10 min |
+| Underarm Wax | €20 | 15 min |
+| Half Leg Wax | €30 | 30 min |
+| Full Leg Wax | €50 | 45 min |
+| Eyebrow Tint | €10 | 15 min |
+| Eyelash Tint | €15 | 20 min |
+
+**Bundle offers**: 10% off Nails + Feet · 10% off Nails + Lashes · 15% off Nails + Lashes + Feet.
+
+## 3. Goals and success measures
+
+| Goal | Measure |
+|---|---|
+| Visitors call quickly | "Call" visible above the fold and in the mobile sticky bar, tap-to-call |
+| The site looks premium | Blush, magenta and warm grey from the logo, subtle marble texture, modern and restrained |
+| Portfolio "wow" without sacrificing speed | Scroll-linked Lottie, 3D hero video, interactive 3D bottle, interactive SVG icons; Lighthouse mobile ≥ 90 Performance, 100 Accessibility / Best Practices / SEO |
+| Play leads to the main action | Shade studio ends in "Call to book this look" |
+| Portfolio value beyond the page | `/case-study` explains problem, process and decisions; cookie-free analytics shows real visits |
+
+### Non-goals
+Booking, payments, CMS, blog, newsletter, gift cards, multiple languages, real social accounts.
+
+## 4. Audience **[ASSUMPTION]**
+Women (and men, for pedicures) aged 18–55 from Balbriggan and nearby (Skerries, Rush, Laytown), arriving from Google Maps, Instagram or Facebook, almost always on a phone. They want to see the work, the prices, the hours, and then call.
+
+Secondary audience: recruiters and clients reviewing Goran's portfolio, usually on desktop.
+
+## 5. Primary action
+**Call the salon** (tap-to-call to the fictional number). There is no secondary channel.
+
+## 6. Page structure
+
+One page plus two utility routes (`/styleguide`, `/case-study`). From the Lanotte references we borrow **patterns**, not the look:
+
+| Reference | What we take | What we leave |
+|---|---|---|
+| Home One (`/`) | Small eyebrow labels above H2s, alternating image + text split blocks, masonry gallery with labels | Hero slider, blog, newsletter, brand logo strip |
+| Home Five (`?page_id=72`) | Video hero, price list as a clean list (name · dot leader · price) | Dated promotions |
+| Home Nine (`?page_id=81`) | Short hero with 3–4 service cards right below, a standout "% off" banner | Gift cards, booking CTA |
+
+### Sections in order
+
+1. **Header**: SVG logo (simplified header version), anchors (Services, Prices, Offers, Shade studio, Visit), "Call" button. On mobile, a sticky bottom bar: Call · Prices · Hours.
+2. **Hero**: looping 3D-style video (polish bottle on pink marble, a drop falls), headline, subline, CTA "Call to book" + "See prices". Poster image for slow connections and reduced motion. A small pause/play control in the corner.
+3. **Services**: 4 categories (Nails, Feet, Lashes, Waxing) with interactive SVG icons. A click opens the matching price tab.
+4. **Prices**: tabs per category, rows of name · dot leader · price · time, note "Every hand treatment includes a hot towel and hand cream".
+5. **Offers ("Build your bundle")**: pick Nails / Feet / Lashes; when a combination qualifies, the 10% or 15% discount animates in. Note that the discount is applied in the salon.
+6. **Gallery**: licensed or AI-generated nail photos in the styles from the references, masonry, lightbox (keyboard + swipe).
+7. **Shade studio (try a colour)**, on a **dark plum background**: an SVG hand on the left (drawn in the style of the logo hand), an interactive 3D polish bottle on the right (React Three Fiber) that users rotate with mouse or finger. The 3D bottle **matches the hero video bottle** (square glass body, blush-pink cap). Below: the polish palette (swatches as in the design system: circle, name, hex). Choosing a colour paints the nails and the polish in the bottle at the same time, with a short brush-stroke animation. Users also choose nail shape (almond, coffin, square) and finish (gloss, chrome, cat-eye, French). Below the controls: a summary line ("Teal cat-eye · Almond · Gloss") and **"Call to book this look"**. The selection lives in the URL (`?shade=teal-cat-eye&shape=almond&finish=gloss`) so a look can be shared. 3D loads only when the section is near the viewport; the SVG hand works without it.
+8. **The studio**: split block, marble texture, a short story about the ritual (hot towel, hand cream, relaxed atmosphere).
+9. **FAQ & aftercare**: 6–8 real client questions, e.g. "BIAB, gel or acrylic: which is right for me?", "How long does a manicure last?", "How do I remove gel at home without damage?", "How should I care for lash extensions?", "Do I need to book?", "Do you do men's pedicures?". Accessible accordion (`<details>`), plus `FAQPage` JSON-LD.
+10. **Testimonials**: 3–5 **fictional sample reviews** (first name + last initial, service). Covered by the footer note.
+11. **Visit**: opening hours with a live "Open now / Opens at 10:00" label (Europe/Dublin), fictional address, a stylised SVG map of Balbriggan (not a real Google map, because the address does not exist), phone.
+12. **Footer**: logo, contact, © year, links "Design system" and "Case study", link to Goran's portfolio, and the note: *"Nails Studio is a fictional brand. Concept site designed and built by Goran as a portfolio project. Names, address, phone numbers and reviews are illustrative."*
+
+### Scroll-following Lottie (required)
+A nail-themed Lottie follows the visitor through the page. **[PROPOSAL]** A polish brush that paints a thin magenta line down the page as you scroll; at each section the line ends in a small motif (a drop of polish, a lash, a heart). Frame = scroll percentage. Smaller and pinned to the edge on mobile, static with `prefers-reduced-motion`. The animation is **generated from code** by a build script (see Tech §4), not hand-written JSON.
+
+### Icons
+Custom SVG icons, thin (1.25 px stroke), round caps. Every graphic is interactive: the line draws itself on entering the viewport, and there is a micro-motion on hover / tap tied to meaning (a lash blinks, a bottle tilts, wax "pulls"). Details in AGENTS.md.
+
+## 7. Functional requirements and acceptance criteria
+
+Criteria use EARS format (*WHEN / WHILE / IF ... THE SITE SHALL ...*). A requirement is done only when all its acceptance criteria (AC) are verified. Each task in `docs/tasks.md` lists the IDs it covers.
+
+### F1 Navigation
+- **F1.1** WHEN the user clicks a header item THE SITE SHALL scroll smoothly to the section, and the section heading SHALL NOT be hidden under the sticky header.
+- **F1.2** WHILE a section is in the top third of the viewport THE SITE SHALL mark its nav item (`aria-current="true"`).
+- **F1.3** WHILE the viewport is < 768 px wide THE SITE SHALL show the sticky bottom bar (Call · Prices · Hours) without covering content (bottom padding on `main`).
+- **F1.4** IF `prefers-reduced-motion` is set THE SITE SHALL jump without smooth scrolling.
+
+### F2 Call
+- **F2.1** WHEN the user taps any "Call" button THE SITE SHALL open a `tel:` link with the number from `content/studio.ts` in E.164 format.
+- **F2.2** THE SITE SHALL show a call to action without scrolling at 375×667 and at 1440×900.
+
+### F3 Prices
+- **F3.1** THE SITE SHALL show 4 tabs (Nails, Feet, Lashes, Waxing) with every item, price and time from PRD §2.1, none missing or changed.
+- **F3.2** WHEN a tab has focus THE SITE SHALL support Left/Right arrows, Home and End (ARIA tabs pattern).
+- **F3.3** WHEN the user clicks a category card in Services THE SITE SHALL scroll to Prices and activate the matching tab.
+- **F3.4** THE SITE SHALL show Nail Art as "€1–5 per finger".
+
+### F4 Bundle calculator
+- **F4.1** WHEN Nails + Feet or Nails + Lashes is selected THE SITE SHALL show 10%.
+- **F4.2** WHEN all three are selected THE SITE SHALL show 15%.
+- **F4.3** WHEN the selection matches no offer (e.g. Feet + Lashes only, or a single category) THE SITE SHALL show a message saying what to add for a discount, not 0%.
+- **F4.4** The logic in `lib/bundle.ts` is a pure function with tests for all 8 combinations.
+- **F4.5** Discount changes are announced to screen readers (`aria-live="polite"`).
+
+### F5 Gallery
+- **F5.1** WHEN the user clicks an image THE SITE SHALL open a lightbox with focus inside it.
+- **F5.2** WHILE the lightbox is open THE SITE SHALL support ←/→, Esc and swipe, and lock page scroll.
+- **F5.3** WHEN the lightbox closes THE SITE SHALL return focus to the image that opened it.
+- **F5.4** Every image has `alt`, `width`, `height` and an entry in `docs/image-credits.md`.
+
+### F6 Open now
+- **F6.1** WHILE the current Europe/Dublin time is within opening hours THE SITE SHALL show "Open now · until 18:00" (the real closing time for that day).
+- **F6.2** WHILE closed THE SITE SHALL show the next opening, e.g. "Closed · opens Monday 10:00".
+- **F6.3** The static HTML shows only the hours table; the label is added on the client without CLS (reserved space).
+- **F6.4** `lib/hours.ts` has tests for: Sunday, 9:59, 10:00, 17:59, 18:00, and Thursday 18:30.
+
+### F7 Scroll-following Lottie
+- **F7.1** WHEN the user scrolls THE SITE SHALL advance the animation in proportion to scroll progress (0% = first frame, 100% = last).
+- **F7.2** The Lottie does not load before first paint and is not part of LCP.
+- **F7.3** IF `prefers-reduced-motion` is set THE SITE SHALL show the last frame, static.
+- **F7.4** The Lottie never covers text or interactive elements at 375 px and 1440 px (verified by screenshot).
+- **F7.5** `public/lottie/polish-trail.json` is generated by `pnpm lottie` and is reproducible from source.
+
+### F8 Content
+- **F8.1** A `grep` for prices (`€`), the phone number and copy sentences in `components/` returns zero results; everything comes from `content/`.
+- **F8.2** Changing a price in `content/prices.ts` updates the page with no other edits.
+
+### F9 404
+- **F9.1** WHEN the user opens a route that does not exist THE SITE SHALL show an on-brand 404 with a link home and a Call button.
+
+### F10 Shade studio
+- **F10.1** WHEN the user picks a colour THE SITE SHALL, within 500 ms, paint all 5 nails on the SVG hand and the polish in the 3D bottle the same colour.
+- **F10.2** WHEN the user picks a shape (almond, coffin, square) THE SITE SHALL change the shape of all nails without changing the colour.
+- **F10.3** WHEN the user picks a finish (gloss, chrome, cat-eye, French) THE SITE SHALL apply it to the hand and the bottle.
+- **F10.4** Swatches are `<button>` elements with `aria-pressed` and a name; the summary line ("Teal cat-eye · Almond · Gloss") updates and is announced.
+- **F10.5** IF WebGL is unavailable OR reduced motion is set THE SITE SHALL show a static image of the bottle, and the SVG hand still works.
+- **F10.6** The 3D chunk is not downloaded until the section is within 200 px of the viewport (verified in the Network tab).
+- **F10.7** WHEN the selection changes THE SITE SHALL update the URL query (`shade`, `shape`, `finish`) with `history.replaceState`, without adding history entries.
+- **F10.8** WHEN the page opens with valid `shade`, `shape`, `finish` query values THE SITE SHALL restore that look; invalid values fall back to defaults silently.
+- **F10.9** THE SITE SHALL show "Call to book this look" under the summary, linking to `tel:`.
+- **F10.10** The 3D bottle silhouette matches the hero video bottle (square glass body, blush-pink cap), checked side by side by screenshot.
+
+### F11 Styleguide
+- **F11.1** `/styleguide` shows every token from `globals.css` and every shade from `content/shades.ts`; no hex value is typed by hand on that page.
+- **F11.2** It shows the type scale, buttons in default / hover / focus / pressed / disabled states, swatch, tabs, price row, accordion and every icon.
+- **F11.3** The page is `noindex` and linked only from the footer.
+
+### F12 Hero video
+- **F12.1** THE SITE SHALL serve the desktop video (16:9) on landscape / wide screens and the mobile video (9:16) on portrait phones.
+- **F12.2** THE SITE SHALL show a visible pause/play button (keyboard accessible, with an `aria-label` that reflects the state) over the hero video.
+- **F12.3** IF `prefers-reduced-motion` is set OR `navigator.connection.saveData` is true THE SITE SHALL show only the poster and no video is downloaded.
+- **F12.4** The poster is the LCP element and is in the static HTML (no client-side swap that causes CLS).
+
+### F13 FAQ
+- **F13.1** THE SITE SHALL show 6–8 questions as `<details>`/`<summary>` accordions that work without JavaScript.
+- **F13.2** THE SITE SHALL output `FAQPage` JSON-LD generated from `content/faq.ts`.
+
+### F14 Case study
+- **F14.1** `/case-study` explains, in order: the brief, constraints, research (references), design direction, key decisions (stack, video vs real 3D, Shade studio), accessibility and performance results with real Lighthouse numbers, and what would come next.
+- **F14.2** Every number on the page comes from a real measurement, recorded in `content/case-study.ts` with the date measured.
+- **F14.3** Linked from the footer and the README.
+
+### F15 Analytics
+- **F15.1** THE SITE SHALL use Cloudflare Web Analytics (cookie-free), enabled only on the production domain, with no cookie banner needed.
+
+## 8. Non-functional requirements
+
+- **N1 Mobile first**: tested at 375 px; the mobile layout is designed on its own, no horizontal scroll from 320 px up.
+- **N2 Performance**: LCP < 2.5 s on 4G, CLS < 0.05, each hero video file ≤ 2.5 MB, Lottie ≤ 150 KB.
+- **N3 Accessibility**: WCAG 2.2 AA, visible focus, `prefers-reduced-motion` stops video and animation, any motion over 5 s can be paused.
+- **N4 SEO**: metadata, Open Graph, JSON-LD (`NailSalon`, `FAQPage`). **`noindex` by default** because the address and phone are fictional; Goran can switch it on.
+- **N5 Privacy**: no cookies, no trackers; only cookie-free Cloudflare Web Analytics.
+- **N6 Image rights**: own, freely licensed (Unsplash / Pexels licence) or AI-generated only. Every source listed in `docs/image-credits.md`. No photos from real salons.
+- **N7 No AI slop in copy**: all copy comes verbatim from `docs/design-brief.md`; no em dashes and no banned phrases (list in AGENTS.md); every sentence says something concrete about a service, price or experience.
+
+## 9. Phases
+1. Docs (PRD, Tech, tasks, AGENTS) ✓
+2. Two design directions within the logo's identity; Goran picks one
+3. `docs/design-system.md` and `docs/design-brief.md`: tokens, polish palette, typography, components, final English copy
+4. Build: foundations, then static sections, then assets, then motion and 3D
+5. Styleguide, case study, SEO, self-test
+6. Deploy to Cloudflare
+
+## 10. Decisions log
+- 9 Dec: Fictional brand "Nails Studio" with Goran's logo; no real salon is named.
+- 9 Dec: Site is English only. Primary action is calling.
+- 9 Dec: Hero is an AI video loop; real-time 3D lives only in Shade studio.
+- 9 Dec: Logo may be vectorised and cleaned up. Free Cloudflare subdomain.
+- 9 Dec: Photos from third-party Instagram are never published.
+- 10 Dec: Hero video done (Dreamina), desktop and mobile versions.
+- 10 Dec: Added "Book this look" with shareable URL, FAQ, matching 3D bottle, one dark section, service durations, `/case-study`, Cloudflare Web Analytics. The Lottie is generated from code, not built in an editor.
+- 10 Dec: Price list cleaned up (Removal, Shellac Polish, Men's Deluxe Spa Pedicure); prices unchanged.
+- 10 Dec: All docs translated to English.

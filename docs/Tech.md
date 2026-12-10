@@ -1,0 +1,270 @@
+# Tech: Nails Studio
+
+> Status: **v1.0** (10 Dec 2026). Record exact package versions from `package.json` after `create-next-app`.
+
+## 1. Stack
+
+| Area | Choice | Why |
+|---|---|---|
+| Framework | **Next.js 16.x, App Router, `output: "export"`** | Familiar, pure static HTML, and React suits the interactive parts (tabs, bundle calculator, lightbox, Shade studio, Lottie). Strong portfolio signal |
+| Language | **TypeScript** (strict) | Typed price list, shades and studio data |
+| Styling | **Tailwind CSS 4.x**, tokens in `@theme` in `globals.css` | No `tailwind.config.js`, everything in CSS |
+| Fonts | `next/font` (self-hosted) | No layout shift, no runtime calls to Google |
+| Lottie | **`lottie-web` (light SVG player)**, dynamically imported | Small, `goToAndStop(frame)` for scroll-linked playback |
+| 3D | **`three` + `@react-three/fiber` + `@react-three/drei`**, Shade studio only, `next/dynamic` + `ssr: false`, mounted when the section is near the viewport | Real interactive 3D for the portfolio with no impact on LCP |
+| Animation | CSS + `IntersectionObserver` + a small `useScrollProgress` hook | Minimal JS. Add `motion` only if something cannot be done cleanly in CSS (ask first) |
+| Icons | Custom inline SVG React components | No icon library, full control over animation |
+| Images | `sharp` script → AVIF + WebP at several widths, `<picture>` | `next/image` optimisation does not work with static export |
+| Video | `ffmpeg` → WebM (VP9) + MP4 (H.264), no audio | Hero loop |
+| Tests | **Vitest** for `lib/` | Pure logic (hours, bundle, shade URL parsing) |
+| Quality | ESLint, Prettier + `prettier-plugin-tailwindcss`, `tsc --noEmit` | |
+| Package manager | **pnpm** | |
+| Hosting | **Cloudflare** (Workers Static Assets with GitHub integration), free `*.workers.dev` / `*.pages.dev` URL | Cloudflare recommends Workers for new projects; Pages still works for a plain static `out/`. Both free |
+| Analytics | **Cloudflare Web Analytics** (cookie-free beacon) | Real visit numbers for the portfolio, no cookie banner |
+| CI | GitHub Actions: lint, typecheck, test, build on every PR | |
+
+**Why not Astro?** Astro would ship even less JS and would be a fine choice, but this site has many interactive components and Next.js is already familiar. The speed difference is small as long as everything stays a Server Component except the interactive islands.
+
+## 2. Architecture
+
+Static one-page site plus `/styleguide` and `/case-study`. No API routes, no server, no database. All content lives in `content/`; components only render it.
+
+```
+nails-studio/
+├─ AGENTS.md               # rules for AI agents (source of truth)
+├─ CLAUDE.md               # contains only: @AGENTS.md
+├─ app/
+│  ├─ layout.tsx           # <html lang="en-IE">, fonts, metadata, JSON-LD, noindex flag, analytics beacon
+│  ├─ page.tsx             # composes sections in order
+│  ├─ styleguide/page.tsx  # public design system
+│  ├─ case-study/page.tsx  # portfolio case study
+│  ├─ not-found.tsx
+│  ├─ globals.css          # @import "tailwindcss"; @theme tokens
+│  ├─ sitemap.ts
+│  ├─ robots.ts
+│  └─ opengraph-image.png
+├─ components/
+│  ├─ layout/              # Header, MobileActionBar, Footer
+│  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Testimonials, Visit
+│  ├─ shade/               # ShadeProvider, NailHand, ShadePicker, ShapePicker, FinishPicker, LookSummary
+│  ├─ three/               # PolishBottleScene, PolishBottle (procedural model)
+│  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause
+│  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
+│  └─ ui/                  # Button, Container, Eyebrow, Tabs, Lightbox, PriceRow, Accordion, Swatch, MarbleBg
+├─ content/
+│  ├─ studio.ts            # name, address, phone, hours, geo, portfolio link
+│  ├─ prices.ts            # price list by category, with durations (PRD §2.1)
+│  ├─ offers.ts            # bundle rules (nails+feet 10, nails+lashes 10, all three 15)
+│  ├─ gallery.ts           # images + alt + labels
+│  ├─ shades.ts            # polish palette: id, name, hex, metalness, roughness
+│  ├─ faq.ts               # questions and answers
+│  ├─ testimonials.ts      # fictional sample reviews
+│  ├─ case-study.ts        # case study text + measured numbers with dates
+│  └─ copy.ts              # all other English copy from design-brief.md, verbatim
+├─ lib/
+│  ├─ hours.ts             # isOpenNow(), nextOpening() in Europe/Dublin
+│  ├─ bundle.ts            # getDiscount(selection) → 0 | 10 | 15 + hint
+│  ├─ look.ts              # parseLook(searchParams), serializeLook(look)
+│  ├─ links.ts             # tel:
+│  └─ schema.ts            # NailSalon + FAQPage JSON-LD from content/
+├─ public/
+│  ├─ images/              # optimised output of the images script
+│  ├─ video/               # hero-desktop.*, hero-mobile.* (done)
+│  └─ lottie/              # polish-trail.json (generated)
+├─ assets-src/             # originals (gitignored): hero/, logo/, reference-only/ (NEVER publish)
+├─ scripts/
+│  ├─ optimize-images.mjs
+│  ├─ build-lottie.mjs     # generates public/lottie/polish-trail.json
+│  └─ encode-video.sh      # seamless loop with crossfade + WebM/MP4
+├─ docs/
+│  ├─ PRD.md
+│  ├─ Tech.md
+│  ├─ tasks.md             # task order, each task linked to PRD acceptance criteria
+│  ├─ ai-prompts.md        # prompts for Higgsfield / Dreamina
+│  ├─ design-system.md     # tokens, polish palette, components (T0.3)
+│  ├─ design-brief.md      # layout and final copy (T0.4)
+│  └─ image-credits.md     # source and licence of every asset
+├─ .github/workflows/ci.yml
+├─ next.config.ts
+└─ package.json
+```
+
+### Server vs client components
+Everything is a Server Component by default. `"use client"` only for:
+
+- `Header` (active nav item), `MobileActionBar`
+- `Hero` video controller (source choice, pause/play)
+- `Tabs` (Prices), `Offers` calculator, `Lightbox`
+- `VisitStatus` (Open now)
+- `ShadeProvider`, `NailHand`, `ShadePicker`, `ShapePicker`, `FinishPicker`, `LookSummary`
+- `PolishBottleScene`
+- `ScrollLottie`, `Reveal`, `DrawOnView`
+
+The FAQ accordion uses native `<details>` and stays a Server Component.
+
+## 3. Key configuration
+
+### next.config.ts
+```ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  output: "export",
+  images: { unoptimized: true },
+  trailingSlash: true,
+};
+
+export default nextConfig;
+```
+
+### Tokens (placeholders until the design system, T0.3)
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-blush-50: #fbf6f5;    /* page background, never pure #fff */
+  --color-marble-200: #f1dfe1;  /* marble veins */
+  --color-magenta-600: #b8235a; /* logo magenta, accents and CTA only */
+  --color-plum-950: #2a1420;    /* the one dark section (Shade studio) */
+  --color-ink-900: #2b1d22;     /* text, never pure #000 */
+  --color-stone-500: #6e6466;   /* warm grey from "STUDIO" in the logo */
+  --font-display: var(--font-serif);
+  --font-body: var(--font-sans);
+}
+```
+
+### Environment variables
+| Variable | Default | Use |
+|---|---|---|
+| `NEXT_PUBLIC_INDEXABLE` | `false` | When `false`, `robots.ts` returns `disallow: "/"` and `layout.tsx` sets `robots: { index: false }` |
+| `NEXT_PUBLIC_CF_BEACON_TOKEN` | empty | When set, `layout.tsx` adds the Cloudflare Web Analytics beacon via `next/script` (`strategy="afterInteractive"`). Set only in the production environment |
+
+## 4. Scroll-following Lottie
+
+- **Generated from code.** `scripts/build-lottie.mjs` (plain Node, no dependencies) writes `public/lottie/polish-trail.json`. It builds shape layers: one long brush path with an animated **trim path** (the painted line), a small brush/bottle head that follows the path end, and per-section motifs (drop, lash, heart) that scale in at set frames. Colours come from a small constants block that mirrors the tokens.
+- `pnpm lottie` regenerates it. The JSON is committed so the build does not depend on the script.
+- Target ≤ 150 KB, 2–3 colours, 30 fps, around 300 frames.
+- Preview: open the JSON in the LottieFiles web previewer or any Lottie viewer to check it before wiring.
+- `ScrollLottie` loads with `next/dynamic` and `ssr: false`, after first paint.
+- Frame = `scrollY / (scrollHeight - innerHeight) * totalFrames`, updated in `requestAnimationFrame` from a `passive: true` scroll listener.
+- `prefers-reduced-motion: reduce` → show the last frame, no animation.
+- `aria-hidden="true"`, `pointer-events: none`, positioned in a side gutter that content never uses.
+
+## 5. Interactive SVG icons
+
+- `viewBox="0 0 48 48"`, `stroke="currentColor"`, `stroke-width="1.25"`, `stroke-linecap="round"`, `fill="none"`, `vector-effect="non-scaling-stroke"`.
+- Draw on entry: `pathLength="1"` + `stroke-dasharray: 1; stroke-dashoffset: 1 → 0` via a class that `DrawOnView` adds.
+- Hover / focus / tap micro-motions in CSS (`group-hover`, `group-focus-visible`), max 400 ms, `transform` and `opacity` only.
+- Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
+
+## 6. Shade studio
+
+### State
+`ShadeProvider` (React context) holds `{ shade, shape, finish }`. `NailHand`, `PolishBottleScene` and `LookSummary` read it, so one click updates all of them. No external state library.
+
+### URL sync ("Book this look")
+- `lib/look.ts`: `parseLook(params)` validates against `content/shades.ts` and the allowed shapes and finishes, falling back to defaults; `serializeLook(look)` builds the query string. Both are unit tested.
+- On mount, `ShadeProvider` reads `window.location.search` inside `useEffect` (not `useSearchParams`, which would force a Suspense boundary and a client render of the section in a static export).
+- On change, it calls `history.replaceState` (no new history entries, no scroll jump).
+- `LookSummary` shows "Teal cat-eye · Almond · Gloss" in an `aria-live="polite"` region and a "Call to book this look" button (`tel:`).
+
+### SVG hand (`NailHand`)
+- Hand-drawn hand in the style of the logo, thin line; each nail is its own `<path>` with `fill="var(--nail-color)"`.
+- Nail shape (almond / coffin / square) is three path variants per nail, swapped with a short crossfade.
+- Finishes as SVG `<defs>`: gloss = linear gradient + white highlight, chrome = multi-stop grey gradient, cat-eye = radial gradient with a light band that follows the pointer, French = white tip via `mask`.
+- Colour change: CSS variable `--nail-color` with `transition: fill 400ms`, then a "brush stroke" (a mask that grows from cuticle to tip, 500 ms).
+- Works without WebGL and renders on the server with the default colour.
+
+### Polish palette
+10 shades inspired by the references: Blush Nude, Magenta (brand), Cherry, Teal Cat-eye, Midnight Black, Chrome Silver, Neon Pink, Peach Ombre, Lilac French, Sky French. Exact hex values in `docs/design-system.md` and `content/shades.ts`. The `Swatch` component is shared by Shade studio and `/styleguide`.
+
+### Interactive 3D bottle
+- **Model:** procedural, no external `.glb`. It **matches the hero video bottle**: square glass body with rounded vertical edges (`RoundedBox` or an extruded rounded rectangle), short threaded neck (stacked thin tori or a lathe profile), tall cylindrical blush-pink cap. Polish inside as a slightly smaller rounded box. Reference frames: `public/video/hero-desktop-poster.jpg`.
+- **Materials:** glass `MeshPhysicalMaterial` (`transmission`, `thickness`, `ior ≈ 1.5`), polish with variable `color`, `metalness`, `roughness`, `clearcoat`. Chrome and cat-eye are presets in `content/shades.ts`.
+- **Interaction:** `OrbitControls` (no zoom, no pan, limited polar angle), gentle auto-rotate until the user interacts. A swatch click lerps the colour over 400 ms.
+- **Lighting:** small local HDR (≤ 300 KB) or `Lightformer` lights, no CDN.
+- **Background:** the section is dark plum, so the glass and polish read clearly.
+- **Performance:** `IntersectionObserver` mounts `<Canvas>` when the section is 200 px from the viewport and pauses rendering (`frameloop="demand"`) when off-screen; `dpr={[1, 1.75]}`. Target ≤ 250 KB gzip for the whole 3D chunk.
+- **Fallback:** static render of the bottle (AVIF) for `prefers-reduced-motion`, low-end devices or no WebGL. Swatches then tint it via CSS or switch to pre-rendered images.
+- **Accessibility:** canvas is `aria-hidden`; all meaning is in the swatch buttons and `LookSummary`.
+
+### Design system (`/styleguide`)
+- Modelled on Goran's example sheet (Brand Colors, Typography, Buttons, Inputs), adapted to this brand: brand colours, semantic colours, polish palette, type scale (Display, H1–H3, Body, Small, Caption with size / line-height), buttons (primary, secondary, icon; default / hover / focus / pressed / disabled), swatch, tabs, chip, price row, accordion, icons.
+- Source of truth is the tokens in `globals.css`; the page only displays them, nothing duplicated.
+- `noindex`, linked only from the footer.
+
+## 7. Images and video
+
+- Originals in `assets-src/` (`reference-only/` is never processed or published). `pnpm images` generates 480 / 768 / 1200 / 1920 px AVIF + WebP and strips EXIF/GPS.
+- **The hero video is done** (Dreamina, 10 Dec 2026) and already in `public/video/`:
+
+| File | Format | Size |
+|---|---|---|
+| `hero-desktop.webm` / `.mp4` | 1920×1080, 30 fps, 5.2 s loop | 0.27 / 0.69 MB |
+| `hero-desktop-poster.jpg` | first frame | 84 KB |
+| `hero-mobile.webm` / `.mp4` | 720×1280, 30 fps, 5.3 s loop | 0.20 / 0.37 MB |
+| `hero-mobile-poster.jpg` | first frame | 49 KB |
+
+- **Markup:** the poster is a `<picture>` in the static HTML (`<source media="(orientation: portrait) and (max-width: 767px)">` for mobile), so it is the LCP element with no CLS. The `Hero` client component then chooses the desktop or mobile video via `matchMedia` and places the `<video autoplay muted loop playsinline preload="none">` over the poster, fading in on `canplay`. `<source media>` on `<video>` is not reliable across browsers, hence the client choice.
+- **Skip video entirely** when `prefers-reduced-motion: reduce` or `navigator.connection?.saveData` is true. No video bytes are downloaded.
+- **Pause/play button:** bottom corner of the hero, 44×44 px hit area, icon swaps Play/Pause, `aria-label` "Pause background video" / "Play background video". Required because the loop runs for more than 5 seconds (WCAG 2.2.2).
+- **Composition:** desktop has the bottle on the left and empty space on the right for the headline; mobile has the bottle in the top half and marble with reflection below, so the headline and CTA sit in the lower half. Measure text contrast against the actual frames.
+- **Loop:** the original ending (a pool of polish) crossfades into the start over the last 0.8 s. The process is in `scripts/encode-video.sh`; originals are in `assets-src/hero/`.
+
+## 8. Quality targets
+
+| Measure | Target |
+|---|---|
+| Lighthouse mobile | ≥ 90 Performance, 100 Accessibility, 100 Best Practices, 100 SEO (except the noindex warning) |
+| LCP | < 2.5 s (4G) |
+| CLS | < 0.05 |
+| Client JS | < 120 KB gzip initial; 3D chunk ≤ 250 KB gzip, loaded later |
+| Contrast | WCAG 2.2 AA, measured |
+
+## 9. Scripts
+
+```json
+{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "npx serve out",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "images": "node scripts/optimize-images.mjs",
+    "lottie": "node scripts/build-lottie.mjs",
+    "video": "bash scripts/encode-video.sh"
+  }
+}
+```
+
+## 10. Git, CI, deploy
+
+- `main` is always deployable; work on `feat/*` branches, PR into `main`, Conventional Commits.
+- CI: `pnpm install --frozen-lockfile` → `lint` → `typecheck` → `test` → `build`.
+- Cloudflare: connect the GitHub repo, build command `pnpm build`, output `out/`. Preview deployment for every PR. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in production only.
+
+## 11. Setup (VS Code)
+
+The `nails-studio-starter.zip` package already contains `AGENTS.md`, `CLAUDE.md`, `README.md`, `.gitignore`, `docs/`, `scripts/`, `public/video/` and `assets-src/`.
+
+```bash
+# 1. new Next.js project
+pnpm create next-app@latest nails-studio --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*"
+cd nails-studio
+
+# 2. unzip the package OVER the project (replace README.md and .gitignore when asked)
+unzip -o ../nails-studio-starter.zip -d .
+
+# 3. check
+pnpm dev
+
+# 4. first commit and GitHub
+git add . && git commit -m "docs: add spec, agent rules and hero video"
+git remote add origin git@github.com:<your-user>/nails-studio.git
+git push -u origin main
+```
+
+Then in Claude Code: *"Read AGENTS.md and docs/tasks.md and propose a plan for T0.2."*

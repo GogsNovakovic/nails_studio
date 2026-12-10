@@ -1,3 +1,147 @@
+# AGENTS.md
+
+Instructions for AI agents (Claude Code and others) working in this repo. `CLAUDE.md` contains only `@AGENTS.md`, so this file is the single source of truth.
+
+## The project in one paragraph
+
+A static one-page site for **Nails Studio**, a fictional nail and lash salon in Balbriggan (Co. Dublin), built as a portfolio concept: Next.js 16 static export, Tailwind 4, TypeScript, no backend and no booking. The visitor's primary action is **calling the salon**. The name, address, phone and reviews are fictional; never mention any real salon.
+
+## Spec-driven workflow (required)
+
+Order of sources of truth: `docs/PRD.md` (what, acceptance criteria F*/N*) → `docs/Tech.md` (how) → `docs/design-system.md` and `docs/design-brief.md` (look and copy) → `docs/tasks.md` (order).
+
+1. **Work only on a task from `docs/tasks.md`.** Mark it `[~]` when you start and `[x]` when done.
+2. **Write a short plan before any code** (3–6 points): which files, which ACs, how you will verify them. Wait for Goran's "ok" on tasks from Phase 2 onwards.
+3. **Do not invent what the spec does not say.** If a requirement, copy or value is missing, stop and ask, or propose a spec change. Never fill gaps by guessing.
+4. **One task = one branch = one PR.** No drive-by "improvements" outside the scope.
+5. **PR description** contains: task ID, the list of ACs, and for each one how it was verified (test, screenshot, manual).
+6. **When the spec changes**, update the document in `docs/` first, then the code.
+7. No code until T0.3 and T0.4 are approved.
+
+## Language
+
+- Docs, code, comments and commit messages are in English.
+- **All site copy is Irish/British English.** `lang="en-IE"`, British spelling (colour, centre), prices formatted `€25`.
+
+## Commands
+
+```bash
+pnpm dev          # local server
+pnpm build        # static export to out/
+pnpm preview      # serve out/
+pnpm lint
+pnpm typecheck
+pnpm test         # Vitest (lib/), from T1.4
+pnpm images       # optimise images from assets-src/
+pnpm lottie       # regenerate public/lottie/polish-trail.json
+pnpm video        # encode hero video
+```
+
+`pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` must pass before every commit.
+
+## Structure: what goes where
+
+- `content/*.ts`: **all** content (prices, durations, hours, phone, FAQ, testimonials, copy). Components never contain hard-coded prices, numbers or sentences.
+- `components/sections/`: one file per section, in PRD order.
+- `components/shade/`: Shade studio state and SVG hand.
+- `components/three/`: 3D only.
+- `components/icons/`: custom SVG icons as React components.
+- `components/motion/`: `ScrollLottie`, `Reveal`, `DrawOnView`.
+- `lib/`: pure functions (`hours.ts`, `bundle.ts`, `look.ts`, `schema.ts`, `links.ts`) with unit tests.
+
+## Hard rules
+
+1. **No server.** No API routes, server actions, middleware or anything that does not work with `output: "export"`.
+2. **Server Components by default.** `"use client"` only for the components listed in `Tech.md` §2.
+3. **Copy ships verbatim** from `docs/design-brief.md` into `content/`. Do not paraphrase or write new sentences. If copy is missing, put `TODO(copy)` and say so.
+4. **Only invent what the PRD allows:** name, address, phone, durations and sample reviews. No invented awards, certificates, real brand logos or statistics ("1000+ happy clients").
+5. **Prices and data only from `content/`** (PRD §2). Never change prices.
+6. **The fictional-brand note** stays in the footer, and `noindex` stays until Goran says otherwise.
+7. **No em dashes (—)** in site copy. Use a comma or a full stop.
+8. **No new packages without asking.** Read `package.json` first, then ask Goran. Already approved in the spec: `lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier-plugin-tailwindcss`.
+9. **Images:** Goran's own, Unsplash / Pexels (licence allows commercial use) or AI-generated only. Record every third-party or AI asset in `docs/image-credits.md` (URL, author, licence). Never images from Google or real salons.
+10. **Never pure `#000` or `#fff`.** Use tokens from `globals.css`.
+
+## Design rules
+
+- **Identity:** from Goran's logo (`assets-src/logo/`): blush pink, magenta, warm grey, lotus motif, hand with polish. Marble as a subtle background texture, magenta only for accents, links and CTAs. None of the gradients or glow from the AI-generated logo; everything clean and thin.
+- **One dark section:** Shade studio sits on deep plum so glass and polish stand out. Every other section is light.
+- **Signature:** the scroll-following Lottie (polish brush painting a line through the page). The 3D bottle is the second peak, but only inside its section. Everything else is quieter.
+- **No two adjacent sections share a skeleton** (e.g. eyebrow + heading + card grid twice in a row).
+- **Mobile is its own design**, not a squeezed desktop. Test at 375 px. Sticky bottom bar (Call · Prices · Hours) on mobile only.
+- **References (Lanotte):** we take patterns (eyebrow labels, image + text split blocks, price list with dot leaders, masonry gallery, video hero), not their look or content.
+
+## SVG icons
+
+- Draw them yourself, by hand. Do not copy from libraries.
+- `viewBox="0 0 48 48"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.25"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, `vector-effect="non-scaling-stroke"`.
+- As few paths as possible, elegant curves, optically balanced at 24, 32 and 48 px.
+- Every icon accepts `className` and `animated?: boolean`.
+- **Interaction (required wherever there is a graphic):**
+  - on entering the viewport: the line draws itself (`pathLength="1"`, `stroke-dashoffset` 1 → 0, 600–900 ms, ease-out, 80 ms stagger);
+  - hover / focus-visible / tap: one meaningful micro-motion tied to the icon (a lash blinks, a bottle tilts and drips, a brush makes a stroke, the clock hand moves, the pin hops);
+  - only `transform`, `opacity`, `stroke-dashoffset`; ≤ 400 ms.
+- Set: Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause.
+
+## Lottie
+
+- `public/lottie/polish-trail.json` is **generated** by `scripts/build-lottie.mjs` (`pnpm lottie`). Edit the script, never the JSON by hand. Commit both.
+- ≤ 150 KB, colours mirror the tokens, shape layers and trim paths only, no images or fonts inside the JSON.
+- Loaded lazily (`next/dynamic`, `ssr: false`), scroll-linked via `requestAnimationFrame`.
+- `prefers-reduced-motion` → static last frame. `aria-hidden="true"`, `pointer-events: none`.
+- Never covers text or buttons; on mobile it sits at the screen edge and is narrower.
+
+## Shade studio and design system
+
+- One source of colour: tokens in `app/globals.css` + the polish palette in `content/shades.ts`. Never a hex in a component.
+- `ShadeProvider` is the only state for colour, shape and finish; `NailHand`, `LookSummary` and the 3D bottle only read it.
+- URL sync uses `lib/look.ts` and `history.replaceState`; invalid query values fall back to defaults silently.
+- "Call to book this look" is always visible under the summary.
+- Every new component or token also appears on `/styleguide` right away.
+- `assets-src/reference-only/` holds third-party photos: look at them for style only, never copy them into `public/`.
+
+## 3D (Shade studio)
+
+- Only in `components/three/`, never in the hero (the hero is a video).
+- The bottle matches the hero video bottle (square body, blush-pink cap). Compare against `public/video/hero-desktop-poster.jpg`.
+- Lazy mount, paused when off-screen, static fallback. Details in `Tech.md` §6.
+- Polish colours only from `content/shades.ts`.
+
+## Hero video
+
+- Poster `<picture>` in static HTML is the LCP element; the video fades in over it.
+- Desktop or mobile source chosen on the client; no video at all with reduced motion or save-data.
+- Visible pause/play button is required (WCAG 2.2.2).
+
+## Motion in general
+
+- Animation is added **last**, after layout and typography are done.
+- Subtle: fade + 8–16 px offset, 500–700 ms. No bounce.
+
+## Accessibility and quality (definition of done)
+
+- [ ] Semantic landmarks (`header`, `nav`, `main`, `footer`), one `h1`, correct heading order
+- [ ] Visible focus on everything interactive, the whole page works with the keyboard alone
+- [ ] Price tabs follow the ARIA tabs pattern, lightbox has a focus trap and `Esc`
+- [ ] Contrast measured (AA), not guessed, including text over the hero video frames
+- [ ] `prefers-reduced-motion` checked
+- [ ] Every image has `width`/`height` and a meaningful English `alt`
+- [ ] Screenshots at 1440 px and 375 px reviewed before handing over
+- [ ] Lighthouse mobile meets the targets in `Tech.md` §8
+- [ ] Every AC of the task verified and listed in the PR
+- [ ] No em dashes or AI phrases in copy. Banned: "elevate", "unleash", "seamless", "nestled", "look no further", "indulge", "pamper yourself", "transform your look", "where beauty meets", "experience the difference", "we pride ourselves", "state-of-the-art", "your one-stop", "take your nails to the next level"
+- [ ] No generic AI look: purple gradients, glassmorphism cards everywhere, three identical cards with an icon in a circle, emoji as icons, centred text in every section
+
+## Git
+
+- Branches `feat/*`, `fix/*`, `chore/*`, PR into `main`, never push straight to `main`.
+- Conventional Commits: `feat(prices): add tabbed price list`.
+- Never commit `assets-src/`, `.env*`, `out/`.
+
+## When unsure
+
+Ask Goran briefly, with 2–3 options and a recommendation. Do not invent data beyond what the PRD allows.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
