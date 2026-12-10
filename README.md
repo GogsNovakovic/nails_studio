@@ -21,6 +21,7 @@ Concept landing page for **Nails Studio**, a fictional nail and lash salon in Ba
 | [`docs/Tech.md`](docs/Tech.md) | Stack, architecture, implementation details |
 | [`docs/tasks.md`](docs/tasks.md) | Ordered tasks linked to acceptance criteria |
 | [`AGENTS.md`](AGENTS.md) | Rules for AI coding agents |
+| [`docs/agents-playbook.md`](docs/agents-playbook.md) | Agent team, ownership and prompts |
 | [`docs/ai-prompts.md`](docs/ai-prompts.md) | Prompts used for AI-generated media |
 | [`docs/image-credits.md`](docs/image-credits.md) | Source and licence of every asset |
 

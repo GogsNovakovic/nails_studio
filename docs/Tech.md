@@ -16,7 +16,7 @@
 | Icons | Custom inline SVG React components | No icon library, full control over animation |
 | Images | `sharp` script → AVIF + WebP at several widths, `<picture>` | `next/image` optimisation does not work with static export |
 | Video | `ffmpeg` → WebM (VP9) + MP4 (H.264), no audio | Hero loop |
-| Tests | **Vitest** for `lib/` | Pure logic (hours, bundle, shade URL parsing) |
+| Tests | **Vitest** for `lib/`, **Playwright** + `@axe-core/playwright` for end-to-end and accessibility, `lighthouse` CLI for audits | Pure logic unit tests; AC verification in a real browser |
 | Quality | ESLint, Prettier + `prettier-plugin-tailwindcss`, `tsc --noEmit` | |
 | Package manager | **pnpm** | |
 | Hosting | **Cloudflare** (Workers Static Assets with GitHub integration), free `*.workers.dev` / `*.pages.dev` URL | Cloudflare recommends Workers for new projects; Pages still works for a plain static `out/`. Both free |
@@ -32,6 +32,8 @@ Static one-page site plus `/styleguide` and `/case-study`. No API routes, no ser
 ```
 nails-studio/
 ├─ AGENTS.md               # rules for AI agents (source of truth)
+├─ .claude/agents/         # subagent definitions (see docs/agents-playbook.md)
+├─ e2e/                    # Playwright tests (qa-engineer)
 ├─ CLAUDE.md               # contains only: @AGENTS.md
 ├─ app/
 │  ├─ layout.tsx           # <html lang="en-IE">, fonts, metadata, JSON-LD, noindex flag, analytics beacon
@@ -69,6 +71,8 @@ nails-studio/
 │  └─ schema.ts            # NailSalon + FAQPage JSON-LD from content/
 ├─ public/
 │  ├─ images/              # optimised output of the images script
+│  ├─ _headers             # Cloudflare security and cache headers
+│  ├─ brand/               # logo.svg, logo-mark.svg (T0.5)
 │  ├─ video/               # hero-desktop.*, hero-mobile.* (done)
 │  └─ lottie/              # polish-trail.json (generated)
 ├─ assets-src/             # originals (gitignored): hero/, logo/, reference-only/ (NEVER publish)
@@ -80,6 +84,7 @@ nails-studio/
 │  ├─ PRD.md
 │  ├─ Tech.md
 │  ├─ tasks.md             # task order, each task linked to PRD acceptance criteria
+│  ├─ agents-playbook.md   # agent roles, ownership, loop, prompts
 │  ├─ ai-prompts.md        # prompts for Higgsfield / Dreamina
 │  ├─ design-system.md     # tokens, polish palette, components (T0.3)
 │  ├─ design-brief.md      # layout and final copy (T0.4)
@@ -232,6 +237,7 @@ export default nextConfig;
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "e2e": "playwright test",
     "format": "prettier --write .",
     "images": "node scripts/optimize-images.mjs",
     "lottie": "node scripts/build-lottie.mjs",

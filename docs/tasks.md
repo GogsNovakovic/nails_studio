@@ -3,61 +3,63 @@
 > Spec-driven flow: **PRD.md** (what and why, acceptance criteria) → **Tech.md** (how) → **design-system.md / design-brief.md** (look and copy) → **this file** (order of work).
 > Rules: one task = one branch = one PR. A task is done when every listed AC is verified and `lint`, `typecheck`, `test` and `build` pass. A task never grows beyond its scope; new work is added here as a new task.
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done
+> Owners: **DL** design-lead · **FE** frontend-engineer · **MO** motion-3d-engineer · **QA** qa-engineer · **SEC** security-compliance · every build task is then checked by QA + spec-reviewer (see `docs/agents-playbook.md`).
 
 ## Phase 0: Specification (before any code)
 
 - [x] **T0.1** PRD, Tech, tasks, AGENTS, ai-prompts (English)
-- [ ] **T0.2** Two design directions within the logo's identity; Goran picks one
+- [ ] **T0.2** [DL] Two design directions within the logo's identity; Goran picks one
   Done when: Goran has picked a direction.
-- [ ] **T0.3** `docs/design-system.md`: tokens (hex), polish palette (10 shades with hex, metalness, roughness), type scale, spacing, radii, shadows, button states, the dark plum section palette
+- [ ] **T0.3** [DL] `docs/design-system.md`: tokens (hex), polish palette (10 shades with hex, metalness, roughness), type scale, spacing, radii, shadows, button states, the dark plum section palette
   Done when: contrast of every text/background pair is measured (AA) and Goran approves.
-- [ ] **T0.4** `docs/design-brief.md`: layout of every section (desktop and mobile separately), **all English copy in final form** (including FAQ answers, fictional testimonials, case-study outline), image plan, motion plan
+- [ ] **T0.4** [DL] `docs/design-brief.md`: layout of every section (desktop and mobile separately), **all English copy in final form** (including FAQ answers, fictional testimonials, case-study outline), image plan, motion plan
   Done when: copy passes the copy sweep with no hits and Goran approves. **No code before this.**
-- [ ] **T0.5** Vectorised logo (`logo.svg`, `logo-mark.svg` for header and favicon)
+- [ ] **T0.5** [DL] Vectorised logo (`logo.svg`, `logo-mark.svg` for header and favicon)
 
 ## Phase 1: Foundations
 
-- [ ] **T1.1** `create-next-app`, `output: "export"`, Prettier, CI workflow · *Tech §3, §10*
+- [ ] **T1.1** [FE] `create-next-app`, `output: "export"`, Prettier, CI workflow · *Tech §3, §10*
   Done when: CI is green on an empty page and `out/` is generated.
-- [ ] **T1.2** Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
-- [ ] **T1.3** `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
-- [ ] **T1.4** Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts` with tests · *F4.4, F6.4, F10.8*
-- [ ] **T1.5** Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link · *F1.3, F2.1, N3*
+- [ ] **T1.2** [FE] Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
+- [ ] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
+- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts` with tests · *F4.4, F6.4, F10.8*
+- [ ] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link · *F1.3, F2.1, N3*
 
 ## Phase 2: Sections (static, no animation)
 
-- [ ] **T2.1** Hero with poster `<picture>` (video comes in T4.2) · *F2.2, F12.4*
-- [ ] **T2.2** Services with icons (static) · *F3.3*
-- [ ] **T2.3** Prices with ARIA tabs and durations · *F3.1–F3.4*
-- [ ] **T2.4** Offers / Build your bundle · *F4.1–F4.5*
-- [ ] **T2.5** Gallery + lightbox · *F5.1–F5.4*
-- [ ] **T2.6** Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet) · *F10.1–F10.4, F10.7–F10.9*
-- [ ] **T2.7** The studio
-- [ ] **T2.8** FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
-- [ ] **T2.9** Testimonials
-- [ ] **T2.10** Visit: hours, Open now, SVG map · *F6.1–F6.3*
-- [ ] **T2.11** 404 · *F9.1*
-- [ ] **T2.12** Navigation: scroll-spy and smooth scroll · *F1.1, F1.2, F1.4*
+- [ ] **T2.1** [FE] Hero with poster `<picture>` (video comes in T4.2) · *F2.2, F12.4*
+- [ ] **T2.2** [FE] Services with icons (static) · *F3.3*
+- [ ] **T2.3** [FE] Prices with ARIA tabs and durations · *F3.1–F3.4*
+- [ ] **T2.4** [FE] Offers / Build your bundle · *F4.1–F4.5*
+- [ ] **T2.5** [FE] Gallery + lightbox · *F5.1–F5.4*
+- [ ] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet) · *F10.1–F10.4, F10.7–F10.9*
+- [ ] **T2.7** [FE] The studio
+- [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
+- [ ] **T2.9** [FE] Testimonials
+- [ ] **T2.10** [FE] Visit: hours, Open now, SVG map · *F6.1–F6.3*
+- [ ] **T2.11** [FE] 404 · *F9.1*
+- [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll · *F1.1, F1.2, F1.4*
 
 ## Phase 3: Assets
 
-- [ ] **T3.1** Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md` · *F5.4, N6*
+- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md` · *F5.4, N6*
 - [x] **T3.2** Hero video (Dreamina), desktop 16:9 and mobile 9:16, seamless loop, WebM + MP4 in `public/video/` · *N2*
-- [ ] **T3.3** Custom SVG icon set · *AGENTS: SVG icons*
-- [ ] **T3.4** `scripts/build-lottie.mjs` → `public/lottie/polish-trail.json`, previewed in a Lottie viewer · *F7.5*
+- [ ] **T3.3** [MO] Custom SVG icon set · *AGENTS: SVG icons*
+- [ ] **T3.4** [MO] `scripts/build-lottie.mjs` → `public/lottie/polish-trail.json`, previewed in a Lottie viewer · *F7.5*
 
 ## Phase 4: Motion and 3D (only once everything static is done)
 
-- [ ] **T4.1** Reveal and icon draw-on, hover micro-motions · *N3 (reduced motion)*
-- [ ] **T4.2** Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip · *F12.1–F12.3*
-- [ ] **T4.3** ScrollLottie · *F7.1–F7.4*
-- [ ] **T4.4** 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback · *F10.1, F10.3, F10.5, F10.6, F10.10*
+- [ ] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions · *N3 (reduced motion)*
+- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip · *F12.1–F12.3*
+- [ ] **T4.3** [MO] ScrollLottie · *F7.1–F7.4*
+- [ ] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback · *F10.1, F10.3, F10.5, F10.6, F10.10*
 
 ## Phase 5: Styleguide, case study, SEO, verification
 
-- [ ] **T5.1** `/styleguide` · *F11.1–F11.3*
-- [ ] **T5.2** Metadata, OG image, JSON-LD, sitemap, robots, noindex · *N4*
-- [ ] **T5.3** Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7 · *N1–N7*
+- [ ] **T5.1** [FE] `/styleguide` · *F11.1–F11.3*
+- [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex · *N4*
+- [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7 · *N1–N7*
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
-- [ ] **T5.4** Deploy to Cloudflare, verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*
-- [ ] **T5.5** `/case-study` with real Lighthouse numbers from T5.4, README with screenshots · *F14.1–F14.3*
+- [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
+- [ ] **T5.4** [FE] Deploy to Cloudflare, verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*
+- [ ] **T5.5** [DL + FE] `/case-study` with real Lighthouse numbers from T5.4, README with screenshots · *F14.1–F14.3*

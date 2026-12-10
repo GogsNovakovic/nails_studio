@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+
+# asset originals (large and/or third-party), never committed
+/assets-src/
+
+# Claude Code local settings (agents in .claude/agents/ ARE committed)
+.claude/settings.local.json
+
+# Playwright
+/test-results/
+/playwright-report/

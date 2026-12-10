@@ -18,6 +18,15 @@ Order of sources of truth: `docs/PRD.md` (what, acceptance criteria F*/N*) → `
 6. **When the spec changes**, update the document in `docs/` first, then the code.
 7. No code until T0.3 and T0.4 are approved.
 
+## Agent team
+
+Subagents live in `.claude/agents/`; roles, file ownership, the per-task loop and ready-made prompts are in `docs/agents-playbook.md`.
+
+- The main session orchestrates and delegates; it does not write application code.
+- Builders (`frontend-engineer`, `motion-3d-engineer`) only edit the folders they own and work in their own worktree.
+- Checkers (`qa-engineer`, `spec-reviewer`, `a11y-perf-auditor`, `security-compliance`) verify; only QA may write, and only tests.
+- A task is merged only after QA's AC table passes and `spec-reviewer` approves.
+
 ## Language
 
 - Docs, code, comments and commit messages are in English.
@@ -58,7 +67,7 @@ pnpm video        # encode hero video
 5. **Prices and data only from `content/`** (PRD §2). Never change prices.
 6. **The fictional-brand note** stays in the footer, and `noindex` stays until Goran says otherwise.
 7. **No em dashes (—)** in site copy. Use a comma or a full stop.
-8. **No new packages without asking.** Read `package.json` first, then ask Goran. Already approved in the spec: `lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier-plugin-tailwindcss`.
+8. **No new packages without asking.** Read `package.json` first, then ask Goran. Already approved in the spec: `lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev).
 9. **Images:** Goran's own, Unsplash / Pexels (licence allows commercial use) or AI-generated only. Record every third-party or AI asset in `docs/image-credits.md` (URL, author, licence). Never images from Google or real salons.
 10. **Never pure `#000` or `#fff`.** Use tokens from `globals.css`.
 

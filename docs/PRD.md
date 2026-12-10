@@ -235,6 +235,7 @@ Criteria use EARS format (*WHEN / WHILE / IF ... THE SITE SHALL ...*). A require
 - **N4 SEO**: metadata, Open Graph, JSON-LD (`NailSalon`, `FAQPage`). **`noindex` by default** because the address and phone are fictional; Goran can switch it on.
 - **N5 Privacy**: no cookies, no trackers; only cookie-free Cloudflare Web Analytics.
 - **N6 Image rights**: own, freely licensed (Unsplash / Pexels licence) or AI-generated only. Every source listed in `docs/image-credits.md`. No photos from real salons.
+- **N8 Security**: `public/_headers` sets CSP (self + Cloudflare Web Analytics beacon only), HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `frame-ancestors 'none'`; `pnpm audit --prod` has no high or critical issues; no secrets in the repo or `out/`; no real salon name, address or phone anywhere.
 - **N7 No AI slop in copy**: all copy comes verbatim from `docs/design-brief.md`; no em dashes and no banned phrases (list in AGENTS.md); every sentence says something concrete about a service, price or experience.
 
 ## 9. Phases
@@ -255,3 +256,4 @@ Criteria use EARS format (*WHEN / WHILE / IF ... THE SITE SHALL ...*). A require
 - 10 Dec: Added "Book this look" with shareable URL, FAQ, matching 3D bottle, one dark section, service durations, `/case-study`, Cloudflare Web Analytics. The Lottie is generated from code, not built in an editor.
 - 10 Dec: Price list cleaned up (Removal, Shellac Polish, Men's Deluxe Spa Pedicure); prices unchanged.
 - 10 Dec: All docs translated to English.
+- 10 Dec: Agent team defined (`.claude/agents/`, `docs/agents-playbook.md`); added N8 Security.
