@@ -187,7 +187,7 @@ Responsive values (for example the header height) go in `:root` with media queri
 ### Interactive 3D bottle
 - **Model:** procedural, no external `.glb`. It **matches the hero video bottle**: square glass body with rounded vertical edges (`RoundedBox` or an extruded rounded rectangle), short threaded neck (stacked thin tori or a lathe profile), tall cylindrical blush-pink cap. Polish inside as a slightly smaller rounded box. Reference frames: `public/video/hero-desktop-poster.jpg`.
 - **Materials:** glass `MeshPhysicalMaterial` (`transmission`, `thickness`, `ior ≈ 1.5`), polish with variable `color`, `metalness`, `roughness`, `clearcoat`. Chrome and cat-eye are presets in `content/shades.ts`.
-- **Interaction:** `OrbitControls` (no zoom, no pan, limited polar angle), gentle auto-rotate until the user interacts. A swatch click lerps the colour over 400 ms.
+- **Interaction:** `OrbitControls` (no zoom, no pan, limited polar angle), gentle auto-rotate for **at most 5 s** after the canvas first comes into view, then it rests and moves only when dragged (N3: no motion over 5 s without a pause control). No auto-rotate with `prefers-reduced-motion` (the AVIF fallback is shown). A swatch click lerps the colour over 400 ms.
 - **Lighting:** small local HDR (≤ 300 KB) or `Lightformer` lights, no CDN.
 - **Background:** the section is dark plum, so the glass and polish read clearly.
 - **Performance:** `IntersectionObserver` mounts `<Canvas>` when the section is 200 px from the viewport and pauses rendering (`frameloop="demand"`) when off-screen; `dpr={[1, 1.75]}`. Target ≤ 250 KB gzip for the whole 3D chunk.
@@ -234,7 +234,7 @@ Responsive values (for example the header height) go in `:root` with media queri
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "preview": "npx serve out",
+    "preview": "serve out",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

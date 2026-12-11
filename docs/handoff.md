@@ -22,8 +22,8 @@
 | Branch | Base | State |
 |---|---|---|
 | `chore/t0.2-design-directions` | `main` | 1 commit, pushed. It is unknown whether Goran opened a PR, because `gh` is not installed |
-| `chore/t0.3-design-system` | `chore/t0.2-design-directions` | Draft commit, a handoff commit, then the v1.2 fixes and T0.3 close-out (Goran commits them). Not pushed |
-| `chore/t0.4-design-brief` | `chore/t0.3-design-system` | To be created by Goran after the T0.3 commit. `docs/design-brief.md` is a new untracked file and moves across with `git switch -c` |
+| `chore/t0.3-design-system` | `chore/t0.2-design-directions` | Ends at `271068e` (T0.3 v1.2, approved). Not pushed |
+| `chore/t0.4-design-brief` | `chore/t0.3-design-system` | Current branch. Holds the spec housekeeping edits and `docs/design-brief.md` (in progress) |
 
 No worktrees are in use. Builders get worktrees from Phase 1.
 
@@ -46,13 +46,13 @@ Spec edits applied by the orchestrator in this session:
 - **F:** test the real hero headline at 375 px (15 characters per line, 2 lines at most). Do not rely on the 30-character count.
 - **I:** measure the magenta budget on the Offers screen at 375 px (the 96 px `%` numeral).
 
-## 5. Spec issues still open (need Goran before Phase 1 or 5; none block T0.4)
+## 5. Spec issues
 
-- The playbook and `.claude/agents/security-compliance.md` call the security review "T5.4". In `tasks.md` it is T5.3b, and T5.4 is the deploy.
-- The 3D bottle auto-rotates with no pause control, but N3 requires a pause for any motion over 5 s.
-- T1.1 says `create-next-app`, which is already done (Next 16.5.1). T1.1 is really config, scripts and CI. `package.json` has no `typecheck` or `test` scripts yet.
-- The fictional phone number and address are still `[ASSUMPTION]` in the PRD. Goran's portfolio URL for the footer is not given anywhere. T0.4 copy depends on these.
-- `pnpm preview` uses `npx serve`, and `serve` is not on the approved package list.
+Resolved on 11 Dec (PRD §10): the 3D auto-rotate is capped at 5 s; `serve` is approved; the security review is T5.3b everywhere; T1.1 is reworded.
+
+Still open:
+- The fictional phone number and address are `[ASSUMPTION]` in the PRD. design-lead brings options in its T0.4 report.
+- Goran's portfolio URL is `TODO(link)` until he supplies it, before T1.3 or T5.2 at the latest.
 
 ## 6. Next steps
 

@@ -18,7 +18,7 @@
 
 ## Phase 1: Foundations
 
-- [ ] **T1.1** [FE] `create-next-app`, `output: "export"`, Prettier, CI workflow · *Tech §3, §10*
+- [ ] **T1.1** [FE] Project config on the existing Next.js 16 app (already created): `output: "export"`, scripts (`typecheck`, `test`, `preview` with `serve`), Prettier, CI workflow · *Tech §3, §10*
   Done when: CI is green on an empty page and `out/` is generated.
 - [ ] **T1.2** [FE] Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
 - [ ] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
