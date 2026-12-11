@@ -50,7 +50,7 @@ nails-studio/
 │  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Testimonials, Visit
 │  ├─ shade/               # ShadeProvider, NailHand, ShadePicker, ShapePicker, FinishPicker, LookSummary
 │  ├─ three/               # PolishBottleScene, PolishBottle (procedural model)
-│  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause
+│  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square
 │  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
 │  └─ ui/                  # Button, Container, Eyebrow, Tabs, Lightbox, PriceRow, Accordion, Swatch, MarbleBg
 ├─ content/
@@ -122,21 +122,22 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-### Tokens (placeholders until the design system, T0.3)
+### Tokens
+The final values live in `docs/design-system.md` §1 (colour), §4 (type), §5–6 (spacing, radii, shadows) and §8.2 (motion). `globals.css` copies them 1:1 into `@theme`; that doc wins over anything here. Excerpt:
 ```css
 @import "tailwindcss";
 
 @theme {
-  --color-blush-50: #fbf6f5;    /* page background, never pure #fff */
-  --color-marble-200: #f1dfe1;  /* marble veins */
-  --color-magenta-600: #b8235a; /* logo magenta, accents and CTA only */
-  --color-plum-950: #2a1420;    /* the one dark section (Shade studio) */
-  --color-ink-900: #2b1d22;     /* text, never pure #000 */
-  --color-stone-500: #6e6466;   /* warm grey from "STUDIO" in the logo */
-  --font-display: var(--font-serif);
-  --font-body: var(--font-sans);
+  --color-porcelain-50: #faf6f3; /* page background, never pure #fff */
+  --color-ink-900: #2b1d22;      /* text, never pure #000 */
+  --color-stone-500: #675b5e;    /* warm grey from "STUDIO" in the logo */
+  --color-magenta-600: #a3245a;  /* accents, links and CTA only */
+  --color-plum-950: #2a1420;     /* the one dark section (Shade studio) */
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
 ```
+Responsive values (for example the header height) go in `:root` with media queries, not in `@theme`.
 
 ### Environment variables
 | Variable | Default | Use |
@@ -176,8 +177,8 @@ export default nextConfig;
 ### SVG hand (`NailHand`)
 - Hand-drawn hand in the style of the logo, thin line; each nail is its own `<path>` with `fill="var(--nail-color)"`.
 - Nail shape (almond / coffin / square) is three path variants per nail, swapped with a short crossfade.
-- Finishes as SVG `<defs>`: gloss = linear gradient + white highlight, chrome = multi-stop grey gradient, cat-eye = radial gradient with a light band that follows the pointer, French = white tip via `mask`.
-- Colour change: CSS variable `--nail-color` with `transition: fill 400ms`, then a "brush stroke" (a mask that grows from cuticle to tip, 500 ms).
+- Finishes as SVG `<defs>`, exact recipes in `docs/design-system.md` §3.3: gloss = shade fill + cream highlight stroke, chrome = multi-stop gradient from the shade's own highlight and shadow stops, cat-eye = shade fill + a light band that follows the pointer, French = `frenchBase` nail with the tip in the shade colour via `mask`.
+- Colour change: CSS variable `--nail-color` with `transition: fill 400ms` and, **at the same time**, a "brush stroke" (a mask that grows from cuticle to tip, 500 ms). They run in parallel so the colour lands within 500 ms (F10.1).
 - Works without WebGL and renders on the server with the default colour.
 
 ### Polish palette
@@ -190,11 +191,11 @@ export default nextConfig;
 - **Lighting:** small local HDR (≤ 300 KB) or `Lightformer` lights, no CDN.
 - **Background:** the section is dark plum, so the glass and polish read clearly.
 - **Performance:** `IntersectionObserver` mounts `<Canvas>` when the section is 200 px from the viewport and pauses rendering (`frameloop="demand"`) when off-screen; `dpr={[1, 1.75]}`. Target ≤ 250 KB gzip for the whole 3D chunk.
-- **Fallback:** static render of the bottle (AVIF) for `prefers-reduced-motion`, low-end devices or no WebGL. Swatches then tint it via CSS or switch to pre-rendered images.
+- **Fallback:** ten pre-rendered AVIF images of the bottle, one per shade (gloss), for `prefers-reduced-motion`, low-end devices or no WebGL. Swatches switch between them. No CSS tinting, because it loses the rim light.
 - **Accessibility:** canvas is `aria-hidden`; all meaning is in the swatch buttons and `LookSummary`.
 
 ### Design system (`/styleguide`)
-- Modelled on Goran's example sheet (Brand Colors, Typography, Buttons, Inputs), adapted to this brand: brand colours, semantic colours, polish palette, type scale (Display, H1–H3, Body, Small, Caption with size / line-height), buttons (primary, secondary, icon; default / hover / focus / pressed / disabled), swatch, tabs, chip, price row, accordion, icons.
+- Modelled on Goran's example sheet (Brand Colors, Typography, Buttons, Inputs), adapted to this brand: brand colours, semantic colours, polish palette, type scale (Display, H1–H3, Body, Small, Caption with size / line-height), buttons (primary, secondary, icon; default / hover / focus / pressed / disabled), swatch, shape buttons, tabs, tag, price row, accordion, icons.
 - Source of truth is the tokens in `globals.css`; the page only displays them, nothing duplicated.
 - `noindex`, linked only from the footer.
 
@@ -212,8 +213,8 @@ export default nextConfig;
 
 - **Markup:** the poster is a `<picture>` in the static HTML (`<source media="(orientation: portrait) and (max-width: 767px)">` for mobile), so it is the LCP element with no CLS. The `Hero` client component then chooses the desktop or mobile video via `matchMedia` and places the `<video autoplay muted loop playsinline preload="none">` over the poster, fading in on `canplay`. `<source media>` on `<video>` is not reliable across browsers, hence the client choice.
 - **Skip video entirely** when `prefers-reduced-motion: reduce` or `navigator.connection?.saveData` is true. No video bytes are downloaded.
-- **Pause/play button:** bottom corner of the hero, 44×44 px hit area, icon swaps Play/Pause, `aria-label` "Pause background video" / "Play background video". Required because the loop runs for more than 5 seconds (WCAG 2.2.2).
-- **Composition:** desktop has the bottle on the left and empty space on the right for the headline; mobile has the bottle in the top half and marble with reflection below, so the headline and CTA sit in the lower half. Measure text contrast against the actual frames.
+- **Pause/play button:** bottom-right corner of the hero on desktop, top-right corner of the poster on mobile (the falling drop crosses the lower right edge; see `docs/design-system.md` §9), 44×44 px hit area, icon swaps Play/Pause, `aria-label` "Pause background video" / "Play background video". Required because the loop runs for more than 5 seconds (WCAG 2.2.2).
+- **Composition:** desktop has the bottle on the left and empty space on the right for the headline, inside the measured safe box in `docs/design-system.md` §9. Below 1024 px or in portrait there is **no text on the video**: the poster sits on top and a solid porcelain menu card overlaps it with the headline, subline and Call button (ink on the mobile reflection measures only 2.85:1).
 - **Loop:** the original ending (a pool of polish) crossfades into the start over the last 0.8 s. The process is in `scripts/encode-video.sh`; originals are in `assets-src/hero/`.
 
 ## 8. Quality targets

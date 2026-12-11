@@ -1,8 +1,8 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.0, waiting for Goran's approval.** Owner: design-lead. Date: 10 Dec 2026.
+> Status: **v1.1, review fixes applied, waiting for Goran's approval.** Owner: design-lead. Date: 11 Dec 2026.
 > Direction: **A, Menu Card** (`docs/design-directions.md`), with the nail-outline shape buttons from B.
-> This file supersedes the token placeholders in `Tech.md` §3 and the indicative values in `design-directions.md`.
+> `Tech.md` §3 points here for every token value. The indicative values in `design-directions.md` are replaced by this file.
 > Every contrast ratio here is **measured** with the WCAG 2.x relative-luminance formula, not estimated. Hero numbers come from the two posters plus 12 frames sampled evenly from each hero video (§10).
 
 ## 0. Principles in one screen
@@ -10,7 +10,7 @@
 1. **The page is a printed menu.** Flat porcelain paper, aubergine ink, hairline rules, tabular figures. Depth comes from type and space, not from shadows or gradients.
 2. **One line weight.** Bodoni hairlines, 1.25 px icons, the 1.25 px Lottie pen line and 1 px rules all read as the same pen.
 3. **Magenta is ink, not paint.** It marks the Call button, links, the active tab, focus and the Lottie line. Never a background area larger than a button, never body text, never on the video.
-4. **One dark room.** Shade studio is the only plum section. Everything on plum follows the two-boundary rule (§3.3).
+4. **One dark room.** Shade studio is the only plum section. Everything on plum follows the two-boundary rule (§3.4).
 5. **Interaction states change only `transform`, `opacity` and colour.** Never size, padding, border width or layout.
 
 ---
@@ -30,9 +30,9 @@ Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text
 | `--color-cap-400` | `#E8A9B3` | Bottle cap blush: 3D cap, Lottie motifs, lotus in logo | Decorative only, never behind text |
 | `--color-stone-300` | `#CDC3C3` | Disabled borders | Decorative only |
 | `--color-stone-400` | `#968A8C` | Disabled secondary label | Inactive components only (exempt) |
-| `--color-stone-500` | `#675B5E` | Muted text, eyebrows, minutes, inactive tabs, "STUDIO" in the logo | Warm grey from the logo (`#675B5B`), nudged warmer |
+| `--color-stone-500` | `#675B5E` | Muted text, eyebrows, minutes, inactive tabs, marble vein tint, "STUDIO" in the logo | Warm grey from the logo (`#675B5B`), nudged warmer |
 | `--color-ink-900` | `#2B1D22` | Text, icons, secondary button border, focus ring on media | Aubergine ink |
-| `--color-magenta-500` | `#C1375C` | Logo ring, marble vein tint | **Never text, never a fill behind text** |
+| `--color-magenta-500` | `#C1375C` | Logo ring only | **Never text, never a fill, never a texture** |
 | `--color-magenta-600` | `#A3245A` | Accent: primary button, links, active underline, focus ring, Lottie line, "NAILS" in the logo | Deep polish magenta |
 | `--color-magenta-700` | `#8A1C4B` | Hover of anything magenta | |
 | `--color-magenta-800` | `#70163C` | Pressed of anything magenta | |
@@ -80,13 +80,20 @@ Components use the semantic names, never the palette names. The plum section swa
 | `--color-closed` | stone-500 | (not used) | Closed ring dot |
 | `--color-disabled-bg` | blush-200 | plum-900 | |
 | `--color-disabled-fg` | stone-500 on fills, stone-400 on outlines | plum-300 | |
-| `--color-marble-vein` | magenta-500 | (not used) | Marble watermark tint |
+| `--color-marble-vein` | stone-500 | (not used) | Marble watermark tint (§6) |
 
 `::selection`: background blush-200, text ink-900 (11.51:1).
 
 ### 1.4 `@theme` mapping for T1.2
 
-T1.2 copies this into `app/globals.css`. Palette tokens go in `@theme`; semantic tokens are plain custom properties on `:root` and `[data-surface="plum"]`, registered with `@theme inline` so utilities read the scoped value.
+T1.2 copies this into `app/globals.css`. Where each kind of token lives:
+
+| Kind | Where | Why |
+|---|---|---|
+| Palette colours, fonts, `--text-*`, `--radius-*`, `--shadow-*`, `--ease-*`, `--container-content`, and the fluid `clamp()` spacing tokens (`--spacing-section`, `--spacing-gutter`, `--spacing-lane`) | `@theme` | Tailwind namespaces; one value for every width (fluid values are a single `clamp()`) |
+| Semantic colour roles (§1.3) | plain custom properties on `:root` and `[data-surface="plum"]`, registered with `@theme inline` | So utilities read the scoped value inside the plum section |
+| Values that change at a breakpoint (`--header-h`, `--bottombar-h`) | `:root` with media queries (Tech §3) | `@theme` values cannot change per breakpoint |
+| Non-namespace tokens (`--duration-*`, `--stagger`, `--reveal-distance`, `--opacity-marble`) | `:root` | Tailwind has no namespace for them; use as `duration-(--duration-reveal)` |
 
 ```css
 @import "tailwindcss";
@@ -151,7 +158,22 @@ T1.2 copies this into `app/globals.css`. Palette tokens go in `@theme`; semantic
 | The `%` numeral in Offers | Shadows, gradients, glows |
 | Logo ring (magenta-500) and "NAILS" (magenta-600) | |
 
-Budget: under 3% of any screen at 1440 px and 375 px. The mobile bottom bar's Call cell counts towards that budget and is the largest magenta area on the site.
+**Budget: magenta covers under 3% of any screen at 1440 px and 375 px. The mobile sticky bottom bar is excluded** (Goran, 11 Dec): its Call cell is the one deliberate magenta block on a phone and sits outside the count. Focus rings are transient and not counted either.
+
+Measured for the first screen at **375 × 667**. Text widths were measured from the actual Figtree and Bodoni Moda font files with CoreText; glyph area is the rendered alpha coverage.
+
+| Element | Size | Magenta area |
+|---|---|---|
+| Hero menu card "Call to book": compact primary, **no icon below 768 px**, 20 px padding | 129 × 44 px (label measured at 88.9 px) | 5,676 px² |
+| "See prices" text link: glyph coverage plus a 1 px underline | label 77.2 px wide | 460 px² |
+| Header logo mark (allowance; T0.5 must stay within it) | | ≤ 300 px² |
+| Lottie at its first frame (allowance; the line is undrawn at scroll 0, the brush head is stone-500) | | ≤ 50 px² |
+| Header Call button | not shown below 768 px (the bottom bar carries it) | 0 |
+| **Total** | | **6,486 px² = 2.59% of 375 × 667, or 2.87% of the 375 × 603 area left above the bottom bar** |
+
+So the mobile hero Call button must stay compact and icon-free: the standard 48 px button with icon (165 × 48 px) would bring the total to 3.86% of the area above the bar.
+
+At **1440 × 900**: hero Call with icon (165 × 48 = 7,920 px²), header Call compact with icon (97 × 44 = 4,268 px², "Call" measured at 28.1 px), logo allowance ≤ 1,200 px², Lottie ≤ 50 px², "See prices" in ink on the video (0). Total ≤ 13,438 px² = **1.04%**.
 
 ---
 
@@ -180,6 +202,16 @@ The niche is a flat rectangle (4:5, radius 2 px, no glow, no gradient) behind th
 ### 3.2 The 10 shades
 
 Order is the card order (No. 01 to No. 10). `id` is the URL value (`?shade=teal-cat-eye`). Display names are sentence case, as in the summary line "Teal cat-eye · Almond · Gloss". Swatches, nails and the 3D polish read these values from `content/shades.ts` only.
+
+**URL enums** (`lib/look.ts` validates against exactly these; anything else falls back to the default silently, F10.8):
+
+| Param | Allowed values | Default |
+|---|---|---|
+| `shade` | `blush-nude` · `magenta` · `cherry` · `teal-cat-eye` · `midnight-black` · `chrome-silver` · `neon-pink` · `peach-ombre` · `lilac-french` · `sky-french` | `magenta` |
+| `shape` | `almond` · `coffin` · `square` | `almond` |
+| `finish` | `gloss` · `chrome` · `cat-eye` · `french` | `gloss` |
+
+Display labels for shape and finish: Almond, Coffin, Square; Gloss, Chrome, Cat-eye, French.
 
 | No. | `id` | Display name | `hex` | metalness | roughness | Extra parameters |
 |---|---|---|---|---|---|---|
@@ -215,6 +247,8 @@ One shared constant: **`frenchBase: #F2D6CE`** (sheer nude), the nail bed colour
 
 ### 3.3 Finish presets
 
+The shade table (§3.2), the per-shade finish values above, `frenchBase` and the finish material presets below all live in **`content/shades.ts`** (Tech §6). Components and the 3D scene only read them.
+
 | Finish | SVG hand (`NailHand`) | 3D polish material (overrides the shade's own values) |
 |---|---|---|
 | `gloss` (default) | Flat `hex` fill, plus one cream-100 highlight stroke at 60% opacity along the nail's long axis (the logo nails' highlight) | Shade's own metalness and roughness, `clearcoat: 1`, `clearcoatRoughness: 0.05` |
@@ -224,7 +258,9 @@ One shared constant: **`frenchBase: #F2D6CE`** (sheer nude), the nail bed colour
 
 `peach-ombre` keeps its cuticle-to-tip gradient under `gloss` and `cat-eye`; under `chrome` it uses the chrome stops; under `french` it behaves like any other shade.
 
-**Default look:** `magenta` · `almond` · `gloss`. It matches the hero bottle and the logo hand (almond nails, magenta polish). Invalid query values fall back to this.
+**Colour change timing (F10.1).** On a swatch click, three things start **in the same frame and run in parallel**: the nail `fill` transition (`--duration-swatch`, 400 ms), the brush-stroke mask growing cuticle to tip (`--duration-brush`, 500 ms), and the 3D polish colour lerp (400 ms). Nothing waits for anything else, so the new colour is fully on all five nails and in the bottle **within 500 ms**. With reduced motion the fill and the 3D colour switch instantly and the mask is skipped.
+
+**Default look (decided by Goran, 11 Dec):** `magenta` · `almond` · `gloss`. It matches the hero bottle and the logo hand (almond nails, magenta polish). Invalid query values fall back to this.
 
 ### 3.4 The two-boundary rule (why every shade reads on plum)
 
@@ -258,7 +294,7 @@ Constraint that follows: the niche's relative luminance must stay at or below 0.
 
 **Verification for T4.4 (QA):** on screenshots of the live canvas and the static fallback, sample a 3 px strip along both vertical glass edges; the darkest pixel of the strip must be at least 3:1 against plum-800. Repeat for all ten shades. If the rim breaks, raise rim intensity; do not lighten the niche.
 
-**Static fallback:** ten pre-rendered AVIFs (one per shade, gloss, same scene and lights), swapped by the swatch. CSS tinting of one image cannot keep the rim light and is not recommended.
+**Static fallback (decided by Goran, 11 Dec; Tech §6):** ten pre-rendered AVIFs, one per shade, gloss finish, rendered from the same scene, niche, ledge and lights, so the two-boundary rule holds in the fallback too. The swatch swaps the image; with a non-gloss finish the fallback still shows the gloss render (the SVG hand shows the finish). No CSS tinting, because one tinted image loses the rim light. The edge-strip check above applies to all ten files.
 
 **Swatch circles on the shade card (plum-900 `#361B2A`) with the plum-400 contour ring `#B596A5`.** Ring against panel: **5.84:1**.
 
@@ -285,8 +321,10 @@ Constraint that follows: the niche's relative luminance must stay at or below 0.
 
 | Role | Family | Loading | Settings |
 |---|---|---|---|
-| Display | **Bodoni Moda** | `next/font/google` `Bodoni_Moda`, `axes: ["opsz"]`, `style: ["normal", "italic"]`, `display: "swap"`, variable `--font-bodoni` | `font-optical-sizing: auto`, weight 400 (500 for H3 only), lining figures |
-| Body | **Figtree** | `next/font/google` `Figtree`, `style: ["normal"]`, `display: "swap"`, variable `--font-figtree` | Weights 400, 500, 600 only; `font-variant-numeric: tabular-nums lining-nums` on every price, minute, time, hex and number |
+| Display | **Bodoni Moda** | `next/font/google` `Bodoni_Moda`, `subsets: ["latin"]`, `axes: ["opsz"]`, `style: ["normal", "italic"]`, `display: "swap"`, variable `--font-bodoni` | `font-optical-sizing: auto`, weight 400 (500 for H3 only), lining figures |
+| Body | **Figtree** | `next/font/google` `Figtree`, `subsets: ["latin"]`, `style: ["normal"]`, `display: "swap"`, variable `--font-figtree` | Weights 400, 500, 600 only; `font-variant-numeric: tabular-nums lining-nums` on every price, minute, time, hex and number |
+
+`subsets: ["latin"]` is required by `next/font` for preloading and covers everything the site prints: €, the en dash in "€1–5", the middle dot "·", and Irish names with fadas (á, é, í, ó, ú).
 
 Tailwind tokens: `--font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;` `--font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;`
 
@@ -333,7 +371,19 @@ No text on the site is smaller than 12 px.
 
 - Direction A set price figures in Bodoni Moda at 22 px. That breaks the approved 28 px floor, so **prices are Figtree 600 tabular**. The menu character comes from the dot leader and the right-aligned column, not from the serif.
 - Direction A said "serif words" for the finish picker. In Shade studio the finish words are **Figtree** (Title size) so the controls stay compact at 375 px; the serif voice stays with the price tabs and the shape outlines carry the craft.
-- Mobile Display is 42 px (direction said 40) so the hero headline matches the H2 rhythm; checked to fit two lines of the card at 335 px content width, to be confirmed with real copy in T0.4.
+- Mobile Display is 42 px (direction said 40) so the hero headline matches the H2 rhythm.
+
+### 4.5 Measured line capacity (constraints for T0.4 copy)
+
+Measured from the font files with CoreText (Bodoni Moda at `opsz` equal to the size, -0.02em tracking; average advance over a pangram):
+
+| Where | Measure | Capacity |
+|---|---|---|
+| Hero Display, mobile: card text width 295 px (335 card minus 2 × 20 px padding) | 18.9 px per character at 42 px | **15 characters per line**; a headline of up to 30 characters, spaces included, sets in two lines |
+| Hero Display, desktop: columns 7 to 12 = 588 px | 39.6 px per character at 88 px | 14 characters per line; the same 30-character headline sets in two or three lines (276 px tall at most) |
+| Price tabs, Bodoni 28 px: Nails 64.9, Feet 55.0, Lashes 86.7, Waxing 98.8 px, plus 3 × 32 px gaps | 401 px | Does not fit 335 px, so the mobile tab row scrolls (§7.6) |
+| Finish words, Figtree 500 17 px, plus 3 × 24 px gaps | 291 px | Fits one row at 335 px |
+| Swatch names, Figtree 400 14 px, cell 67 px | longest single word "Midnight" 55.7 px; longest name "Midnight black" 91.9 px | Every name fits in at most two lines without breaking a word |
 
 ---
 
@@ -352,14 +402,19 @@ Named tokens:
 | `--spacing-section` | `clamp(3rem, 2.2958rem + 3.0047vw, 5rem)` (48 to 80 px) | Section padding top and bottom, so 96 px between sections on mobile, 160 px on desktop |
 | `--spacing-gutter` | `clamp(1rem, 0.8239rem + 0.7512vw, 1.5rem)` (16 to 24 px) | Grid gutter |
 | `--spacing-lane` | `4.5rem` (72 px) | Lottie lane width, desktop |
-| `--spacing-header` | `3.5rem` mobile, `4.5rem` from `lg` (56 / 72 px) | Header height; `scroll-margin-top` on sections = header + 16 px |
-| `--spacing-bottombar` | `4rem` + `env(safe-area-inset-bottom)` | Mobile bottom bar height; also `padding-bottom` on `main` below 768 px |
+
+Breakpoint-dependent sizes live in `:root` with media queries, not in `@theme` (Tech §3):
+
+| Custom property | Value | Use |
+|---|---|---|
+| `--header-h` | `3.5rem` (56 px) below 1024 px, `4.5rem` (72 px) from 1024 px | Header height; `scroll-margin-top` on sections = `--header-h` + 16 px; top edge of the Lottie layer |
+| `--bottombar-h` | `calc(4rem + env(safe-area-inset-bottom))` below 768 px, `0px` from 768 px | Bottom bar height; `padding-bottom` on `main`; bottom edge of the Lottie layer |
 
 ### 5.2 Grid
 
 | Range | Columns | Gutter | Outer margin | Content width | Lottie |
 |---|---|---|---|---|---|
-| 320 to 767 | 4 | 16 | 20 px each side | 280 to 727 px (335 at 375) | 1 px line, 6 px in from the **right** edge, inside the 20 px margin; motifs reduced to 6 px dots |
+| 320 to 767 | 4 | 16 | 20 px each side | 280 to 727 px (335 at 375; 295 beside the number column) | 1 px line, 6 px in from the **right** edge, inside the 20 px margin; motifs reduced to 6 px dots |
 | 768 to 1023 | 8 | 24 | 40 px each side | 688 to 943 px | Same as mobile, line 10 px in from the right edge |
 | 1024 to 1439 | 12 | 24 | 96 px each side | 832 to 1247 px, capped at 1200 | 72 px lane flush with the left viewport edge, 24 px clear of content |
 | 1440 and up | 12 | 24 | auto | **1200 px**, centred | 72 px lane ending 24 px before the content's left edge |
@@ -368,8 +423,30 @@ Tailwind: `--container-content: 75rem`. Breakpoints are the Tailwind defaults (`
 
 Layout grammar:
 - **Desktop menu margin:** section number, eyebrow and H2 in columns 1 to 4; content in columns 5 to 12. Exceptions (hero, Offers band, gallery) are set in the brief.
-- **Mobile hanging number column:** a 28 px column on the left of every section holds the section number in Meta style; everything else starts 12 px after it. The number column is the mobile echo of the desktop menu margin.
-- The Lottie lane is a hard keep-out zone: no text, control, focus ring or image may enter it. On mobile the 20 px right margin is the keep-out zone.
+- **Mobile hanging number column (below 768 px):** a 28 px column holds the section number in Meta style, aligned with the eyebrow; content beside it starts 12 px after it. That leaves **295 px** of text width at 375 px (335 − 28 − 12), 240 px at 320 px. The column is the mobile echo of the desktop menu margin.
+- **Which blocks sit beside the column and which span the full 335 px:**
+
+| Beside the column (295 px at 375) | Full content width (335 px at 375), column absent |
+|---|---|
+| Every section header block (number, eyebrow, H2, intro) | Hero (no section number; the menu card spans 335 px, text 295 px inside its 20 px padding) |
+| Services index rows | Price tab row (§7.6) |
+| Price rows and the category note | Offers band: bundle toggles and the `%` numeral |
+| Studio text | Gallery plates |
+| FAQ accordion | Shade studio modules: hand, bottle, shade card, shape and finish pickers, summary and its Call button |
+| Testimonials | |
+| Visit: hours, address, phone | Visit map |
+
+  Width-dependent values in this file are given for the width the block actually gets: swatch cells and the finish and shape rows use 335 px; the hero headline uses 295 px.
+
+**Lottie keep-out rules (F7.4)**
+- The Lottie layer is clipped to the band **between the header and the bottom bar**: `position: fixed; top: var(--header-h); bottom: var(--bottombar-h)` with `overflow: hidden`, and it sits **below the header and the bottom bar in z-order**. It never draws over either, so it cannot touch the bottom bar's Hours cell or the header controls.
+- Desktop (1024 px and up): the 72 px lane is a hard keep-out zone; no text, control, focus ring or image may enter it.
+- Below 1024 px: the outer **right margin is the keep-out zone** (20 px on mobile, 40 px on tablet). Nothing interactive and no text may extend into it:
+  - horizontal scrollers (the price tab row, any future carousel) are clipped at the content edge; their scroll container ends where the margin starts, with no negative-margin bleed to the screen edge;
+  - interactive images (gallery plates open the lightbox) stay inside the margins, so the mobile gallery has no full-bleed plates;
+  - full bleed is allowed only for non-interactive media (the hero poster and video), where the line passing over the image edge covers no text or control;
+  - focus rings count: an element's ring (3 px offset + 2 px width) must also stay out of the margin.
+- The mobile hero pause/play button is therefore inset **32 px from the right edge** and 16 px from the top of the poster: at least 20 px margin + 3 px focus offset + 2 px ring width, rounded up to the spacing scale (§9).
 
 ---
 
@@ -398,10 +475,11 @@ Nothing else is rounded. No pills, no 12 to 40 px card radii.
 | `--shadow-none` | `none` | Everything else |
 
 **Marble watermark**
-- Source: a greyscale vein tile (own or AI-generated, recorded in `image-credits.md`, AVIF at most 30 KB, from T3.1), used as `mask-image` over a fill of `--color-marble-vein` (magenta-500), so the colour stays a token.
+- Source: a greyscale vein tile (own or AI-generated, recorded in `image-credits.md`, AVIF at most 30 KB, from T3.1), used as `mask-image` over a fill of `--color-marble-vein`, so the colour stays a token.
+- **Vein colour: stone-500 (warm grey), not magenta.** Magenta is ink, not paint, so it never tints a whole section. Measured: stone-500 veins at 5% stand out from the paper exactly as much as the old magenta-500 draft did (1.071:1 vs 1.076:1), so the texture keeps its strength. Blush-300 veins would all but vanish (1.023:1). Grey veins on blush paper also read as real stone; the hero video stays the one pink marble.
 - Opacity `--opacity-marble: 0.04`; never above 0.05.
 - **Only two places:** the Studio section and the footer. Never behind price rows, never on plum, never on the hero (the video is the marble).
-- Contrast is measured at the 5% ceiling over both porcelain and blush-100 (§10); every text colour still passes.
+- Contrast is measured at the 5% ceiling over both porcelain (composite `#F3EEEC`) and blush-100 (composite `#ECE2DE`) (§10); every text colour still passes.
 
 ---
 
@@ -411,7 +489,9 @@ All interactive targets are at least 44 × 44 px. States change only `transform`
 
 ### 7.1 Button, primary (light)
 
-Height 48 px, padding-inline 24 px, radius 2 px, Button type, optional 20 px icon left with a 10 px gap.
+Two sizes, radius 2 px, Button type, optional 20 px icon left with an 8 px gap:
+- **Standard:** height 48 px, padding-inline 24 px.
+- **Compact:** height 44 px, padding-inline 20 px. Used for the header Call (768 px and up) and for the hero menu card Call below 768 px, where it carries **no icon** to stay inside the magenta budget (§2).
 
 | State | Fill | Label | Other |
 |---|---|---|---|
@@ -435,61 +515,87 @@ Same box. Transparent fill, 1 px ink-900 border, ink-900 label.
 
 ### 7.3 Buttons on plum
 
-- **Primary on plum** ("Call to book this look"): fill rose-300, label ink-900 (8.39:1); hover rose-200 (10.58:1); pressed rose-400 (6.64:1) + `scale(0.98)`; focus ring rose-300 on plum (8.96:1).
-- **Secondary on plum:** 1 px cream-100 border, cream-100 label (14.73:1); hover fill plum-800 (11.19:1); pressed plum-700 (9.04:1).
+Same sizes as §7.1.
+
+**Primary on plum** ("Call to book this look")
+
+| State | Fill | Label | Other |
+|---|---|---|---|
+| Default | rose-300 | ink-900 (8.39:1) | |
+| Hover | rose-200 | ink-900 (10.58:1) | Phone icon rocks |
+| Focus-visible | rose-300 | ink-900 | Rose-300 focus ring on plum (8.96:1) |
+| Pressed | rose-400 | ink-900 (6.64:1) | `scale(0.98)` |
+| Disabled (styleguide only; "Call to book this look" is never disabled) | plum-900 | plum-300 (7.97:1) | No hover, `cursor: not-allowed` |
+
+**Secondary on plum**
+
+| State | Fill | Label / border |
+|---|---|---|
+| Default | transparent | cream-100 border and label (14.73:1) |
+| Hover | plum-800 | cream-100 (11.19:1) |
+| Focus-visible | transparent | rose-300 focus ring |
+| Pressed | plum-700, `scale(0.98)` | cream-100 (9.04:1) |
+| Disabled | transparent | border plum-700, label plum-400 (6.45:1) |
 
 ### 7.4 Text link
 
 | Context | Default | Hover | Pressed | Underline |
 |---|---|---|---|---|
 | Light | magenta-600 | magenta-700 | magenta-800 | Always on, 1 px, offset 4 px, same colour as text (so links never rely on colour alone) |
-| On plum | rose-300 | rose-200 | rose-400 | Same |
-| On the hero video ("See prices") | ink-900 | ink-900, leader arrow slides 4 px right (`transform`, 240 ms) | `opacity: 0.8` | Same, ink-900 |
+| On plum | rose-300 (8.96:1 on plum-950, 8.11:1 on plum-900) | rose-200 (11.30:1 / 10.23:1) | rose-400 (7.09:1 on plum-950) | Same |
+| On the hero video ("See prices", desktop) | ink-900 | ink-900, leader arrow slides 4 px right (`transform`, 240 ms) | `opacity: 0.8` | Same, ink-900 |
 
-Focus-visible on any link: focus ring, 2 px offset, radius 2 px.
+On the mobile hero menu card (porcelain), "See prices" is a light-context link: magenta-600.
+
+Focus-visible on any link: the standard focus ring (§7.12), radius 2 px.
 
 ### 7.5 Icon button
 
 Visual 40 px circle inside a 44 px hit area, 24 px icon.
 
-| Context | Default | Hover | Pressed |
-|---|---|---|---|
-| Light | transparent, 1 px ink-900 border, ink-900 icon | blush-100 fill | `scale(0.94)` |
-| On media (hero pause/play) | solid porcelain-50 fill, ink-900 icon (15.01:1), no border | blush-100 fill | `scale(0.94)` |
-| On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | plum-800 fill | `scale(0.94)` |
+| Context | Default | Hover | Pressed | Disabled (`aria-disabled`) |
+|---|---|---|---|---|
+| Light | transparent, 1 px ink-900 border, ink-900 icon | blush-100 fill | `scale(0.94)` | border stone-300, icon stone-400 (3.10:1, inactive, exempt) |
+| On media (hero pause/play) | solid porcelain-50 fill, ink-900 icon (15.01:1), no border | blush-100 fill | `scale(0.94)` | Never disabled |
+| On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | plum-800 fill | `scale(0.94)` | border plum-700, icon plum-400 (6.45:1); for example "previous" on the first image if the lightbox does not wrap |
 
-Every icon button has an `aria-label`; pause/play swaps both icon and label.
+Focus-visible in every context: the standard focus ring (§7.12). Every icon button has an `aria-label`; pause/play swaps both icon and label.
 
 ### 7.6 Tabs (Prices)
 
-- Tab list: a row of four Bodoni words (Tab style), 32 px apart, over a 1 px blush-200 hairline. Mobile: the row scrolls horizontally with `scroll-snap-type: x proximity`, no visible scrollbar, 20 px edge padding so the last word is never cut flush.
+- Tab list: a row of four Bodoni words (Tab style), 32 px apart, over a 1 px blush-200 hairline. Mobile: the four words measure 401 px with gaps (§4.5), so the row scrolls horizontally inside the full 335 px content width with `scroll-snap-type: x proximity` and no visible scrollbar. The scroll container **ends at the content edge**; it never bleeds into the 20 px right margin (the Lottie keep-out, §5.2). The partly visible fourth word is the scroll cue. Focus moves scroll the focused tab fully into view.
 - Inactive: stone-500 (6.04:1). Hover: ink-900. Selected (`aria-selected="true"`): ink-900 plus a 2 px magenta-600 underline (6.61:1 against porcelain) sitting on the hairline.
 - The underline is one element that slides between tabs with `transform: translateX() scaleX()`, 300 ms, `--ease-out`. Reduced motion: it jumps.
 - Focus-visible: focus ring around the word, radius 2 px. Arrow keys, Home and End per the ARIA tabs pattern (F3.2).
 
 ### 7.7 Price row
 
-Grid: `name | leader | minutes | price` on desktop.
+Order (Goran, 11 Dec; PRD §6 item 4): **name · dot leader · minutes · price**. Grid: `name | leader | minutes | price` on desktop.
 
 | Part | Style | Colour |
 |---|---|---|
 | Name | Body (17 px desktop, 16 px mobile) | ink-900 |
-| Dot leader | 1.5 px dots every 6 px on the text baseline (radial-gradient background), fills the free space, `aria-hidden` | blush-300 (decorative) |
-| Minutes | Meta ("45 MIN"), right aligned in a fixed 64 px column | stone-500 (6.04:1) |
+| Dot leader | 1.5 px dots on a 4 px pitch along the text baseline (radial-gradient background), fills the free space, `aria-hidden` | blush-300 (decorative) |
+| Minutes | Meta style, right aligned in a fixed 64 px column | stone-500 (6.04:1) |
 | Price | Price style, right aligned, `min-width: 4ch`, tabular | ink-900 |
-| Range price | "€1–5 per finger": figure in Price style, "per finger" in Small stone-500 on the same baseline | |
+| Range price | Figure in Price style, unit in Small stone-500 on the same baseline, 4 px apart | |
 
-- Row padding 14 px top and bottom desktop, 12 px mobile. No rule between rows; the leaders do the work.
+**Data shape** (so components never split or restyle strings themselves; T1.3 owns the types):
+- Minutes are stored exactly as the PRD writes them, lower case: `"45 min"`, `"+10 min"`. The uppercase look comes from CSS `text-transform: uppercase` in the Meta style, so screen readers get the plain words.
+- A fixed price is stored as a number (`25`) and formatted `€25` by one shared formatter.
+- A range price is stored as separate fields: `{ figure: "€1–5", unit: "per finger" }` (F3.4). The component renders `figure` in Price style and `unit` in Small; it never parses the text.
+
+- Row padding 16 px top and bottom on desktop, 12 px on mobile. No rule between rows; the leaders do the work.
 - **Mobile:** name on line one, minutes under it in Meta; leader and price on line one to the right. The leader stays, shortened.
 - Not interactive: no hover state.
 - Category note ("Every hand treatment includes a hot towel and hand cream", PRD §2.1): Small, stone-500, above the first row, preceded by the 24 px eyebrow rule.
 
 ### 7.8 Swatch (shade card cell, on plum)
 
-A `<button aria-pressed>` containing, top to bottom: "No. 04" (Meta, plum-300, `aria-hidden`), the circle, the display name (Small, cream-100), the hex (Caption, plum-300, uppercase, tabular, `aria-hidden`; hidden below 768 px). The accessible name is the display name only.
+A `<button aria-pressed>` containing, top to bottom: "No. 04" (Meta, plum-300, `aria-hidden`), the circle, the display name (Small, cream-100), the hex (Caption, plum-300, uppercase, tabular, `aria-hidden`). **The hex is hidden below 768 px** (Goran, 11 Dec; PRD §6 item 7). The accessible name is the display name only.
 
 - Circle: 48 px desktop, 40 px mobile, filled with `hex` (`peach-ombre` shows its gradient top to bottom). 1 px plum-400 contour ring inside the edge (§3.4).
-- Cell: 5 × 2 grid on desktop and mobile; at 375 px each cell is 67 × 96 px.
+- Cell: 5 × 2 grid on desktop and mobile. The shade card is a full-width module (§5.2), so at 375 px each cell is **67 px wide** (335 / 5). Vertical stack at 375 px: number 16 + gap 8 + circle 40 + gap 8 + name up to two lines (2 × 21) = **114 px** tall; every name fits two lines without breaking a word (§4.5). The selected ring (40 + 2 × 3 offset + 2 × 2 ring = 50 px) stays inside the 67 px cell.
 
 | State | Treatment |
 |---|---|
@@ -503,7 +609,7 @@ Focus (rectangle around the cell) and selected (ring around the circle) are diff
 
 ### 7.9 Shape buttons (nail outlines, on plum)
 
-Three `<button aria-pressed>`: Almond, Coffin, Square. Each is a single nail outline drawn to the icon spec (§8.1), 48 px, with its word under it in Small. Button box 72 × 88 px.
+Three `<button aria-pressed>`: Almond, Coffin, Square. Each is a single nail outline drawn to the icon spec (§8.1), 48 px, with its word under it in Small. Button box 80 × 96 px, 24 px apart: the row is 288 px and fits the 335 px module width at 375 px.
 
 - **Almond:** tapered oval rising to a soft point. **Coffin:** sides taper to a flat, narrower tip with sharp corners. **Square:** straight sides, flat tip, 1.5 px corner softening. All three share the same cuticle curve and width so only the tip changes.
 
@@ -517,7 +623,7 @@ Three `<button aria-pressed>`: Almond, Coffin, Square. Each is a single nail out
 
 ### 7.10 Finish picker (on plum)
 
-Four `<button aria-pressed>` words in a row: Gloss, Chrome, Cat-eye, French. Title style, 24 px apart; mobile in one row (fits at 335 px).
+Four `<button aria-pressed>` words in a row: Gloss, Chrome, Cat-eye, French. Title style, 24 px apart; one row on mobile too (291 px measured, inside the 335 px module width, §4.5).
 
 - Default: plum-300 (8.80:1). Hover: cream-100. Selected: cream-100 plus a 2 px rose-300 underline that slides between words (same mechanics as the tabs). Focus ring rose-300. Pressed: `opacity: 0.8`.
 
@@ -532,7 +638,7 @@ Three `<button aria-pressed>` words, Nails, Feet, Lashes, in Bodoni at H3 size, 
 
 ### 7.12 Focus ring
 
-`outline: 2px solid var(--color-focus); outline-offset: 3px;` on `:focus-visible`. Never removed, never replaced by a shadow.
+`outline: 2px solid var(--color-focus); outline-offset: 3px;` on `:focus-visible`, for **every** focusable element: buttons, links, tabs, swatches, shape and finish buttons, bundle toggles, accordion summaries, icon buttons. One offset, 3 px. The single exception is the bottom bar, whose cells touch the screen edges, so the ring is drawn inset (`outline-offset: -4px`). Never removed, never replaced by a shadow.
 
 | Where | Ring | Measured against what it sits on |
 |---|---|---|
@@ -544,7 +650,7 @@ Three `<button aria-pressed>` words, Nails, Feet, Lashes, in Bodoni at H3 size, 
 ### 7.13 Accordion (FAQ, native `<details>`)
 
 - Item: 1 px blush-200 hairline on top; `<summary>` padding 20 px 0; question in Title style ink-900; a 20 px plus drawn in two 1.25 px lines on the right.
-- Hover: question magenta-700 (8.32:1). Open: plus rotates 45° into a cross (`transform`, 240 ms). Focus ring around the summary, 2 px offset.
+- Hover: question magenta-700 (8.32:1). Open: plus rotates 45° into a cross (`transform`, 240 ms). Standard focus ring around the summary (§7.12).
 - Answer: Body ink-900, max 62ch, 24 px bottom padding. No height animation (it would need layout properties).
 
 ### 7.14 Status label (Open now)
@@ -554,13 +660,13 @@ Reserved height 24 px so the client-side label causes no CLS (F6.3). An 8 px dot
 
 ### 7.15 Tag (only if the brief needs one, for example "Add-on")
 
-Meta style, ink-900 on blush-200 (11.51:1), padding 2 px 8 px, radius 2 px. Not interactive.
+Meta style, ink-900 on blush-200 (11.51:1), padding 4 px 8 px, radius 2 px. Not interactive.
 
 ### 7.16 Header and nav
 
 - Solid porcelain-50 header (no transparency over the video, so nav contrast never depends on a frame), 1 px blush-200 hairline at the bottom, `--shadow-card` added once the page has scrolled.
 - Nav links in Nav style: stone-500 default, ink-900 on hover, ink-900 plus a 2 px magenta-600 underline when `aria-current="true"` (F1.2). The underline slides like the tabs.
-- Call button: primary, compact (height 44 px). Below 768 px the header shows the logo mark and the nav is replaced by the bottom bar.
+- Call button: primary, compact, with the phone icon. Below 768 px the header shows only the logo mark: no nav and **no Call button**, because the bottom bar carries Call (this also keeps the first mobile screen inside the magenta budget, §2). Between 768 and 1023 px the header shows the logo mark and the compact Call button; the section anchors appear from 1024 px.
 
 ### 7.17 Mobile bottom bar (below 768 px only)
 
@@ -596,8 +702,8 @@ Scrim plum-950 at 96% opacity (composite measured as `#321D28`), image centred w
 | `--duration-hover` | `200ms` | Colour changes on hover |
 | `--duration-micro` | `320ms` | Icon micro-motions (ceiling 400 ms) |
 | `--duration-slide` | `300ms` | Tab, nav and finish underlines |
-| `--duration-swatch` | `400ms` | Nail `fill` transition and 3D colour lerp |
-| `--duration-brush` | `500ms` | Brush-stroke mask, cuticle to tip |
+| `--duration-swatch` | `400ms` | Nail `fill` transition and 3D colour lerp; starts together with the brush mask |
+| `--duration-brush` | `500ms` | Brush-stroke mask, cuticle to tip; runs in parallel with the fill, so the colour lands within 500 ms (§3.3, F10.1) |
 | `--duration-reveal` | `600ms` | Section reveal: fade plus 12 px rise |
 | `--duration-draw` | `800ms` | Icon draw-on |
 | `--duration-video` | `600ms` | Video fade-in over the poster |
@@ -622,14 +728,14 @@ Mirrored in the constants block of `scripts/build-lottie.mjs`: line magenta-600 
 4. **Below y 82% only solid controls:** the magenta Call button (its label is measured against its own fill) and the porcelain pause/play button. Ink drops to 3.40:1 on the marble veins there.
 5. **No magenta, stone-500 or cream text on the video.** Measured: magenta 1.94 to 3.18:1 on the darkest pixels, stone-500 1.78 to 2.91:1, cream 1.01 to 1.42:1 on the lightest.
 6. **Below 1024 px or in portrait:** no text on the video at all. The poster sits on top and a solid porcelain menu card (with `--shadow-card`) overlaps it and holds the headline, lead and Call button. Measured reason: on the mobile video's lower half the darkest reflection vein gives ink only **2.85:1** (frame 6, the falling drop), which fails even for large text.
-7. The pause/play button: on desktop in the frame's bottom-right corner (porcelain fill; worst video pixel next to it 4.30:1 against the ink focus ring). On mobile in the **top-right** corner of the poster (worst pixel 5.96:1), not the bottom right: the falling drop crosses the right edge at y 45 to 60% of the mobile frame (ink 2.09:1, 1.16:1 at the drop itself), and the top-right corner stays visible however far the menu card overlaps.
+7. The pause/play button: on desktop in the frame's bottom-right corner (porcelain fill; worst video pixel next to it 4.30:1 against the ink focus ring). On mobile in the **top-right** corner of the poster (worst pixel 5.96:1), not the bottom right: the falling drop crosses the right edge at y 45 to 60% of the mobile frame (ink 2.09:1, 1.16:1 at the drop itself), and the top-right corner stays visible however far the menu card overlaps. Mobile inset: **32 px from the right edge, 16 px from the top of the poster**, so the button and its focus ring stay clear of the Lottie keep-out margin (§5.2). The 44 px button then spans 32 to 76 px from the right edge of a 375 px screen, about x 80 to 91% of the frame; with its focus ring, x 78 to 93%. Measured over the poster and all 12 mobile frames, the zone x 78 to 100%, y 0 to 30% has a worst pixel of `#C2909B`, **5.96:1** against the ink focus ring.
 8. QA verifies the safe box with screenshots at 1024 × 768, 1280 × 720, 1440 × 900 and 1920 × 1080, because `object-fit: cover` crops differently at each.
 
 ---
 
 ## 10. Contrast table (measured)
 
-Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in Node from the hex values. Thresholds: normal text 4.5:1, large text (24 px regular or 18.66 px bold and up) 3:1, non-text UI 3:1 (WCAG 1.4.11). Marble rows use the 5% ceiling composited over the surface: `#F7ECEB` on porcelain, `#F1E0DE` on blush-100. Lightbox scrim composite: `#321D28`.
+Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in Node from the hex values. Thresholds: normal text 4.5:1, large text (24 px regular or 18.66 px bold and up) 3:1, non-text UI 3:1 (WCAG 1.4.11). Marble rows use the stone-500 vein at the 5% ceiling composited over the surface: `#F3EEEC` on porcelain, `#ECE2DE` on blush-100. Lightbox scrim composite: `#321D28`.
 
 ### 10.1 Text on light backgrounds
 
@@ -638,24 +744,26 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | ink-900 `#2B1D22` | porcelain-50 `#FAF6F3` | Body, headings, price figures | 15.01:1 | 4.5 | pass |
 | ink-900 | blush-100 `#F3E9E5` | Text on surface | 13.52:1 | 4.5 | pass |
 | ink-900 | blush-200 `#EBD5D2` | Offers band, secondary pressed, tags | 11.51:1 | 4.5 | pass |
-| ink-900 | marble on porcelain `#F7ECEB` | Studio and footer text | 13.95:1 | 4.5 | pass |
-| ink-900 | marble on blush-100 `#F1E0DE` | Studio text on surface | 12.64:1 | 4.5 | pass |
+| ink-900 | marble on porcelain `#F3EEEC` | Studio and footer text | 14.02:1 | 4.5 | pass |
+| ink-900 | marble on blush-100 `#ECE2DE` | Studio text on surface | 12.68:1 | 4.5 | pass |
 | stone-500 `#675B5E` | porcelain-50 | Muted, eyebrows, minutes, inactive tabs, nav | 6.04:1 | 4.5 | pass |
 | stone-500 | blush-100 | Muted on surface | 5.44:1 | 4.5 | pass |
 | stone-500 | blush-200 | Inactive bundle toggle, disabled primary label | 4.63:1 | 4.5 | pass |
-| stone-500 | marble on porcelain | Muted over marble | 5.61:1 | 4.5 | pass |
-| stone-500 | marble on blush-100 | Muted over marble on surface | 5.09:1 | 4.5 | pass |
+| stone-500 | marble on porcelain | Muted over marble | 5.64:1 | 4.5 | pass |
+| stone-500 | marble on blush-100 | Muted over marble on surface | 5.10:1 | 4.5 | pass |
 | magenta-600 `#A3245A` | porcelain-50 | Links | 6.61:1 | 4.5 | pass |
 | magenta-600 | blush-100 | Links on surface | 5.95:1 | 4.5 | pass |
 | magenta-600 | blush-200 | Links and `%` numeral on band | 5.07:1 | 4.5 | pass |
-| magenta-600 | marble on porcelain | Links over marble | 6.14:1 | 4.5 | pass |
+| magenta-600 | marble on porcelain | Links over marble | 6.17:1 | 4.5 | pass |
+| magenta-600 | marble on blush-100 | Links over marble on surface | 5.58:1 | 4.5 | pass |
+| magenta-700 | marble on porcelain / on blush-100 | Link hover over marble | 7.77 / 7.03:1 | 4.5 | pass |
 | magenta-700 `#8A1C4B` | porcelain-50 | Link and accordion hover | 8.32:1 | 4.5 | pass |
 | magenta-700 | blush-100 | Link hover on surface | 7.49:1 | 4.5 | pass |
 | magenta-800 `#70163C` | porcelain-50 | Link pressed | 10.46:1 | 4.5 | pass |
 | porcelain-50 | magenta-600 | Primary label, bottom bar Call | 6.61:1 | 4.5 | pass |
 | porcelain-50 | magenta-700 | Primary label, hover | 8.32:1 | 4.5 | pass |
 | porcelain-50 | magenta-800 | Primary label, pressed | 10.46:1 | 4.5 | pass |
-| stone-400 `#968A8C` | porcelain-50 | Disabled secondary label | 3.10:1 | exempt (inactive) | n/a |
+| stone-400 `#968A8C` | porcelain-50 | Disabled secondary label, disabled light icon | 3.10:1 | exempt (inactive) | n/a |
 
 ### 10.2 Text on plum
 
@@ -666,13 +774,17 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | cream-100 | plum-800 `#47263A` | Secondary-on-plum hover, any label near the niche | 11.19:1 | 4.5 | pass |
 | cream-100 | plum-700 `#5A3249` | Secondary-on-plum pressed | 9.04:1 | 4.5 | pass |
 | plum-300 `#CBB3BE` | plum-950 | Muted on plum, inactive finish words | 8.80:1 | 4.5 | pass |
-| plum-300 | plum-900 | "No. 01", hex captions | 7.97:1 | 4.5 | pass |
+| plum-300 | plum-900 | "No. 01", hex captions, disabled primary-on-plum label | 7.97:1 | 4.5 | pass |
+| plum-300 | plum-800 | Muted text near the niche | 6.68:1 | 4.5 | pass |
+| plum-400 `#B596A5` | plum-950 | Disabled secondary-on-plum label, disabled plum icon | 6.45:1 | 4.5 | pass |
 | rose-300 `#F0A6C0` | plum-950 | Links on plum | 8.96:1 | 4.5 | pass |
 | rose-300 | plum-900 | Accent on shade card | 8.11:1 | 4.5 | pass |
 | rose-200 `#F6C4D5` | plum-950 | Link hover on plum | 11.30:1 | 4.5 | pass |
+| rose-200 | plum-900 | Link hover on the shade card | 10.23:1 | 4.5 | pass |
+| rose-400 `#E58BAF` | plum-950 | Link pressed on plum | 7.09:1 | 4.5 | pass |
 | ink-900 | rose-300 | "Call to book this look" | 8.39:1 | 4.5 | pass |
 | ink-900 | rose-200 | Plum CTA hover | 10.58:1 | 4.5 | pass |
-| ink-900 | rose-400 `#E58BAF` | Plum CTA pressed | 6.64:1 | 4.5 | pass |
+| ink-900 | rose-400 | Plum CTA pressed | 6.64:1 | 4.5 | pass |
 | cream-100 | lightbox scrim `#321D28` | Lightbox caption | 13.39:1 | 4.5 | pass |
 | plum-300 | lightbox scrim | Lightbox counter | 8.00:1 | 4.5 | pass |
 
@@ -696,7 +808,10 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Ink-900 focus ring | hero video, worst pixel in any text zone | 3.40:1 | pass |
 | Dot leader (blush-300) | porcelain-50 | 1.67:1 | decorative, `aria-hidden` |
 | Hairlines (blush-200) | porcelain-50 | 1.30:1 | decorative |
+| Marble vein, stone-500 at 5% (`#F3EEEC`) | porcelain-50 | 1.07:1 | decorative texture |
 | Niche (plum-800) / hairline (plum-700) | plum-950 | 1.32 / 1.63:1 | decorative |
+| Disabled borders: stone-300 on porcelain / plum-700 on plum-950 | | 1.60 / 1.63:1 | inactive, exempt |
+| Disabled primary-on-plum fill (plum-900) | plum-950 | 1.10:1 | inactive, exempt; the label carries it (7.97:1) |
 
 **SVG hand nails on plum-950** (two-boundary rule, nail outline cream-100):
 
@@ -728,7 +843,7 @@ Sampled from `hero-desktop-poster.jpg`, `hero-mobile-poster.jpg` and 12 frames e
 | Lightest pixel in the desktop text zone | `#FCE7E6` (frame 0) | | | cream-100: 1.01:1 | No light text on the video |
 | Mobile lower half, x 6 to 94%, y 55 to 95% (reflection) | `#9E4F56` (frame 6) | **2.85:1** | | | **No text**; menu card instead |
 | Mobile top strip, y 0 to 8% | `#C2909B` | 5.96:1 | | | Header is solid anyway |
-| Mobile top-right corner, x 85 to 100%, y 0 to 15% | `#C2909B` | 5.96:1 (focus ring) | | | Pause/play, solid porcelain fill |
+| Mobile top-right corner, x 78 to 100%, y 0 to 30% (button inset 32 px plus its ring) | `#C2909B` (poster) | 5.96:1 (focus ring) | | | Pause/play, solid porcelain fill |
 | Mobile right edge, x 82 to 100%, y 45 to 60% (drop path) | `#873A42` | 2.09:1 | | | Keep controls out of the drop path |
 
 Compared with T0.2 (poster only): sampling the frames found two things the poster hid. The falling drop's reflection makes the mobile lower half darker (2.85:1, not 3.7:1), which confirms the menu-card layout on mobile; and the desktop marble edge dips to 4.41:1, which is why the safe box for small text stops at y 70%.
@@ -746,9 +861,17 @@ Compared with T0.2 (poster only): sampling the frames found two things the poste
 | Contrast below AA | None for text or required UI. Below 3:1 only for decorative hairlines, dot leaders and the niche edge, and for the exempt disabled label |
 | Bodoni below 28 px | None; smallest Bodoni use is Tab and H3 at 28 px |
 | Interaction states | Only `transform`, `opacity`, colour, `stroke-dashoffset` |
+| Spacing off the scale | None: paddings, gaps and margins use the 4 px scale steps (§5.1). Component sizes (44, 48, 56, 67, 80, 96, 114 px) and line positions (Lottie 6 px in, focus offset 3 px) are sizes, not spacing |
+| Focus offset | One value, 3 px; the inset bottom bar ring is the single documented exception |
+| Magenta budget | 2.59% of 375 × 667 (2.87% of the area above the bottom bar), 1.04% of 1440 × 900, measured with real font metrics (§2) |
+| Lottie overlap (F7.4) | Clipped between header and bottom bar, below both in z-order; nothing interactive or textual enters the keep-out margin or lane (§5.2) |
 
-## 12. Open points for Goran
+## 12. Decisions recorded and constraints handed on
 
-1. **Default look** `magenta · almond · gloss`. Confirm, or pick another default shade.
-2. **Prices in Figtree 600**, not Bodoni (keeps the 28 px floor). The alternative is Bodoni at 28 px for prices, which makes the 38-row list much taller on a phone.
-3. **3D fallback as ten pre-rendered AVIFs** rather than one CSS-tinted image (§3.4). Roughly ten small files, loaded only when the fallback is used. Decide now or in T4.4.
+Decided by Goran on 11 Dec (PRD decisions log): default look `magenta · almond · gloss` (§3.3); prices in Figtree 600 (§4.4); 3D fallback as ten pre-rendered AVIFs (§3.4); price row order name · leader · minutes · price (§7.7); swatch hex hidden below 768 px (§7.8); bottom bar excluded from the magenta budget (§2).
+
+Constraints this file hands to later tasks:
+- **T0.4 (brief):** hero headline at most 30 characters including spaces, so it sets in two lines at 375 px (§4.5); mobile gallery without full-bleed plates (§5.2); mobile hero Call without an icon (§2).
+- **T0.5 (logo):** the header logo mark carries at most 300 px² of magenta at its mobile size, and the full desktop logo at most 1,200 px² (§2).
+- **T3.4 (Lottie):** the first frame shows at most 50 px² of magenta (§2).
+- **T4.4 (3D):** keep the niche at plum-800 and pass the rim edge-strip check on the live canvas and all ten fallback AVIFs (§3.4).
