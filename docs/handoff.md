@@ -12,7 +12,7 @@
 | T0.1 | `[x]` | Done before the first orchestrator session |
 | T0.2 | `[x]` | Direction A, Menu Card (`docs/design-directions.md`), with B's nail-outline shape buttons. Bodoni Moda + Figtree |
 | T0.3 | `[x]` | `docs/design-system.md` **v1.2, approved by Goran on 11 Dec.** spec-reviewer round 3 found nits N1 to N5; design-lead fixed them and the orchestrator verified the fixes |
-| T0.4 | `[~]` | Started with design-lead (`docs/design-brief.md`). Goes to spec-reviewer next, then Goran for approval |
+| T0.4 | `[~]` | `docs/design-brief.md` v1.1. spec-reviewer round 2: approve with nits; N1 to N8 fixed and verified by the orchestrator. **Approved by Goran, 11 Dec** (mark `[x]` done). design-system is now v1.3 (P2, P3, P4, one magenta-budget basis), approved by Goran through the P1 to P6 decision |
 | T0.5 | `[ ]` | Constraints are in `docs/design-system.md` §12 |
 | T3.2 | `[x]` | Hero video, done before the first orchestrator session |
 | All others | `[ ]` | |
@@ -56,6 +56,5 @@ Still open:
 
 ## 6. Next steps
 
-1. **design-lead:** finish T0.4 (`docs/design-brief.md`) and stop for review.
-2. **spec-reviewer:** review the brief (copy sweep, banned phrases, em dashes, adjacent-section skeletons, invented data, §12 constraints, F and I).
-3. **Orchestrator → Goran:** a summary and the T0.4 approval request. On approval, mark T0.4 `[x]` and move to T0.5 (logo) and Phase 1 planning.
+1. **Goran:** approve T0.4. (The phone range is verified in ComReg 15/136R4 p. 65; nothing left for Goran there.)
+2. **Orchestrator:** on approval, mark T0.4 `[x]` and log it in PRD §10. Then T0.5 (logo, design-lead, constraints in design-system §12) and Phase 1 planning: T1.1, then T1.2, with frontend-engineer in a worktree.

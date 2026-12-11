@@ -68,6 +68,7 @@ nails-studio/
 │  ├─ bundle.ts            # getDiscount(selection) → 0 | 10 | 15 + hint
 │  ├─ look.ts              # parseLook(searchParams), serializeLook(look)
 │  ├─ links.ts             # tel:
+│  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, …) from a passed map; unknown token throws. Derived ids ("From" price, shortest/longest time) come from tested selector functions in the same file, applied before filling
 │  └─ schema.ts            # NailSalon + FAQPage JSON-LD from content/
 ├─ public/
 │  ├─ images/              # optimised output of the images script
@@ -155,6 +156,7 @@ Responsive values (for example the header height) go in `:root` with media queri
 - Frame = `scrollY / (scrollHeight - innerHeight) * totalFrames`, updated in `requestAnimationFrame` from a `passive: true` scroll listener.
 - `prefers-reduced-motion: reduce` → show the last frame, no animation.
 - `aria-hidden="true"`, `pointer-events: none`, positioned in a side gutter that content never uses.
+- **Clipped out of Shade studio:** while the plum section overlaps the Lottie layer, the part of the layer over it is clipped away (for example a `clip-path` inset updated in the same `requestAnimationFrame` from the section's bounding box), so no magenta is ever drawn on plum (`docs/design-system.md` §2). Clip, not fade: a whole-layer fade would leave magenta on plum during the transition.
 
 ## 5. Interactive SVG icons
 
@@ -215,6 +217,7 @@ Responsive values (for example the header height) go in `:root` with media queri
 - **Skip video entirely** when `prefers-reduced-motion: reduce` or `navigator.connection?.saveData` is true. No video bytes are downloaded.
 - **Pause/play button:** bottom-right corner of the hero on desktop, top-right corner of the poster on mobile (the falling drop crosses the lower right edge; see `docs/design-system.md` §9), 44×44 px hit area, icon swaps Play/Pause, `aria-label` "Pause background video" / "Play background video". Required because the loop runs for more than 5 seconds (WCAG 2.2.2).
 - **Composition:** desktop has the bottle on the left and empty space on the right for the headline, inside the measured safe box in `docs/design-system.md` §9. Below 1024 px or in portrait there is **no text on the video**: the poster sits on top and a solid porcelain menu card overlaps it with the headline, subline, Call button and a "See prices" link (ink on the mobile reflection measures only 2.85:1).
+- **Hero sizing:** desktop hero height `max(100svh - var(--header-h), 640px)`; the text block's top sits at 16% of the hero height; the headline is stored as two fixed lines (no automatic wrapping). Mobile poster height `clamp(180px, calc(100svh - 270px), 300px)`, and the mobile card order is headline, Call row, lead, so the card's Call stays above the bottom bar on a real phone (svh about 548 px at 375 wide). The arithmetic and the real-phone `svh` case are in `docs/design-brief.md` §4.2.
 - **Loop:** the original ending (a pool of polish) crossfades into the start over the last 0.8 s. The process is in `scripts/encode-video.sh`; originals are in `assets-src/hero/`.
 
 ## 8. Quality targets

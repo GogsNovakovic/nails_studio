@@ -1,0 +1,840 @@
+# Design brief: Nails Studio (T0.4)
+
+> Status: **v1.1, review fixes applied, 11 Dec 2026.** Owner: design-lead. v1.1 applies the spec-reviewer findings and Goran's decisions of 11 Dec (PRD §10). Next: spec-reviewer re-check, then Goran's approval. No application code before approval.
+> Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
+> Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
+
+---
+
+## 1. Premise and signature
+
+**Premise.** The page reads like the printed price menu on the front desk of a small Balbriggan studio: a regular from Skerries or Rush checks the treatment, the price and the minutes, then rings to book. Every section is a page of that menu, numbered 01 to 09 down the left margin on desktop and in the hanging number column on mobile (DS §5.2).
+
+**The one signature element: the pen line.** The scroll-following Lottie (PRD §6, DS §8.3) is a 1.25 px magenta line drawn by a small line-art brush, ruling the menu down the left lane on desktop and the right edge on mobile. It is the only thing that moves on every screen. The 3D bottle is the second peak and lives only inside Shade studio; the Lottie layer is clipped out of the plum section, so the pen line is never drawn on plum and the two never compete (§7.2, DS §8.3). Everything else is quiet: draw-on icons, 12 px reveals, underlines that slide.
+
+**Voice.** Short, warm, local, concrete. Sentences name a service, a price, a time or how the chair feels. "Ring" over "contact". Irish and British spelling. No em dashes, none of the AGENTS.md banned phrases (self-check §11).
+
+---
+
+## 2. How to read the copy in this brief
+
+1. **Verbatim.** Every visitor-facing string is in §5, grouped by the future `content/*.ts` file, each with a stable key. Builders copy them as they are (AGENTS hard rule 3).
+2. **The one italic word** (DS §4.2) is marked `*word*` here. Content stores it as a separate field, for example `{ text: "Every price, every minute", italic: "minute" }`; the component wraps the first match in `<em>`. The hero headline also stores its two lines (§4.2).
+3. **No price, time or percentage is typed into a sentence.** Copy that mentions one uses a token resolved from data, so F8.2 holds (change a price in `content/prices.ts` and every sentence follows):
+
+| Token | Resolves to | Example |
+|---|---|---|
+| `{price:<itemId>}` | the shared price formatter on that item (DS §7.7) | `{price:nails.removal}` → €15 |
+| `{time:<itemId>}` | the item's stored minutes, as written in PRD §2.1 | `{time:nails.removal}` → 20 min |
+| `{offer:<offerId>}` | the bundle percentage from `content/offers.ts` | `{offer:all-three}` → 15 |
+| `{phone}` | `studio.phoneDisplay` | 089 011 0418 |
+| `{shade}` `{shape}` `{finish}` | runtime map: display labels of the current look from `content/shades.ts` (DS §3.2) | Teal cat-eye · Almond · Gloss |
+| `{day}` `{openTime}` `{closeTime}` | runtime map: output of `lib/hours.ts` | Closed · opens Monday 10:00 |
+| `{n}` `{total}` | runtime map: lightbox position | 3 of 8 |
+| `{year}` | runtime map, passed during the static build (so it is fixed at build time, not computed in the browser) | © 2026 Stokon |
+
+   Item ids are listed with the price data in §5.2. Everything is filled by **`fill(text, runtime?)`** in `lib/fill.ts` (Tech §2, approved as P1): content tokens (`{price:id}`, `{time:id}`, `{offer:id}`, `{phone}`) come from `content/`; runtime tokens (`{shade}`, `{shape}`, `{finish}`, `{day}`, `{openTime}`, `{closeTime}`, `{n}`, `{total}`, `{year}`) come from the map the caller passes. An unknown token throws. There is no bare `{time}` token, so it cannot clash with `{time:id}`.
+   **Derived ids.** Where the copy names a role instead of an item (`fromItem`, `shortestItem`, `longestItem` in `services.meta`), tested selector functions in `lib/fill.ts` return the real item id for each category, and that id replaces the role **before** `fill` runs. For example, Nails: `{price:fromItem}` becomes `{price:nails.removal}`, then €15.
+4. `TODO(link)` marks the one gap left: Goran's portfolio URL, which he will supply.
+5. **Middle dots in meta lines.** Wherever "·" separates parts of one line (`services.meta`, `visit.status.*`, `shadeStudio.summary`), each dot is wrapped in `aria-hidden="true"` and followed by a visually hidden comma, so a screen reader hears "Closed, opens Monday 10:00" instead of "dot".
+
+---
+
+## 3. Section skeletons (no two neighbours alike)
+
+PRD §6 order. Section numbers and ids are fixed here; the nav uses Services, Prices, Offers, Shade studio, Visit (DS §7.16).
+
+| No. | Section (id) | Desktop skeleton (1440) | Mobile skeleton (375) |
+|---|---|---|---|
+| | Header | Solid bar: full logo, five anchors, compact Call | Logo mark only (DS §7.16) |
+| | Hero (`#top`) | **Full-bleed video, text block in columns 7 to 12** | **Poster on top, porcelain menu card overlapping it** |
+| 01 | Services (`#services`) | **Contents index:** heading row, then four full-width ruled rows (number, icon, serif name, line, meta, arrow) | Hanging-number index rows, icon + name + meta + arrow |
+| 02 | Prices (`#prices`) | **Sticky menu margin:** heading pinned in columns 1 to 4, tabbed price list in 5 to 12 | Scrolling serif tab row over stacked leader rows |
+| 03 | Offers (`#offers`) | **Full-bleed blush band, three panes:** heading, toggles, giant numeral | Band; toggles as a vertical list; numeral under them |
+| 04 | Gallery (`#gallery`) | **Heading above, captioned masonry** of 8 plates in three stacks | Plate rhythm: one large, then a pair, inside the margins |
+| 05 | Shade studio (`#shade-studio`) | **Dark room, stacked tool:** heading row, stage band (hand + bottle niche), control console, summary bar | Stage row, then shade card, shape, finish, summary |
+| 06 | The studio (`#studio`) | **Editorial split:** text in columns 1 to 5, tall 4:5 plate in 7 to 12, marble watermark | Header, wide 3:2 plate, paragraphs |
+| 07 | FAQ (`#faq`) | **Menu margin + accordion:** heading in columns 1 to 4, eight `<details>` in 5 to 12 | Accordion beside the number column |
+| 08 | Reviews (`#reviews`) | **Asymmetric quotes:** one large serif quote in columns 1 to 7, three short quotes stacked in 9 to 12 | Large serif quote, then a **sideways swipe row** of three short quotes |
+| 09 | Visit (`#visit`) | **Information column + square map plate:** status, hours menu, address, phone, Call in 1 to 5; map in 7 to 12 | Status, hours, address, phone link; map plate last |
+| | Footer | Marble watermark, three columns, concept note | Single column |
+
+Neighbour check (desktop): video split → ruled index → sticky margin list → coloured band → masonry → dark stacked tool → editorial image split → margin accordion → asymmetric quotes → info column + map. Each pair differs in structure, not only in content. The two "heading in columns 1 to 4" sections (Prices, FAQ) are four sections apart; the two image-plus-text splits (The studio, Visit) are three apart.
+
+Neighbour check (mobile): card over poster → icon index → tab row + leader rows → coloured band with stacked toggles → plate rhythm → dark tool → plate + paragraphs → vertical accordion with hairlines → large quote + horizontal swipe row (no hairlines) → info + map. FAQ and Reviews no longer share a heading-plus-hairline stack. Services and Prices are both lists, so they are told apart by form: Services rows are large serif names with an icon and an arrow and no leaders; Prices sits under a scrolling tab row and uses dot leaders and right-aligned figures.
+
+---
+
+## 4. Layout, section by section
+
+Grid, columns and margins are DS §5.2 (12 columns, 1200 px content at 1440; 8 columns at 768 to 1023; 4 columns with a 28 px hanging number column below 768). Section padding is `--spacing-section` (DS §5.1). Heading block = number (Meta), eyebrow rule and label (Eyebrow, DS §6), H2, optional intro (Lead or Body). `scroll-margin-top` on every section is `--header-h` + 16 px (F1.1).
+
+All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wrap: pretty`, so a two-line heading does not leave one word alone (measured: without balance, "Every price, every / minute" would orphan at 375 px).
+
+### 4.1 Header (DS §7.16)
+
+- **Desktop (1024 and up):** 72 px, full logo left (links to `#top`), five anchors and the compact Call with the phone icon right, flush with the content edge. Shadow appears once scrolled.
+- **768 to 1023:** 56 px, logo mark (at most 156 px wide), five anchors, compact Call. Fit measured in DS §7.16.
+- **Mobile:** 56 px, logo mark only. No Call here; the bottom bar carries it.
+- Skip link is the first focusable element, visible on focus, top left.
+
+### 4.2 Hero (DS §9, Tech §7)
+
+**Desktop (1024 and up, landscape).**
+- Height: `max(100svh − var(--header-h), 640px)`. The video is full bleed under the solid header, `object-fit: cover`.
+- Text block in columns 7 to 12, top edge at **16% of the hero height**, all ink-900: headline (Display), 24 px, lead (Lead, max 46ch), 32 px, CTA row: standard primary "Call to book" with phone icon, 24 px gap, ink "See prices" link with the drawn leader arrow (DS §7.4). No eyebrow, no hairline, no section number.
+- Pause/play icon button on media (DS §7.5), **24 px from the right edge of the viewport and 24 px from the bottom of the hero**.
+- The headline is stored as two lines and each line is `white-space: nowrap`, so its break is the same at every width (measured below, it always fits).
+
+**Finding F: the real headline, measured.** Headline: "Pick a *colour*, then ring us", 27 characters with spaces. Bodoni Moda 400 roman with the italic word in Bodoni Moda Italic, `opsz` equal to the size, tracking -0.02em.
+
+| Width | Display size | Text width available | Line 1 "Pick a *colour*," | Line 2 "then ring us" | Lines |
+|---|---|---|---|---|---|
+| 320 (card) | 42 px | 240 px | 237.6 px | 217.9 px | 2 |
+| **375 (card)** | **42 px** | **295 px** | **237.6 px** | **217.9 px** | **2** |
+| 768 (card) | 59.0 px | 446 px | 333.5 px | 305.6 px | 2 |
+| 1024 | 70.0 px | 404 px (columns 7 to 12) | 395.9 px | 362.7 px | 2 |
+| 1280 | 81.1 px | 532 px | 458.3 px | 419.8 px | 2 |
+| 1366 | 84.8 px | 575 px | 479.3 px | 439.0 px | 2 |
+| 1440 | 88 px | 588 px | 497.3 px | 455.5 px | 2 |
+
+At 375 the break falls after "colour," with 57 px to spare on line 1, so the 15-characters-per-line estimate in DS §4.5 holds for the real words (line 1 is 14 characters, line 2 is 12). The tightest case is 320 px (2.4 px spare) and 1024 (8.1 px spare); the stored line break plus `nowrap` keeps two lines even if a browser renders a pixel or two wider, and any overflow would run into the card padding or the empty column gutter, never into the Lottie lane.
+
+**Lead, measured** (Figtree 400, Lead size, width = min(column, 46ch)): "Nails, feet, lashes and waxing in Balbriggan. Every hand treatment gets a hot towel and hand cream."
+2 lines at 1440 (584.6 / 297.0 px in 588), 1366, 1280 and 768; 3 lines at 1024 (370.4 / 367.2 / 104.8 in 404) and at 375 (253.5 / 268.2 / 267.3 in 295). A first draft ending "comes with a hot towel and hand cream." left "cream." alone on a fourth line at 375 and was rejected.
+
+**Desktop safe-box arithmetic (DS §4.5, §9).** Block height to the bottom of the "See prices" text and underline = headline (2 × 1.05 × size) + 24 + lead lines × 1.5 × lead size + 32 + 38 (link text and underline inside the 48 px CTA row). The video is 16:9. When the hero is narrower than 16:9 it is fitted to the hero height (frame y = y / H); when wider, it is fitted to the width, drawn height D = W × 9/16, cropped c = (D − H) / 2 top and bottom, frame y = (y + c) / D.
+
+| Viewport | Hero H | Fit | Block top (16% of H) | Headline bottom | Lead bottom | "See prices" bottom | Frame y: top / headline / lead / link | Rule (≥ 15 / ≤ 82 / ≤ 70 / ≤ 70) |
+|---|---|---|---|---|---|---|---|---|
+| **1024 × 768** | 696 | height | 111.4 | 258.5 | 369.0 | 439.0 | 16.0 / 37.1 / 53.0 / **63.1%** | pass |
+| 1280 × 720 | 648 | width, D 720, c 36 | 103.7 | 274.0 | 357.1 | 427.1 | 19.4 / 43.1 / 54.6 / **64.3%** | pass |
+| **1366 × 768** | 696 | width, D 768.4, c 36.2 | 111.4 | 289.5 | 373.1 | 443.1 | 19.2 / 42.4 / 53.3 / **62.4%** | pass |
+| 1392 × 800 | 728 | width, D 783, c 27.5 | 116.5 | 297.0 | 380.7 | 450.7 | 18.4 / 41.4 / 52.1 / **61.1%** | pass |
+| 1440 × 900 | 828 | height | 132.5 | 317.3 | 401.3 | 471.3 | 16.0 / 38.3 / 48.5 / **56.9%** | pass |
+| 1920 × 1080 | 1008 | width, D 1080, c 36 | 161.3 | 346.1 | 430.1 | 500.1 | 18.3 / 35.4 / 43.2 / **49.6%** | pass |
+| 1024, short window (hero floored at 640) | 640 | height | 102.4 | 249.5 | 360.0 | 430.0 | 16.0 / 39.0 / 56.3 / **67.2%** | pass |
+| 1366, short window (hero floored at 640) | 640 | width, D 768.4, c 64.2 | 102.4 | 280.5 | 364.1 | 434.1 | 21.7 / 44.9 / 55.7 / **64.9%** | pass |
+
+Worked example, 1366 × 768: header 72, so H = 696; the video is wider than the hero, so D = 1366 × 9/16 = 768.4 and c = 36.2. Display = 25.803 + 0.043192 × 1366 = 84.80 px, line height 89.04, headline 178.1. Lead = 19.86 px, two lines of 29.79 = 59.6. Link bottom = 111.4 + 178.1 + 24 + 59.6 + 32 + 38 = 443.1, frame y = (443.1 + 36.2) / 768.4 = **62.4%**, under 70%.
+Worked example, 1024 × 768: H = 696, the hero is narrower than 16:9, so frame y = y / 696. Display 70.03 px (headline 147.1), lead 19.22 px in three lines (86.5). Link bottom = 111.4 + 147.1 + 24 + 86.5 + 32 + 38 = 439.0 → **63.1%**.
+The 640 px floor is why the hero has a minimum height: without it, a 1024 × 700 window would put the link at 72%. Horizontally the block starts at W / 2 + 12 px, so it never crosses 50% of the frame, and column 12 peaks at 93.1% (DS §9 item 2).
+
+**Pause/play position, measured** (ring zone = 44 px button + 5 px, over the poster and all 12 frames, ink-900 focus ring, needs 3:1): 1024 × 768 frame x 85.5 to 89.8%, y 89.5 to 97.3%, worst `#BA959D`, **6.05:1**; 1280 × 720 **4.97:1**; 1366 × 768 **4.99:1**; 1392 × 800 4.99:1; 1440 × 900 6.05:1; 1920 × 1080 5.99:1; both short-window cases 4.99 to 6.05:1.
+
+**768 to 1023, and portrait at 1024 and up.** Desktop poster (the mobile source is only below 768 px, Tech §7) full width at 16:9, no text on it. The porcelain menu card with `--shadow-card` overlaps the poster's bottom edge by 64 px and sits in columns 3 to 8 of 8 (right-aligned, so the bottle on the left of the frame stays clear); padding 32 px, text 446 px at 768. Standard Call with icon (DS §2, 768 budget), magenta "See prices" link. Portrait at 1024 and up: card in columns 5 to 12. Pause/play in the poster's top-right corner, 16 px from the top, its right edge on the content edge (40 px in): frame zone x 88 to 97%, y 0 to 16% measured worst `#AA7C86`, **4.56:1** for the ink ring.
+
+**Mobile (below 768).**
+- Poster box: full width, height **`clamp(180px, calc(100svh − 270px), 300px)`**, `object-fit: cover`, `object-position: 50% 8%`, so at 300 px it shows the frame from the cap (about y 5%) to just above the bottle base. Pause/play top right, 32 px from the right edge and 16 px from the poster top (DS §9 item 7).
+- Menu card: full content width (335 px), 20 px padding (295 px text), overlaps the poster by 32 px, so the bottle appears to stand on the card. **Order on mobile: headline, 16 px, the CTA row, 20 px, lead.** The CTA row is the compact "Call to book" with **no icon** (129 × 44 px), 24 px, magenta "See prices" link (row width 129 + 24 + 77.2 = 230 px, fits 295). Putting the Call above the lead is what keeps it above the bottom bar on a real phone (next point). From 768 px the order stays headline, lead, CTA row.
+- Arithmetic. Call bottom = header 56 + poster P − overlap 32 + padding 20 + headline 88 + gap 16 + row 44 = **P + 192**. It must end 14 px above the bottom bar, which starts at 100svh − 64, so P ≤ 100svh − 270: that is the 270 in the formula.
+
+| Case | 100svh | Poster P | Call row top / bottom | Bottom bar top | Clear |
+|---|---|---|---|---|---|
+| QA viewport 375 × 667 (F2.2) | 667 | 300 (cap) | 448 / 492 | 603 | 111 px; the lead (512 to 593) is also above the bar |
+| Real 375 × 667 phone in Safari with both toolbars | about 548 | 278 | 426 / 470 | 484 | 14 px |
+| 320 × 568 phone in Safari | about 460 | 190 | 338 / 382 | 396 | 14 px |
+| Very short windows (100svh under 450) | | 180 (floor) | | | the Call may sit under the bar; the bar's own Call is then the visible one, as below 768 px everywhere |
+
+  The v1.0 formula, `clamp(240px, calc(100svh − 367px), 300px)` with the lead above the Call, put the Call at 529 px on a real phone with a 548 px small viewport, behind the bar. The new formula is **applied in Tech §7**.
+- Magenta budget for this screen is DS §2: 6,486 px² = 2.87% of the area above the bottom bar at 375 × 667 (the v1.3 basis). Same labels, same sizes. For information, outside the basis: on a real phone with toolbars the area above the bar is 375 × 484 and the same elements are 3.57% of it.
+
+### 4.3 Services, 01 (F3.3)
+
+**Desktop (1024 and up).** Heading block in columns 1 to 6 (number, eyebrow, H2, intro). Below it, four full-width rows across columns 1 to 12, each with a 1 px blush-200 hairline on top and 32 px padding top and bottom:
+- columns 1 to 2: `No. 01` (Meta, 42.7 px measured) and the icon (48 px), 16 px apart (107 px, fits the 118.7 px of two columns at 1024);
+- columns 3 to 4: category name in H3 (widest "Waxing" 114.4 px at 32 px; 108.9 px at 1024, inside 118.7 px);
+- columns 5 to 10: the description in Body, with the meta (Meta, stone-500) on its own line under it;
+- column 12: the drawn arrow.
+
+Measured fit (Figtree from the font file):
+
+| | Columns 5 to 10 | Descriptions (Body) | Meta (Meta, uppercase, 0.08em) |
+|---|---|---|---|
+| 1440 | 588 px (6 × 78 + 5 × 24) | 421.4 to 551.1 px at 17 px: **one line each** | 192.7 to 202.6 px: one line |
+| 1024 | 404 px | 16.6 px: **two lines each** (longest first line 395.7 px) | one line |
+
+The v1.0 grid gave the description columns 5 to 9 and the meta 10 to 11 (180 px at 1440, 119 px at 1024); the meta measures up to 202.6 px, so it did not fit.
+The whole row is one link to `#prices` that activates the matching tab (F3.3). Hover: row fill blush-100, arrow slides 4 px, icon micro-motion. No cards, no circles around icons.
+
+**768 to 1023.** Same rows on 8 columns: number and icon in column 1 stacked, name in columns 2 to 3, description and meta in columns 4 to 7 (two lines), arrow in column 8.
+
+**Mobile.** Rows beside the number column (295 px): icon 32 px left, then the name (H3), the meta under it and the description under that in Small, in a 215 px text column (295 − 32 icon − 16 − 24 arrow − 8); arrow right. Measured at 215 px: descriptions take two lines (Feet three); the longest meta, 202.6 px, takes one. Row height about 128 to 150 px.
+
+**Link semantics (F3.3).** Each row is an `<a href="#prices">` with `aria-labelledby` pointing at the name and at a visually hidden suffix (`services.rowSuffix`), so its accessible name is exactly "Nails prices", and `aria-describedby` pointing at the description and the meta, so the details are read after the name. The icon and arrow are `aria-hidden`.
+
+Icons: Nails → PolishBottle, Feet → Foot, Lashes → Lash, Waxing → Wax.
+**"From" is always the true minimum and is derived, not typed** (`fromItem` in `services.meta`): the lowest price among the category's standalone items, meaning items whose time is not an add-on time (PRD §2.1 marks add-ons with "+", for Nail Art and the two French Tips add-ons). Today that gives Nails €15 (Gel / Acrylic Removal), Feet €15 (File & Polish), Lashes €50 (Classic Lashes), Waxing €10 (four items cost €10; the first in menu order, Eyebrow Wax, is used). The time span uses the same standalone items, shortest to longest. If a price changes, the "From" follows (F8.2).
+
+### 4.4 Prices, 02 (F3.1 to F3.4, DS §7.6, §7.7)
+
+**Desktop.** Columns 1 to 4: heading block, `position: sticky; top: calc(var(--header-h) + 32px)` while the list scrolls. Columns 5 to 12: tab row (Nails, Feet, Lashes, Waxing) over its hairline, then the panel: the category note (Nails only, with the 24 px eyebrow rule), then rows name · leader · minutes · price. No rules between rows.
+**768 to 1023.** Heading block full width on top (not sticky), tabs and rows below across 8 columns.
+**Mobile.** Heading block beside the number column. The tab row spans the full 335 px and scrolls (401 px measured, DS §4.5), with the 8 px padding and pull from DS §7.6. Rows beside the number column: name on line one, minutes under it, leader and price right (DS §7.7).
+Tab panel order follows PRD §2.1 exactly. Nail Art shows "€1–5" in Price style with "per finger" in Small (F3.4). The two "Add-on: French Tips" rows keep their PRD names; no Tag is used.
+
+### 4.5 Offers, 03 (F4.1 to F4.5, DS §7.11)
+
+**Desktop.** A full-bleed blush-200 band (`--color-band`), content on the 12-column grid inside it:
+- columns 1 to 4: heading block, intro;
+- columns 5 to 8: group label (Meta), the three bundle toggles stacked vertically, 16 px apart, each 48 px tall;
+- columns 9 to 12, right-aligned: the result. Discount state: the numeral (Numeral style, magenta-600, "10%" measures 319 px wide at 160 px) with the result line under it in Body ink. Hint state: the hint in **Body ink-900** (DS §7.11) in place of the numeral, same reserved height (no layout jump). Under both: the in-salon note in Small ink with the Gift icon (24 px), then a **secondary** (ink) "Call to book" button. The note's Gift icon draws on and its lid lifts on hover (§7.1).
+**768 to 1023.** Heading on top; toggles in one row (Nails, Feet, Lashes); result and note below, left-aligned.
+**Mobile.** Band full bleed, content full width (DS §5.2). Heading block beside the number column; toggles as a vertical list (one row needs 351 px measured, more than 335); numeral (96 px) or hint; result line; note; secondary Call.
+The result region is `aria-live="polite"`; the numeral and line are announced together (F4.5). No magenta Call button anywhere in Offers (DS §2, P2).
+
+**Finding I: magenta budget on the Offers screen at 375 × 667, measured.** Basis DS §2 v1.3: the area above the bottom bar, 375 × 603 = 226,125 px², 3% = 6,783.75 px². Method as DS §2: glyph area is rendered alpha coverage from the font files; rules are length × width. The band is taller than one screen (about 800 px), so the worst screen is the one with all three toggles and the numeral in view; the content above (end of Prices) and below (top of Gallery) holds no magenta.
+
+| Element | Size | Magenta area |
+|---|---|---|
+| Numeral "10%" (Bodoni Moda 400, 96 px, `opsz` 96, -0.02em) | 191.4 px wide | **3,749.7 px²** (the worst value; "15%" is 3,340.5) |
+| Toggle underlines, worst 10% state (Nails + Lashes) | (65.2 + 87.1) × 2 px, words measured at H3 28 px, weight 500 | 304.6 px² |
+| Ticks, two drawn | allowance 25 px² each (about 20 px of 1.25 px line) | 50 px² |
+| Header logo mark | DS §2 allowance | ≤ 300 px² |
+| Lottie mid-page: 1 px line over the full lane (667 − 56 − 64 = 547 px) plus 8 motif dots with a 1 px magenta ring (about 19 px² each) | | ≤ 700 px² (DS §12, P3) |
+| Secondary Call, hint, note, intro | ink | 0 |
+| **Total** | | **5,104.3 px² = 2.26% of the area above the bottom bar. Pass** (2.04% of the whole screen, for reference only) |
+
+The all-three state is lower: 3,340.5 + 414.6 + 75 = 3,830.1 px² before the shared allowances. Other widths: 768 × 1024 (numeral 119.6 px, scaled coverage 5,820 px², plus header Call 4,268, nav underline 181, logo 300, Lottie 1,120, underlines 305, ticks 50) = 12,044 px² = **1.53%**; 1024 × 768 (numeral 135 px, 7,416 px², plus 4,268, full logo 1,200, 181, Lottie 1,350, 331, 50) = 14,796 px² = **1.88%**; 1440 × 900 (numeral 160 px measured 9,913.5 px², plus 4,268, 1,200, 181, Lottie 1,515, 348, 50) = 17,476 px² = **1.35%**.
+What would fail: a magenta Call button in the band. The compact icon-free one (5,676 px²) brings the 375 total to 10,780 px² = 4.77% of the area above the bar, so Offers uses the secondary button (DS §2, P2).
+For information only, outside the budget widths (DS §2): at 320 × 568 the same screen is 5,004 px² = 3.10% of the 320 × 504 area above the bar.
+
+### 4.6 Gallery, 04 (F5.1 to F5.4)
+
+**Desktop.** Heading block in columns 1 to 4 with the intro in columns 5 to 9 on the H2 baseline. Below, eight plates (DS §6: 2 px radius, 1 px blush-200 inset frame) in three column stacks of four columns each (384 px wide), 24 px apart, each with a Caption under it:
+- Stack A: G1 (4:5), G2 (3:2), G3 (3:2); Stack B: G4 (3:2), G5 (4:5), G6 (3:2); Stack C: G7 (4:5), G8 (4:5). Heights 992, 992 and 960 px plus captions, so the stacks end within 32 px of each other.
+- DOM, tab and lightbox order is G1 to G8 (stack by stack, top to bottom), which matches the visual reading of each stack.
+**768 to 1023.** Two stacks of four columns: A = G1, G2, G3, G7; B = G4, G5, G6, G8.
+**Mobile.** No full-bleed plates (DS §5.2). Rhythm inside the 335 px content width: G1 large (335 × 419, 4:5); G2 + G3 as a pair (159.5 px each, 4:5); G4 large; G5 + G6 pair; G7 + G8 pair. Captions under each, two lines allowed.
+Each plate is a `<button>` that opens the lightbox (DS §7.18) with its own alt text as the accessible name.
+
+### 4.7 Shade studio, 05 (F10.1 to F10.10, Tech §6, DS §3, §7.8 to §7.10)
+
+`data-surface="plum"`, full-bleed plum-950. The Lottie layer is clipped out of this section (DS §8.3, Tech §4), so no magenta line is drawn on plum (§7.2).
+
+**Desktop.**
+1. Heading row: number, eyebrow, H2 in columns 1 to 5; intro (Lead, cream-100) in columns 7 to 11 on the H2 baseline.
+2. Stage band, columns 1 to 12, 400 px tall: the SVG hand (cream-100 1.25 px line art, back of the hand up, five almond nails, drawn like the logo hand) lying across columns 1 to 7; the niche (plum-800, 4:5, 320 × 400 px, ledge in plum-700 at the bottom 18%) in columns 9 to 12 holding the 3D bottle. Caption under the niche: "Drag to turn the bottle" (Caption, plum-300), shown only when the canvas is live.
+3. Console, 32 px below: shade card (plum-900 panel, 5 × 2 swatches, DS §7.8) in columns 1 to 7; columns 8 to 12 hold the Shape group (three nail-outline buttons, DS §7.9) above the Finish group (four words, DS §7.10), each with a Meta label in plum-300.
+4. Summary block, 40 px below, a 1 px plum-700 hairline on top, in columns 1 to 7, stacked: label "Your look" (Meta) with the Sparkle icon; the summary line in H3 style, cream-100; 24 px; **"Call to book this look" under the summary** (primary on plum, standard with phone icon; F10.9); 12 px; the note (Small, plum-300). Columns 8 to 12 stay empty, so nothing sits beside the summary and the Call.
+At 1440 × 900 the stage, its caption and the shade card fit one screen together (400 + 24 + 32 + 288 = 744 px of the 828 px under the header), so a swatch click and its result are seen at once.
+
+**768 to 1023.** Heading block on top. Stage 320 px tall: hand on the left, niche 256 × 320 on the right. Shade card full width (cells 137 to 188 px). Shape and Finish side by side. Summary and Call below.
+
+**Mobile.** Every module spans the full 335 px (DS §5.2).
+1. Heading block beside the number column.
+2. Stage row, 220 px tall: hand in the left 183 px, niche 136 × 170 px (4:5) on the right, bottom-aligned, 16 px apart.
+3. Shade card, 16 px below: 5 × 2 cells of 67 × 114 px (DS §7.8), hex hidden. Panel height 16 + 114 + 8 + 114 + 16 = 268 px.
+   At 375 × 667 the stage and the shade card take 220 + 16 + 268 = 504 px of the 547 px between header and bottom bar, so every swatch tap shows its result on screen.
+4. Shape row (288 px, DS §7.9), Finish row (291 px measured), each with its Meta label.
+5. "Your look" label, the summary line in H3 at 28 px: the widest combination, "Midnight black · Almond · Chrome", measures 439.1 px, so it takes two lines at 335 px; the summary box reserves two lines (68 px) so changing the look never shifts the Call button. One line from 768 up (439.1 px in 688; 500.9 px at 32 px in 676 on desktop).
+6. "Call to book this look" (primary on plum, standard size, full width), note under it.
+
+**Copy on plum, contrast (DS §10.2):** H2 and intro cream-100 on plum-950 14.73:1; number, eyebrow, group labels, note and drag hint plum-300 on plum-950 8.80:1; swatch numbers plum-300 on plum-900 7.97:1; swatch names cream-100 on plum-900 13.34:1; summary cream-100 14.73:1; CTA label ink-900 on rose-300 8.39:1; selected underline rose-300 8.96 / 8.11:1. Nothing on plum uses magenta or stone.
+
+### 4.8 The studio, 06
+
+**Desktop.** Marble watermark across the section (DS §6). Columns 1 to 5: Hand icon (32 px), heading block, three short paragraphs (Body, max 62ch), 24 px apart. Columns 7 to 12: one 4:5 plate, 588 × 735 px, top-aligned with the eyebrow, Caption under it. No CTA: this is the quiet page of the menu.
+**768 to 1023.** Text in columns 1 to 4, plate in 5 to 8 (4:5).
+**Mobile.** Heading block beside the number column, then the plate at full width in a **3:2** crop (335 × 223 px, art-directed `<picture>`), then the paragraphs beside the number column.
+
+### 4.9 FAQ and aftercare, 07 (F13.1, F13.2, DS §7.13)
+
+**Desktop.** Columns 1 to 4: heading block, intro, then "Something else? Ring {phone}." with the phone number as a magenta `tel:` link. Columns 5 to 12: eight `<details>` items, first one closed like the rest (no JS needed).
+**768 to 1023.** Heading on top, accordion across 8 columns.
+**Mobile.** Heading block and accordion beside the number column (295 px).
+`FAQPage` JSON-LD is generated from the same resolved strings (tokens filled), so it always matches the page.
+
+### 4.10 Reviews, 08
+
+**Desktop.** Heading block in columns 1 to 4 on the top row, with the disclosure caption under the H2. Below, two unequal columns:
+- columns 1 to 7: the featured quote, set in the H3 style (Bodoni Moda 500, 32 px) on a `<blockquote>`, with a hanging open quote mark in Bodoni at H2 size, stone-500, `aria-hidden`; attribution under it: name (Title), service (Meta, stone-500), Heart icon 24 px;
+- columns 9 to 12: three short quotes stacked, each in Body with a 1 px blush-200 hairline on top, name in Title and service in Meta.
+No cards, no stars, no photos of people.
+**768 to 1023.** Featured quote full width, the three short quotes in a row of three below.
+**Mobile.** Heading block beside the number column, then the featured quote (H3 at 28 px) at the **full 335 px content width**, with its hanging mark. This is a deliberate exception to DS §5.2, which puts testimonials beside the number column: measured (Bodoni Moda 500, 28 px), the featured quote takes 6 lines at 295 px with "photo." alone on the last, and 5 lines at 335 px, so the full width keeps it a compact pull quote; `text-wrap: pretty` keeps the last word from standing alone.
+Then the three short quotes in a **horizontal swipe row** beside the number column, no hairlines:
+- markup: a `<ul>` of three `<li>`, each holding a `<blockquote>` and its attribution, so screen readers announce "list, 3 items";
+- each quote `width: min(240px, 100% − 48px)`, 16 px apart, so the next quote peeks in at every width (at 320 px the row is 240 px wide and each quote 192 px);
+- `scroll-snap-type: x proximity` and no visible scrollbar, as DS §7.6;
+- the DS §7.6 scroller rules: **8 px padding on all four sides** for focus rings, the container **pulled 8 px left** (`margin-inline-start: -8px`, into the 12 px gap after the number column) so the first quote lines up with the heading, `scroll-padding-inline: 8px`, and its right outer edge is the content edge (no bleed into the Lottie margin);
+- the scroll container is a focusable `role="region"` labelled `reviews.rowLabel`, so keyboard users can scroll it with the arrow keys. This makes Reviews a different skeleton from the FAQ accordion just above it (§3).
+
+### 4.11 Visit, 09 (F6.1 to F6.3)
+
+**Desktop.** Columns 1 to 5: heading block; status label (DS §7.14, 24 px reserved); "Opening hours" label with the Clock icon and the hours as a small menu (day group · leader · hours, same leader as price rows, no price column); "Address" with the Pin icon; "Phone" with the Phone icon and the number as a magenta link; the note; standard primary "Call to book" with icon. Columns 7 to 12: the map plate, 1:1, 588 × 588 px, blush-100 fill, drawn in 1.25 px ink lines: coastline, harbour, railway line, the studio pin (the Pin icon, ink, it hops on hover). Map labels in Caption stone-500 on blush-100 (5.44:1). Caption under the plate.
+**768 to 1023.** Information in columns 1 to 4, map 1:1 in 5 to 8.
+**Mobile.** Information beside the number column; the phone number is the call action here (magenta link), with **no Call button** (DS §2, P2): the bottom bar Call sits 64 px below. Budget on the DS §2 basis (area above the bar, 226,125 px²): phone link 659 px² (555.7 coverage + 103.4 underline, Title 17 px measured), logo mark ≤ 300, Lottie ≤ 700 = 1,659 px² = **0.73%**; a compact magenta Call would add 5,676 px² and reach 3.24%. Map plate full width (335 × 335) last.
+The map is an inline SVG, not a photo, and shows no street grid, so the fictional pin cannot point at a real building.
+
+### 4.12 Footer (PRD §6 item 12)
+
+**Desktop.** Marble watermark. Three columns: (1) full logo, at the desktop header size so it stays inside the 1,200 px² cap from DS §12; (2) address and phone link; (3) links: Design system, Case study, Goran's portfolio, Back to top. Under them, full width, a hairline and the concept note (Small, stone-500 on marble 5.64:1), then the copyright line.
+**Mobile.** One column in the same order; extra bottom padding comes from `main`'s bottom-bar padding.
+Magenta at 375, DS §2 basis (area above the bar): four links in Small with underlines (measured 452.7 + 340.1 + 494.8 + 344.0 px²), phone link 444.2, logo ≤ 1,200, Lottie ≤ 700 = about 3,976 px², **1.76%**.
+
+### 4.13 Mobile bottom bar (DS §7.17, F1.3)
+
+Below 768 only. Three cells: **Call** (Phone icon, magenta cell, `tel:`, accessible name "Call Nails Studio"), **Prices** (PolishBottle icon, to `#prices`), **Hours** (Clock icon, to `#visit`). `nav` landmark with its own label (§5.8).
+
+### 4.14 404 (F9.1)
+
+Header and footer as on the home page. Content on porcelain:
+- **Desktop:** columns 1 to 4 the PolishBottle icon at 96 px, drawn tipped on its side with one drop (the icon's drip micro-motion runs once on load); columns 5 to 11: Meta "Page not found", H1, Body, then the two buttons in a row: secondary "Back to the home page", primary "Call to book" with icon.
+- **Mobile:** icon 64 px, then text and buttons stacked full width; the primary Call is compact without icon (DS §2, P2).
+
+### 4.15 `/styleguide` (F11.1 to F11.3, structure only)
+
+`noindex`, linked only from the footer. Header without section anchors (logo links home, Call stays). One column of plates, each a `<section>` with an H2 and the live component or token read from `globals.css` and `content/shades.ts` (no hex typed on the page):
+1. Intro (H1, intro)
+2. Colour: light palette, plum palette, semantic roles, with the contrast ratio of each text pair from DS §10
+3. Polish palette: the ten swatches with name, hex, metalness, roughness, and the per-finish values
+4. Typography: every style in DS §4.3 with a real sample from §5 (Display = hero headline, H1 = 404 headline, H2 = Prices heading, H3 = "Shellac Manicure", Lead = hero lead, Body = studio paragraph 2, Title = first FAQ question, Price = `{price:nails.shellac-manicure}`, Small = hand-treatment note, Button = "Call to book", Nav = "Shade studio", Caption = "Teal cat-eye, almond", Eyebrow = "Prices", Meta = `{time:nails.shellac-manicure}`)
+5. Spacing, grid and radii
+6. Shadows and the marble watermark
+7. Buttons: primary, secondary, icon, on light and on plum, in default, hover, focus, pressed and disabled
+8. Links, tabs, price row (fixed and range), bundle toggle, status label (open and closed), tag
+9. Swatch, shape buttons, finish picker (on a plum plate)
+10. Accordion
+11. Icons: all sixteen at 24, 32 and 48 px, each with a "Replay" button that re-runs its draw-on
+12. Motion tokens
+
+### 4.16 `/case-study` (F14.1 to F14.3)
+
+Same header and footer. A long-read page: H1 and intro in columns 1 to 8, then a meta row (Role, Stack, Year) in Meta. Sections in F14.1 order, each with an H2 in columns 1 to 4 and text in 5 to 12 (the menu margin again, on purpose: the case study is a menu of decisions). Images: desktop and mobile screenshots of the finished site (Goran's own, T5.5). The results section is a table of measured numbers, each with its date, from `content/case-study.ts` (F14.2). Copy and placeholders in §5.10.
+
+---
+
+## 5. Copy deck (verbatim, by future file)
+
+Rules: British and Irish spelling, `€25` price format, 24-hour times with a colon, en dash only in ranges ("€1–5", "10:00–18:00"), middle dot "·" only in meta and summary patterns.
+
+### 5.1 `content/studio.ts`
+
+| Key | Value | Notes |
+|---|---|---|
+| `studio.name` | Nails Studio | PRD §2 |
+| `studio.town` | Balbriggan | PRD §2 |
+| `studio.addressLines` | Unit 5, Hosiery Yard / Balbriggan, Co. Dublin | Decided (PRD §2). No Eircode, ever |
+| `studio.phoneDisplay` | 089 011 0418 | Decided (PRD §2), ComReg drama range |
+| `studio.phoneE164` | +353890110418 | `tel:` target (F2.1) |
+| `studio.hours` | Monday to Wednesday 10:00–18:00 · Thursday and Friday 10:00–19:00 · Saturday 10:00–18:00 · Sunday closed | Data from PRD §2; labels in §5.8 |
+| `studio.portfolioUrl` | `TODO(link)` | Goran will supply it later |
+
+### 5.2 `content/prices.ts` (PRD §2.1, quoted, not changed)
+
+Tab labels and the order of rows are fixed. Ids are the token keys from §2.
+
+**Nails** (tab label "Nails"; PRD table "Hands")
+Note, `prices.nails.note`: "Every hand treatment includes a hot towel and hand cream."
+
+| Id | Name | Price | Time |
+|---|---|---|---|
+| `nails.file-polish` | File & Polish | €20 | 20 min |
+| `nails.manicure` | Manicure | €25 | 30 min |
+| `nails.shellac-manicure` | Shellac Manicure | €32 | 45 min |
+| `nails.shellac-polish` | Shellac Polish (no manicure) | €26 | 30 min |
+| `nails.biab-full-set` | BIAB Full Set | €43 | 60 min |
+| `nails.biab-french-tip` | BIAB with French Tip | €45 | 75 min |
+| `nails.acrylic-refill-normal` | Acrylic Refill, Normal Colour | €40 | 60 min |
+| `nails.acrylic-refill-shellac` | Acrylic Refill, Shellac | €45 | 75 min |
+| `nails.acrylic-full-set-normal` | Acrylic Full Set, Normal Colour | €45 | 75 min |
+| `nails.acrylic-full-set-shellac` | Acrylic Full Set, Shellac | €53 | 90 min |
+| `nails.french-tip-full-set` | French Tip Full Set | €55 | 90 min |
+| `nails.ombre-full-set` | Ombre Full Set | €55 | 90 min |
+| `nails.ombre-refill` | Ombre Refill | €45 | 75 min |
+| `nails.overlay` | Overlay | €45 | 60 min |
+| `nails.nail-art` | Nail Art | €1–5 per finger | +5 min |
+| `nails.removal` | Gel / Acrylic Removal | €15 | 20 min |
+| `nails.addon-french-tips` | Add-on: French Tips | €5 | +10 min |
+
+**Feet**
+
+| Id | Name | Price | Time |
+|---|---|---|---|
+| `feet.file-polish` | File & Polish | €15 | 20 min |
+| `feet.mini-pedicure` | Mini Pedicure | €26 | 30 min |
+| `feet.mini-pedicure-shellac` | Mini Pedicure with Shellac | €35 | 45 min |
+| `feet.spa-pedicure` | Spa Pedicure | €40 | 50 min |
+| `feet.spa-pedicure-colour` | Spa Pedicure with Normal Colour | €45 | 60 min |
+| `feet.deluxe-spa-pedicure-shellac` | Deluxe Hot Towel Spa Pedicure with Shellac | €50 | 75 min |
+| `feet.mens-deluxe-spa-pedicure` | Men's Deluxe Spa Pedicure | €50 | 60 min |
+| `feet.addon-french-tips` | Add-on: French Tips | €5 | +10 min |
+
+**Lashes** (PRD table "Eyelash Extensions")
+
+| Id | Name | Price | Time |
+|---|---|---|---|
+| `lashes.classic` | Classic Lashes | €50 | 90 min |
+| `lashes.volume-6d` | Volume Lashes (6D) | €55 | 105 min |
+| `lashes.russian-10d` | Russian Volume (10D) | €60 | 120 min |
+| `lashes.russian-14d` | Russian Volume (14D) | €70 | 120 min |
+| `lashes.mega-20d` | Mega Volume (20D) | €80 | 150 min |
+
+**Waxing** (PRD table "Waxing & Tinting")
+
+| Id | Name | Price | Time |
+|---|---|---|---|
+| `waxing.eyebrow-wax` | Eyebrow Wax | €10 | 15 min |
+| `waxing.lip-wax` | Lip Wax | €10 | 10 min |
+| `waxing.chin-wax` | Chin Wax | €10 | 10 min |
+| `waxing.underarm-wax` | Underarm Wax | €20 | 15 min |
+| `waxing.half-leg-wax` | Half Leg Wax | €30 | 30 min |
+| `waxing.full-leg-wax` | Full Leg Wax | €50 | 45 min |
+| `waxing.eyebrow-tint` | Eyebrow Tint | €10 | 15 min |
+| `waxing.eyelash-tint` | Eyelash Tint | €15 | 20 min |
+
+Prices are stored as numbers and the Nail Art range as `{ min: 1, max: 5, unit: "per finger" }` (DS §7.7); the € column above is how the formatter renders them.
+
+### 5.3 `content/offers.ts` (PRD §2.1, F4)
+
+| Id | Rule | Value |
+|---|---|---|
+| `nails-feet` | Nails + Feet | 10 |
+| `nails-lashes` | Nails + Lashes | 10 |
+| `all-three` | Nails + Feet + Lashes | 15 |
+
+Result copy for all eight selections (F4.1 to F4.4). The numeral shows `{value}%`; the line sits under it. Hint states show no numeral (F4.3: never "0%").
+
+| Selection | Numeral | Key and text |
+|---|---|---|
+| none | none | `offers.hint.none`: Pick two or more to see your discount. |
+| Nails | none | `offers.hint.nails`: Add feet for {offer:nails-feet}% off, or lashes for {offer:nails-lashes}% off. |
+| Feet | none | `offers.hint.feet`: Add nails for {offer:nails-feet}% off. |
+| Lashes | none | `offers.hint.lashes`: Add nails for {offer:nails-lashes}% off. |
+| Feet + Lashes | none | `offers.hint.feetLashes`: Feet and lashes have no bundle on their own. Add nails for {offer:all-three}% off all three. |
+| Nails + Feet | {offer:nails-feet}% | `offers.result.nailsFeet`: off nails and feet. Add lashes for {offer:all-three}% off all three. |
+| Nails + Lashes | {offer:nails-lashes}% | `offers.result.nailsLashes`: off nails and lashes. Add feet for {offer:all-three}% off all three. |
+| All three | {offer:all-three}% | `offers.result.allThree`: off nails, feet and lashes. |
+
+Screen readers hear the numeral and line as one sentence, for example "10% off nails and feet. Add lashes for 15% off all three."
+
+### 5.4 `content/shades.ts` (labels only; values are DS §3.2 and §3.3)
+
+| Key | Text |
+|---|---|
+| shade names, No. 01 to 10 | Blush nude · Magenta · Cherry · Teal cat-eye · Midnight black · Chrome silver · Neon pink · Peach ombre · Lilac French · Sky French |
+| `shades.number` | No. {nn} (for example "No. 04"; `aria-hidden`) |
+| shape labels | Almond · Coffin · Square |
+| finish labels | Gloss · Chrome · Cat-eye · French |
+| `shades.default` | magenta · almond · gloss, shown as "Magenta · Almond · Gloss" |
+
+### 5.5 `content/faq.ts` (F13; 8 questions)
+
+| Key | Question | Answer |
+|---|---|---|
+| `faq.biab-gel-acrylic` | BIAB, gel or acrylic: which is right for me? | BIAB is a builder gel brushed over your own nails, so it suits short or soft nails you want to grow. A BIAB Full Set is {price:nails.biab-full-set} and takes {time:nails.biab-full-set}. Shellac is a thin gel colour on your natural nail, from {price:nails.shellac-polish}. Acrylic adds length and a sharper shape like coffin or square, from {price:nails.acrylic-full-set-normal} for a full set. Not sure? Describe your nails when you ring and we'll suggest one. |
+| `faq.manicure-lasts` | How long does a manicure last? | Regular polish usually looks fresh for about a week. Shellac and BIAB usually last two to three weeks, depending on how hard your hands work. A drop of cuticle oil each evening helps either way. |
+| `faq.remove-gel` | How do I remove gel at home without damage? | Never peel or pick it off, because the gel lifts a layer of your nail with it. File the shine off the top coat, soak a cotton pad in acetone for each nail, wrap it in foil and wait 10 to 15 minutes. The gel should then lift with a gentle push from an orange stick; if it doesn't, soak again rather than scrape. Finish with hand cream. Or leave it to us: Gel / Acrylic Removal is {price:nails.removal} and takes {time:nails.removal}. |
+| `faq.lash-care` | How should I care for lash extensions? | Keep them dry for the first 24 hours. After that, wash them daily with water and an oil-free cleanser, then brush them through with a clean spoolie. Skip oil-based make-up remover and mascara, and try not to sleep face down. Don't pull at loose lashes; they shed along with your natural ones. |
+| `faq.book` | Do I need to book? | Yes, please ring first. Every appointment is booked by phone so your treatment gets its full time, from {time:waxing.lip-wax} for a lip wax to {time:lashes.mega-20d} for Mega Volume lashes. |
+| `faq.mens-pedicure` | Do you do men's pedicures? | Yes. The Men's Deluxe Spa Pedicure is {price:feet.mens-deluxe-spa-pedicure} and takes {time:feet.mens-deluxe-spa-pedicure}. Every other pedicure on the Feet menu is open to everyone too, from a {price:feet.file-polish} file and polish. |
+| `faq.lash-time` | How long will my lash appointment take? | Classic Lashes take {time:lashes.classic}, Volume Lashes (6D) {time:lashes.volume-6d}, either Russian Volume set {time:lashes.russian-10d}, and Mega Volume (20D) {time:lashes.mega-20d}. You lie back with your eyes closed the whole time, so there's no need to bring anything to read. |
+| `faq.bundle` | When does the bundle discount apply? | Book nails with feet for {offer:nails-feet}% off, nails with lashes for {offer:nails-lashes}% off, or all three for {offer:all-three}% off. Feet and lashes together have no discount on their own. Mention the bundle when you ring; the discount comes off in the salon when you pay. |
+
+Note: `faq.lash-time` uses the 10D token for "either Russian Volume set" because PRD §2.1 gives both 10D and 14D as 120 min. If those times ever differ, this sentence must name both (recorded in §8).
+
+### 5.6 `content/testimonials.ts` (fictional sample reviews, PRD §6 item 10)
+
+| Key | Quote | Name | Service |
+|---|---|---|---|
+| `reviews.featured` | I came in with bitten nails a week before my sister's wedding. The French tip was still perfect in every photo. | Aoife M. | BIAB with French Tip |
+| `reviews.lashes` | Lying back with my eyes shut for the whole appointment. I nearly fell asleep, and I haven't touched a mascara wand since. | Niamh D. | Russian Volume (10D) |
+| `reviews.feet` | My wife booked it for my birthday as a joke. I've rung to book the next one myself. | Declan R. | Men's Deluxe Spa Pedicure |
+| `reviews.brows` | Brow wax and tint on my lunch break, and back at my desk with time to spare. | Siobhán K. | Eyebrow Wax and Eyebrow Tint |
+
+Quotes are stored without quote marks; the component adds the hanging mark. No quote states a duration as a number; the brows quote implies about half an hour, which matches Eyebrow Wax 15 min + Eyebrow Tint 15 min (PRD §2.1).
+
+### 5.7 `content/gallery.ts`
+
+| Id | Caption | Alt text |
+|---|---|---|
+| G1 | Teal cat-eye, almond | Almond nails in deep teal cat-eye polish, a bright band of light running down each nail. |
+| G2 | Chrome and gloss black, almond | Almond nails alternating mirror chrome and glossy black, on a hand resting on silver glitter. |
+| G3 | Black and white French, almond | Almond nails with white French tips and fine black line details on a sheer nude base. |
+| G4 | Neon V French, coffin | Long coffin nails with V-shaped French tips in neon pink, green, yellow and orange. |
+| G5 | Lilac and sky French with 3D flowers, square | Square nails with lilac and sky-blue French tips and small raised pastel flowers on two nails. |
+| G6 | Pink and peach ombre, square | Square nails fading from milky white to hot pink and to peach, one nail with a painted orange flower. |
+| G7 | Leopard print and gloss black, long almond | Long almond nails mixing amber leopard print, glossy black and one nude French tip. |
+| G8 | Magenta gloss, almond | Almond nails in glossy deep magenta polish, a soft highlight running down each nail. |
+
+Captions name what is shown (style, shape); they do not claim a client or a date. Final alt text is checked against the actual photo in T3.1 and edited there if the photo differs.
+
+### 5.8 `content/copy.ts`
+
+**Meta and global**
+
+| Key | Text |
+|---|---|
+| `meta.title` | Nails Studio, Balbriggan · Nails, lashes and waxing |
+| `meta.description` | Concept site for a fictional nail, lash and waxing studio in Balbriggan, Co. Dublin. Prices with times, opening hours and a shade studio to try a colour. |
+| `meta.ogAlt` | A magenta nail polish bottle with a blush-pink cap on pink marble, next to the words "Pick a colour, then ring us". |
+| `meta.titleStyleguide` | Design system · Nails Studio |
+| `meta.titleCaseStudy` | Case study · Nails Studio |
+| `meta.title404` | Page not found · Nails Studio |
+| `global.skipLink` | Skip to content |
+| `global.call` | Call |
+| `global.callToBook` | Call to book |
+
+**Header**
+
+| Key | Text |
+|---|---|
+| `header.logoLabel` | Nails Studio, back to top |
+| `header.navLabel` | Sections |
+| `header.nav` | Services · Prices · Offers · Shade studio · Visit |
+| `header.call` | Call (accessible name "Call Nails Studio": a visually hidden " Nails Studio" follows the word) |
+
+**Hero**
+
+| Key | Text |
+|---|---|
+| `hero.headline` | Pick a *colour*, then ring us. Stored as `{ lines: ["Pick a colour,", "then ring us"], italic: "colour" }`, no full stop |
+| `hero.lead` | Nails, feet, lashes and waxing in Balbriggan. Every hand treatment gets a hot towel and hand cream. |
+| `hero.call` | Call to book |
+| `hero.seePrices` | See prices |
+| `hero.posterAlt` | A magenta nail polish bottle with a blush-pink cap on pink marble, the brush resting across the open neck with a drop about to fall. |
+| `hero.pause` | Pause background video |
+| `hero.play` | Play background video |
+
+**Services, 01**
+
+| Key | Text |
+|---|---|
+| `services.eyebrow` | Services |
+| `services.heading` | Hands, feet, lashes and *wax* |
+| `services.intro` | Four menus, all booked by phone. Choose one to see every price and minute. |
+| `services.nails.name` | Nails |
+| `services.nails.line` | Shellac, BIAB, acrylic and ombre sets, plus nail art and removals. |
+| `services.feet.name` | Feet |
+| `services.feet.line` | Mini and spa pedicures, Shellac on toes and a men's deluxe spa pedicure. |
+| `services.lashes.name` | Lashes |
+| `services.lashes.line` | Classic sets through to Mega Volume (20D) extensions. |
+| `services.waxing.name` | Waxing |
+| `services.waxing.line` | Brows, lip, chin, underarms and legs, plus brow and lash tints. |
+| `services.meta` | From {price:fromItem} · {time:shortestItem} to {time:longestItem}. `fromItem`, `shortestItem` and `longestItem` are derived ids: the selector functions in `lib/fill.ts` pick, from the category's standalone items (time without "+"), the lowest price and the shortest and longest time (§4.3), and their ids replace the roles before `fill` runs. Never typed. Today: Nails From €15 · 20 min to 90 min; Feet From €15 · 20 min to 75 min; Lashes From €50 · 90 min to 150 min; Waxing From €10 · 10 min to 45 min. The "·" is `aria-hidden` with a visually hidden comma (§2 item 5) |
+| `services.rowSuffix` | prices (visually hidden; with the name it gives the link's accessible name, "Nails prices", via `aria-labelledby`; description and meta are its `aria-describedby`) |
+
+**Prices, 02**
+
+| Key | Text |
+|---|---|
+| `prices.eyebrow` | Prices |
+| `prices.heading` | Every price, every *minute* |
+| `prices.intro` | Each time is a typical appointment, so you know how long to plan for. |
+| `prices.tabsLabel` | Price list |
+| `prices.tabs` | Nails · Feet · Lashes · Waxing |
+| `prices.nails.note` | Every hand treatment includes a hot towel and hand cream. |
+
+**Offers, 03**
+
+| Key | Text |
+|---|---|
+| `offers.eyebrow` | Offers |
+| `offers.heading` | Build your *bundle* |
+| `offers.intro` | Booking more than one thing? Pick what you're having and see what comes off. |
+| `offers.groupLabel` | What are you booking? |
+| `offers.toggles` | Nails · Feet · Lashes |
+| `offers.note` | Mention it when you ring. The discount comes off in the salon when you pay. |
+| `offers.call` | Call to book |
+| results and hints | §5.3 |
+
+**Gallery, 04**
+
+| Key | Text |
+|---|---|
+| `gallery.eyebrow` | Gallery |
+| `gallery.heading` | Chrome, cat-eye and *French* |
+| `gallery.intro` | Almond, coffin and square, close up. Open any photo to see it larger. |
+| `lightbox.label` | Photo viewer |
+| `lightbox.close` | Close photo viewer |
+| `lightbox.previous` | Previous photo |
+| `lightbox.next` | Next photo |
+| `lightbox.counter` | {n} of {total} |
+
+**Shade studio, 05**
+
+| Key | Text |
+|---|---|
+| `shadeStudio.eyebrow` | Shade studio |
+| `shadeStudio.heading` | Try it on the *hand* first |
+| `shadeStudio.intro` | Pick a shade, a shape and a finish. The hand and the bottle change together, and the page address keeps your look so you can send it to a friend. |
+| `shadeStudio.groupShade` | Shade |
+| `shadeStudio.groupShape` | Shape |
+| `shadeStudio.groupFinish` | Finish |
+| `shadeStudio.dragHint` | Drag to turn the bottle |
+| `shadeStudio.summaryLabel` | Your look |
+| `shadeStudio.summary` | {shade} · {shape} · {finish} (each "·" is `aria-hidden` with a visually hidden comma, so it is read "Teal cat-eye, Almond, Gloss") |
+| `shadeStudio.call` | Call to book this look |
+| `shadeStudio.note` | Colours on screen are a guide, so mention the look when you ring. |
+| `shadeStudio.bottleAlt` | Nail polish bottle filled with {shade} (static fallback image only; the canvas and the SVG hand are `aria-hidden`) |
+
+**The studio, 06**
+
+| Key | Text |
+|---|---|
+| `studio.eyebrow` | The studio |
+| `studio.heading` | Hot towel, hand cream, no *rush* |
+| `studio.p1` | Every hand treatment on the menu includes a hot towel and hand cream, from a {price:nails.file-polish} file and polish to a full ombre set. |
+| `studio.p2` | Appointments are booked by the minute, so a Shellac Manicure gets its full {time:nails.shellac-manicure} and nobody files your nails with one eye on the clock. |
+| `studio.p3` | Bring a photo, a colour you saw on a friend in Skerries, or no idea at all. Shape and finish get sorted before any polish goes on. |
+| `studio.imageCaption` | Hot towel, hand cream and polish at the nail desk |
+| `studio.imageAlt` | A nail desk with a white marble top, a folded warm towel, a jar of hand cream and three polish bottles in blush and magenta. |
+
+**FAQ, 07**
+
+| Key | Text |
+|---|---|
+| `faq.eyebrow` | FAQ and aftercare |
+| `faq.heading` | Before and after the *chair* |
+| `faq.intro` | Straight answers to what people ask at the desk, from choosing a set to looking after it. |
+| `faq.more` | Something else? Ring {phone}. ({phone} is the `tel:` link) |
+| questions and answers | §5.5 |
+
+**Reviews, 08**
+
+| Key | Text |
+|---|---|
+| `reviews.eyebrow` | Reviews |
+| `reviews.heading` | Heard at the front *desk* |
+| `reviews.disclosure` | Sample reviews written for this concept site. |
+| `reviews.rowLabel` | More reviews (label of the mobile swipe row) |
+| quotes | §5.6 |
+
+**Visit, 09 (F6)**
+
+| Key | Text |
+|---|---|
+| `visit.eyebrow` | Visit |
+| `visit.heading` | Find us in *Balbriggan* |
+| `visit.status.open` | Open now · until {closeTime} (F6.1, for example "Open now · until 19:00" on a Thursday). The "·" is `aria-hidden` with a visually hidden comma (§2 item 5) |
+| `visit.status.closed` | Closed · opens {day} {openTime} (F6.2). `{day}` is always the weekday name, even when the next opening is later today or tomorrow. Same dot pattern as above |
+| `visit.status.dayNames` | Monday · Tuesday · Wednesday · Thursday · Friday · Saturday (Sunday never opens) |
+| `visit.hoursLabel` | Opening hours |
+| `visit.hours.monWed` | Monday to Wednesday |
+| `visit.hours.thuFri` | Thursday and Friday |
+| `visit.hours.sat` | Saturday |
+| `visit.hours.sun` | Sunday |
+| `visit.hours.closed` | Closed |
+| `visit.addressLabel` | Address |
+| `visit.phoneLabel` | Phone |
+| `visit.note` | Booking is by phone only. |
+| `visit.call` | Call to book |
+| `visit.mapLabel` | Stylised map of Balbriggan showing the coast, the harbour, the railway line and the Nails Studio pin. |
+| `visit.mapNames` | Balbriggan · Irish Sea · Harbour · Railway · Nails Studio |
+| `visit.mapCaption` | Map drawn for this concept. The address is fictional. |
+
+Status rules for `lib/hours.ts` (F6, Europe/Dublin): open from the opening time up to, but not including, the closing time; when closed, `{day}` is the weekday name of the next opening, always, exactly as in F6.2. The F6.4 test cases, with a Tuesday for the weekday times: Sunday 14:00 → "Closed · opens Monday 10:00"; Tuesday 09:59 → "Closed · opens Tuesday 10:00"; Tuesday 10:00 → "Open now · until 18:00"; Tuesday 17:59 → "Open now · until 18:00"; Tuesday 18:00 → "Closed · opens Wednesday 10:00"; Thursday 18:30 → "Open now · until 19:00". Also: Saturday 18:00 → "Closed · opens Monday 10:00".
+
+**Footer**
+
+| Key | Text |
+|---|---|
+| `footer.linksLabel` | Site links |
+| `footer.designSystem` | Design system |
+| `footer.caseStudy` | Case study |
+| `footer.portfolio` | Goran's portfolio (`TODO(link)`) |
+| `footer.backToTop` | Back to top |
+| `footer.note` | Nails Studio is a fictional brand. Concept site designed and built by Goran as a portfolio project. Names, address, phone numbers and reviews are illustrative. (PRD §6 item 12, verbatim) |
+| `footer.copyright` | © {year} Stokon (decided by Goran, PRD §10; `{year}` filled in at build time) |
+
+**Mobile bottom bar**
+
+| Key | Text |
+|---|---|
+| `bottomBar.label` | Quick actions |
+| `bottomBar.call` | Call (accessible name "Call Nails Studio": a visually hidden " Nails Studio" follows the word, as in the header) |
+| `bottomBar.prices` | Prices |
+| `bottomBar.hours` | Hours |
+
+**404**
+
+| Key | Text |
+|---|---|
+| `notFound.meta` | Page not found |
+| `notFound.heading` | This page has *chipped* |
+| `notFound.body` | The link is old or mistyped. Prices, opening hours and the phone number are all on the home page. |
+| `notFound.home` | Back to the home page |
+| `notFound.call` | Call to book |
+
+**/styleguide**
+
+| Key | Text |
+|---|---|
+| `styleguide.eyebrow` | Design system |
+| `styleguide.heading` | Tokens, type and *swatches* |
+| `styleguide.intro` | Every colour, size and component on the Nails Studio site, read straight from the code. No value on this page is typed by hand. |
+| `styleguide.sections` | Colour · Polish palette · Typography · Spacing and grid · Shadows and marble · Buttons · Links, tabs and rows · Shade studio controls · Accordion · Icons · Motion |
+| `styleguide.replay` | Replay |
+| `styleguide.contrast` | {ratio}:1 on {background} |
+
+### 5.9 Content shared with schema
+
+`FAQPage` JSON-LD uses §5.5 with tokens resolved. `NailSalon` uses `studio.*`; the address carries no postal code because the address is fictional (no Eircode).
+
+### 5.10 `content/case-study.ts` (F14.1 order; every number is a placeholder until T5.4)
+
+Written in Goran's first person. `{cs.*}` values are measured in T5.4 and stored with their date (F14.2).
+
+| Key | Text |
+|---|---|
+| `cs.eyebrow` | Case study |
+| `cs.heading` | A salon site built around the *phone* |
+| `cs.intro` | Nails Studio is a fictional nail, lash and waxing studio in Balbriggan, Co. Dublin. I designed and built its one-page site to answer three questions fast, on a phone: what does it cost, how long does it take, and when can I ring. |
+| `cs.meta.role` | Role: design and build |
+| `cs.meta.stack` | Stack: Next.js static export, Tailwind CSS, Three.js, Lottie |
+| `cs.meta.year` | Year: {cs.year} |
+| `cs.brief.heading` | The brief |
+| `cs.brief.body` | Visitors arrive from Google Maps or Instagram, almost always on a phone. They want the price, the minutes and the hours, then they call. There is no online booking, so every part of the page leads to one action: a phone call. |
+| `cs.constraints.heading` | Constraints |
+| `cs.constraints.body` | No server, no backend and no cookies: the whole site is static files. The name, address, phone number and reviews are invented. The services and prices are modelled on a real local menu, and the times are typical estimates. Accessibility had to meet WCAG 2.2 AA, and the Lighthouse targets were set before any code was written. |
+| `cs.research.heading` | Research and references |
+| `cs.research.body` | Three layouts from the Lanotte salon theme gave me patterns, not looks: small eyebrow labels, a price list with dot leaders, a masonry gallery and a video hero. Six reference photos set the shapes and finishes (almond, coffin, chrome, cat-eye, French, ombre). They were used for style only and are not published. |
+| `cs.direction.heading` | Design direction |
+| `cs.direction.body` | Two directions went to review. Menu Card treats the page like the printed price menu on a front desk; Almond frames everything in nail shapes. Menu Card won, because it gives the video, the scroll line and the 3D bottle a calm page to stand out on, and it puts the minutes next to every price. |
+| `cs.decisions.heading` | Key decisions |
+| `cs.decisions.stack` | Stack. A Next.js static export with Server Components by default; only the interactive parts run in the browser. |
+| `cs.decisions.video` | Video hero, real 3D later. The hero is a short AI-generated video loop over a poster image, so the first thing to load is a picture. Real-time 3D lives only in Shade studio and downloads when that section comes near. |
+| `cs.decisions.shadeStudio` | Shade studio. One state drives the hand, the bottle and the summary line, and the look is kept in the page address so it can be shared. Dark polishes disappear on plum, so every shade gets a dark backdrop and a light outline, and each reads against one of the two. |
+| `cs.results.heading` | Accessibility and performance |
+| `cs.results.intro` | Measured on {cs.measuredOn} with {cs.measuredWith}, on the live site. |
+| `cs.results.rows` | Lighthouse mobile, Performance: {cs.lh.performance} · Accessibility: {cs.lh.accessibility} · Best Practices: {cs.lh.bestPractices} · SEO: {cs.lh.seo} · Largest Contentful Paint: {cs.lcp} s · Cumulative Layout Shift: {cs.cls} · Initial JavaScript: {cs.jsInitial} KB gzip · 3D chunk: {cs.js3d} KB gzip · Lottie file: {cs.lottieKb} KB · Hero video: {cs.videoDesktopMb} MB desktop, {cs.videoMobileMb} MB mobile · Axe violations: {cs.axeViolations} |
+| `cs.next.heading` | What I would do next |
+| `cs.next.body` | If the studio were real, the first job would be photographing its own work to replace the licensed and generated gallery. Next, an Irish-language version of the menu. Online booking would come last, and only if the phone stopped keeping up. |
+
+Builder note, not copy: T5.5 may add one sentence to `cs.next.body` drawn from the measured results; any number in it comes from `content/case-study.ts` (F14.2).
+
+---
+
+## 6. Image plan
+
+Sources allowed: Goran's own, Unsplash or Pexels (licence allows commercial use), or AI-generated (N6). Never Google Images, never a real salon's photos, never `assets-src/reference-only/`. Specific photos are picked in T3.1, not here. `pnpm images` outputs 480 / 768 / 1200 / 1920 px AVIF and WebP and strips EXIF and GPS (Tech §7).
+
+| Slot | Ratio | Desktop size (1440) | Mobile size (375) | Subject | Style reference (look only) | Source type | Alt text |
+|---|---|---|---|---|---|---|---|
+| Hero poster and video | 16:9 / 9:16 | full bleed | 375 × 300 crop | Existing (T3.2) | n/a | AI (done) | `hero.posterAlt` |
+| G1 | 4:5 | 384 × 480 | 335 × 419 | Teal cat-eye, almond | `nails-02.jpg` | Unsplash or Pexels first, AI if none | §5.7 |
+| G2 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Chrome and gloss black, almond | `nails-02.jpg` | same | §5.7 |
+| G3 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Black and white French, almond | `nails-01.jpg` | same | §5.7 |
+| G4 | 3:2 | 384 × 256 | 335 × 419 (4:5 crop) | Neon V French, coffin | `nails-04.jpg` | same | §5.7 |
+| G5 | 4:5 | 384 × 480 | 159.5 × 199 | Lilac and sky French with 3D flowers, square | `nails-05.jpg` | same | §5.7 |
+| G6 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Pink and peach ombre, square | `nails-06.jpg` | same | §5.7 |
+| G7 | 4:5 | 384 × 480 | 159.5 × 199 | Leopard print and gloss black, long almond | `nails-03.jpg` | same | §5.7 |
+| G8 | 4:5 | 384 × 480 | 159.5 × 199 | Magenta gloss, almond | logo hand and hero bottle | same | §5.7 |
+| The studio plate | 4:5 desktop, 3:2 mobile (art-directed) | 588 × 735 | 335 × 223 | Nail desk still life, no people: marble top, folded towel, hand-cream jar, three blush and magenta bottles | `docs/ai-prompts.md` §D "The studio" | AI (prompt exists) or Unsplash or Pexels | `studio.imageAlt` |
+| Marble watermark tile | square, tiling | tile ≤ 30 KB AVIF | same | Greyscale vein tile used as a mask (DS §6) | `docs/ai-prompts.md` §D marble | AI or own | decorative, CSS only, no alt |
+| 3D fallback | 4:5 | 320 × 400 | 136 × 170 | The bottle in the niche, one per shade (DS §3.4) | `hero-desktop-poster.jpg` | Rendered from our own scene in T4.4 | `shadeStudio.bottleAlt` |
+| Visit map | 1:1 | 588 × 588 | 335 × 335 | Inline SVG drawing (§4.11) | none | Drawn by us | `visit.mapLabel` |
+| OG image (T5.2) | 1200 × 630 | n/a | n/a | Hero poster crop with the headline set in Bodoni | `hero-desktop-poster.jpg` | Built from our own AI poster | `meta.ogAlt` |
+| Case-study screenshots (T5.5) | 16:10 and 9:19.5 | 792 wide | 335 wide | Screenshots of the live site | n/a | Goran's own | written in T5.5 |
+
+Art direction for gallery photos: hands only, no faces, no visible brand names on bottles or tools, no salon signage, plain or blush backgrounds; nails sharp, background soft. Each mobile crop is a separate art-directed source when the subject would be cut (G2, G3, G4, G6). AI-generated hands must be checked for finger count, joints and nail alignment before use, and rejected if any look wrong.
+
+**`docs/image-credits.md` entry for every slot that ships** (T3.1 adds them): file path in `public/`, source (Unsplash, Pexels, or "AI generated: tool name"), source URL (photo page, not the CDN file), author name and profile URL (for AI: "Goran" and the prompt reference in `docs/ai-prompts.md`), licence ("Unsplash Licence", "Pexels Licence", or the AI tool's terms for portfolio use), date downloaded or generated, and any edits (crop, colour). Rendered fallbacks and the SVG map are listed as "own work".
+
+---
+
+## 7. Motion plan
+
+Motion is built last (Phase 4). Tokens from DS §8.2. Only `transform`, `opacity` and `stroke-dashoffset` move (plus colour where DS §7 says so). No bounce, no parallax. "Reveal" = fade plus 12 px rise, `--duration-reveal` 600 ms, `--ease-out`, once, when 20% of the element is in view, 80 ms `--stagger` within a group.
+
+### 7.1 Per section
+
+| Section | What moves | Trigger | Duration and easing | Reduced motion |
+|---|---|---|---|---|
+| Header | Shadow fades in (a pseudo-element's opacity); nav underline slides to the current item | Scroll past 8 px; F1.2 scroll-spy | `--duration-hover` 200 ms; `--duration-slide` 300 ms `--ease-out` | Shadow appears instantly; underline jumps |
+| Hero | Video fades in over the poster; See prices arrow slides 4 px; phone icon rocks on Call hover | `canplay`; hover or focus | `--duration-video` 600 ms `--ease-in-out`; 240 ms; `--duration-micro` 320 ms | No video at all (F12.3); text and buttons never animate in, so the LCP poster and headline are static |
+| Services | Rows reveal; icons draw on; on hover: PolishBottle tilts and drips, Foot flexes, Lash blinks, Wax strip pulls; arrow slides 4 px; row fill | In view; hover, focus-visible, tap | Reveal 600 ms; draw `--duration-draw` 800 ms `--ease-pen`, 80 ms stagger; micro 320 ms | Shown fully drawn and in place; no micro-motions |
+| Prices | Tab underline slides; panel content fades in on tab change | Tab change | 300 ms `--ease-out`; 200 ms opacity | Underline jumps; panel swaps instantly |
+| Offers | Tick draws into the box; underline appears; numeral or hint rises and fades in; Gift icon draws on, and on hover or focus of the secondary Call its lid lifts 3 px and tilts 6° (`transform`) | Toggle; in view; hover, focus-visible, tap | Tick 300 ms `--ease-pen`; result 600 ms `--ease-out`; draw 800 ms; lid `--duration-micro` 320 ms `--ease-out` | Tick and result appear instantly; Gift fully drawn, lid still; `aria-live` unchanged |
+| Gallery | Plates reveal; lightbox fades in; image cross-fades on next and previous | In view; open; arrow keys or swipe | 600 ms reveal; 200 ms `--ease-in-out` | No reveal; lightbox and image switch instantly |
+| Shade studio | Swatch: nail fill, brush mask and 3D colour start in the same frame (DS §3.3); shape outlines cross-fade; finish underline slides; cat-eye band follows the pointer; swatch lifts 2 px on hover; shape outline redraws tip first on hover; Sparkle icon by "Your look" draws on, then twinkles once each time the summary changes (scale 0.85 to 1 and a 15° turn, `transform` and `opacity`); 3D bottle (§7.3) | Click or tap; pointer move; hover; in view; summary change | Fill 400 ms, mask 500 ms, lerp 400 ms (colour lands within 500 ms, F10.1); shape cross-fade 300 ms `--ease-in-out`; lift 200 ms; redraw 360 ms `--ease-pen`; Sparkle draw 800 ms, twinkle 320 ms `--ease-out` | Fill and 3D colour switch instantly, no mask; cat-eye band static at 40% from the tip; Sparkle fully drawn, no twinkle; static AVIF bottle (F10.5) |
+| The studio | Hand icon draws on; on hover or tap the fingers flex (the finger path rotates up to 6° about the knuckles, `transform`); text and plate reveal | In view; hover, tap (the icon is decorative and not focusable, so there is no focus trigger) | Draw 800 ms `--ease-pen`; flex 320 ms `--ease-out`; reveal 600 ms | Static, fully drawn, no flex |
+| FAQ | Plus turns into a cross | `<details>` toggle | 240 ms `--ease-out` | Instant |
+| Reviews | Quotes reveal; Heart icon draws on, then gives one small beat on hover | In view; hover | 600 ms; micro 320 ms | Static |
+| Visit | Clock, Pin and Phone draw on; clock hand moves on hover; pin hops on hover; status label fades into its reserved 24 px | In view; hover; client hydration | 800 ms; 320 ms; 200 ms opacity | Static; label appears without fade (no CLS either way, F6.3) |
+| Footer, 404, bottom bar | Bottom bar phone rocks on press; 404 bottle drips once | Press; load | 320 ms | None |
+
+### 7.2 The signature: the pen line (F7)
+
+- Frame = scroll progress (F7.1). The line is drawn by a small line-art brush head (stone-500) down the 72 px left lane on desktop and as a 1 px line at the right edge below 1024 px (DS §5.2, §8.3).
+- At each section the line leaves a motif as it passes the section's number: Services drop, Prices lash, Offers heart, Gallery drop, The studio heart, FAQ lash, Reviews heart, Visit **drop**. The last drop lands beside Visit, answering the drop that falls in the hero video: the page starts and ends with polish landing.
+- **The Lottie layer is clipped out of Shade studio** (decided, P4; Tech §4; DS §8.3). While the plum section overlaps the layer, the part of the layer over it is clipped away in the same `requestAnimationFrame` that sets the frame, so the line is never drawn on plum, not even for one frame (magenta on plum measures 2.43:1 and would read as a smudge). Above and below the section the line shows as normal; inside it the bottle is the only bright thing in the room. With reduced motion the static last frame is clipped the same way.
+- Loaded after first paint, `aria-hidden`, `pointer-events: none`, below header and bottom bar (DS §5.2). Reduced motion: the last frame, static (F7.3).
+- Magenta at 375 mid-page: at most 700 px² (1 px × 547 px of line, plus eight 6 px motif dots); a T3.4 constraint in DS §12 (approved P3).
+
+### 7.3 The second peak: the 3D bottle (Tech §6 as updated by Goran, 11 Dec)
+
+- The canvas mounts when Shade studio is within 200 px of the viewport (F10.6) and pauses rendering (`frameloop="demand"`) when it leaves.
+- **Auto-rotate runs for at most 5 s after the canvas first comes into view, then the bottle rests** and turns only when dragged (orbit, no zoom, no pan, limited polar angle). Because the automatic motion stops within 5 s, no pause control is needed (N3, WCAG 2.2.2). It does not restart on later visits to the section in the same page view.
+- A swatch click lerps the polish colour over 400 ms, in the same frame as the hand's fill (DS §3.3).
+- With `prefers-reduced-motion`, or without WebGL: no auto-rotate, no canvas; the static AVIF for the current shade shows in the niche (F10.5).
+- Nothing else on the page moves while the bottle turns: the Lottie is clipped out of this section (§7.2) and the section has no reveals once the stage is in view.
+
+---
+
+## 8. Decided (Goran, 11 Dec 2026, PRD §10)
+
+| Item | Decision | Where it lives |
+|---|---|---|
+| Phone | **089 011 0418**, E.164 `+353890110418`, inside the ComReg drama range. **Primary source, verified by the orchestrator:** ComReg 15/136R4, *Numbering Conditions of Use and Application Process*, fifth version, 03/04/2024, page 65: "Please note: number range 089 011 0000 to 089 011 0999 is reserved for drama use"; page 63 lists code 020 as "Reserved for Drama purposes". Supporting secondary sources: [Wikipedia, Fictitious telephone number](https://en.wikipedia.org/wiki/Fictitious_telephone_number) (Ireland section, citing ComReg 15/136R3 for the mobile range and ComReg 08/04 for 020 91x), [Wikipedia, List of dialling codes in the Republic of Ireland](https://en.wikipedia.org/wiki/List_of_dialling_codes_in_the_Republic_of_Ireland) (020 91 drama row), and [spaw.co, fictional and test phone numbers](https://spaw.co/guides/fictional-and-test-phone-numbers) (quotes ComReg 15/136R4, Table 3). | PRD §2; `studio.phoneDisplay`, `studio.phoneE164` (§5.1) |
+| Address | **Unit 5, Hosiery Yard, Balbriggan, Co. Dublin.** No Eircode, ever. Chosen over the PRD's first example, which sat close to real harbour-side commercial units | PRD §2; `studio.addressLines` (§5.1) |
+| Copyright | **© {year} Stokon**, year filled in at build time | `footer.copyright` (§5.8) |
+| Bundles | No same-visit condition; copy unchanged | §5.3, `faq.bundle` |
+| Lanotte | May be named in the case study | `cs.research.body` (§5.10) |
+| Shellac and BIAB | PRD service names kept | §5.2 |
+| Portfolio URL | `TODO(link)`; Goran will supply it | `studio.portfolioUrl`, `footer.portfolio` |
+
+Not a decision, kept for whoever edits the copy later: `faq.lash-time` uses the 10D token for "either Russian Volume set" because both are 120 min in PRD §2.1. If the times ever differ, that sentence must name both.
+
+## 9. Spec changes from this brief: approved, applied
+
+| No. | Change | Applied in |
+|---|---|---|
+| P1 | `fill(text, runtime?)` in `lib/fill.ts`: content tokens `{price:id}`, `{time:id}`, `{offer:id}`, `{phone}` from `content/`, runtime tokens from a passed map, derived ids from tested selectors applied first; unknown token throws | Tech §2, AGENTS structure (orchestrator) |
+| P2 | No magenta button in the Offers band at any width; no magenta Call in Visit below 768 px; compact icon-free Call on the mobile 404 | DS v1.3 §2, §12 |
+| P3 | The Lottie holds at most 700 px² of magenta at any scroll position below 768 px | DS v1.3 §12 (T3.4) |
+| P4 | The Lottie layer is **clipped** out of the plum section (not faded) | Tech §4 (orchestrator), DS v1.3 §2, §8.3 |
+| P5 | Phone and address | PRD §2 (orchestrator) |
+| P6 | Hero sizing rules, including the v1.1 mobile poster formula `clamp(180px, calc(100svh − 270px), 300px)` with the Call above the lead on mobile (§4.2) | Tech §7 (orchestrator), applied |
+
+---
+
+## 10. Signature and section rhythm, one more time
+
+Light, light, light, blush band, light, **plum**, marble, light, light, marble footer. The pen line runs through all of it and is clipped out of the plum room; the bottle turns only in the plum room. Magenta appears as the Call fills, the links, the active underlines, the `%` and the pen line, and nowhere else.
+
+---
+
+## 11. Self-check (re-run on v1.1, 11 Dec 2026)
+
+**Em dashes.** Command (the character is built with `printf`, so the command itself contains none):
+```
+grep -c "$(printf '\342\200\224')" docs/design-brief.md docs/design-system.md
+```
+Result: **0** in each file.
+
+**Banned phrases.** The list is read from AGENTS.md, so this file never spells it out:
+```
+sed -n 's/.*Banned: //p' AGENTS.md | grep -o '"[^"]*"' | tr -d '"' > "$TMPDIR/banned.txt"
+grep -i -c -F -f "$TMPDIR/banned.txt" docs/design-brief.md docs/design-system.md
+```
+Result: **0** hits for all 14 phrases, in each file.
+
+**Open markers.** `grep -c "TODO(d[e]cision)"` and `grep -c "Harbour C[o]urt"` on both files (the brackets keep this line from matching itself): **0**. The only marker left is `TODO(link)` for Goran's portfolio URL.
+
+**US spellings.** `grep -n -i -E '\b(color|colors|center|centered|favorite|gray|behavior|organize|personalize|realize|jewelry|catalog)\b' docs/design-brief.md`: two kinds of hit only, the `--color-band` token name in §4.5 and the words inside this command itself. None in copy, which uses colour, centre and grey.
+
+**Invented facts.** Only what the PRD allows: name, address and phone (decided, PRD §2), durations (quoted from PRD §2.1, none new) and four sample reviews, disclosed in the section itself and in the footer. No awards, certificates, years in business, client counts, staff names or polish brands. Aftercare answers are general care guidance written with "usually" and "about". The case study says the times are typical estimates, not real. Place names (Balbriggan, Skerries, Irish Sea, the harbour, the railway) are real public places with no claim about them. "Shellac" and "BIAB" appear only as PRD service names (§8). "Stokon" is Goran's own choice for the copyright line.
+
+**Adjacent skeletons.** §3: every neighbouring pair differs on desktop and on mobile. v1.1 changed Reviews on mobile to a large quote plus a horizontal swipe row, so it no longer shares the FAQ's heading-plus-hairline stack.
+
+**Prices and durations against PRD §2.1.** A script parsed every `| Service | Price | Time |` row from PRD §2.1 and every row of the four tables in §5.2 and compared them in order: **38 of 38 identical** (17 Nails, 8 Feet, 5 Lashes, 8 Waxing); bundle values 10 / 10 / 15 identical. Every other price or time in copy is a token. The worked "From" values in §4.3 and §5.8 were checked by hand against the same rows (Nails €15 Gel / Acrylic Removal, Feet €15, Lashes €50, Waxing €10; spans 20 to 90, 20 to 75, 90 to 150, 10 to 45 min).
+
+**Copy on plum and on the band, against DS §10.** Plum: cream-100 14.73:1, plum-300 8.80 / 7.97:1, cream on plum-900 13.34:1, ink on rose-300 8.39:1 (§4.7). Band: ink-900 on blush-200 11.51:1 (intro, hint in Body, note), stone-500 eyebrow and group label 4.63:1, magenta numeral 5.07:1. Marble: ink 14.02:1, stone 5.64:1, magenta links 6.17:1. Map labels stone-500 on blush-100 5.44:1. Hero text: ink only, inside the safe box (§4.2). No text pair below AA. No magenta on plum: the Lottie is clipped out (§7.2).
+
+**Finding F** (nothing it depends on changed in v1.1, numbers re-stated). "Pick a *colour*, then ring us", 27 characters: at 375 px, line 1 "Pick a colour," 237.6 px and line 2 "then ring us" 217.9 px in 295 px, two lines; two lines at every width from 320 to 1440 (§4.2). Desktop: "See prices" ends at frame y 63.1% at 1024 × 768 and 62.4% at 1366 × 768, headline at 37.1% and 42.4%, inside 70% and 82%. The mobile card order changed (Call above the lead), which moves no headline width; the new Call position is in §4.2 for svh 667, 548 and 460.
+
+**Finding I** (basis restated to DS §2 v1.3, measurements unchanged). Offers at 375 × 667: worst state (10%, Nails + Lashes) 5,104.3 px² = **2.26% of the area above the bottom bar**; numeral 3,749.7 px². Pass, with no magenta button in the band. Same basis: hero 2.87%, Visit 0.73%, footer 1.76%.
+
+**Services row fit** (new in v1.1). Columns 5 to 10: descriptions one line at 1440 (421.4 to 551.1 px in 588), two lines at 1024 (404 px); meta 192.7 to 202.6 px, one line at both (§4.3).
