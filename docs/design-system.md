@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.1, review fixes applied, waiting for Goran's approval.** Owner: design-lead. Date: 11 Dec 2026.
+> Status: **v1.2, review round 2 nits applied, approved by Goran, 11 Dec 2026.** Owner: design-lead. Date: 11 Dec 2026.
+> v1.2 changelog: (A) header anchors from 768 px with a compact Call, 768 px magenta budget and nav fit measured (§2, §7.16); (G) range prices stored as `{ min, max, unit }` (§7.7); (C) focus rings may reach 5 px into the Lottie margin, tab scroller padding (§5.2, §7.6); (E) desktop hero safe box widened to x 94% after measuring all 12 frames (§4.5, §9, §10.4). Round 3 nits N1 to N5: column 12 peak corrected for the 1200 px cap, `stroke-dashoffset` in the state rules, "See prices" on the menu card, menu card and header wording, logo-mark cap below 1024 px.
 > Direction: **A, Menu Card** (`docs/design-directions.md`), with the nail-outline shape buttons from B.
 > `Tech.md` §3 points here for every token value. The indicative values in `design-directions.md` are replaced by this file.
 > Every contrast ratio here is **measured** with the WCAG 2.x relative-luminance formula, not estimated. Hero numbers come from the two posters plus 12 frames sampled evenly from each hero video (§10).
@@ -11,7 +12,7 @@
 2. **One line weight.** Bodoni hairlines, 1.25 px icons, the 1.25 px Lottie pen line and 1 px rules all read as the same pen.
 3. **Magenta is ink, not paint.** It marks the Call button, links, the active tab, focus and the Lottie line. Never a background area larger than a button, never body text, never on the video.
 4. **One dark room.** Shade studio is the only plum section. Everything on plum follows the two-boundary rule (§3.4).
-5. **Interaction states change only `transform`, `opacity` and colour.** Never size, padding, border width or layout.
+5. **Interaction states change only `transform`, `opacity`, colour and `stroke-dashoffset`.** Never size, padding, border width or layout.
 
 ---
 
@@ -152,13 +153,13 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 |---|---|
 | Primary button fill (Call) | Section or band backgrounds |
 | Text links and their underline | Body text, headings, the italic headline word |
-| Active tab and nav underline, bundle tick | Any text over the hero video (1.94 to 3.18:1 measured) |
+| Active tab and nav underline, bundle tick | Any text over the hero video (1.89 to 2.47:1 measured, §10.4) |
 | Focus ring on light backgrounds | Anything on plum (2.43:1); use rose-300 there |
 | The Lottie line and its motif strokes | Icon strokes outside a magenta button |
 | The `%` numeral in Offers | Shadows, gradients, glows |
 | Logo ring (magenta-500) and "NAILS" (magenta-600) | |
 
-**Budget: magenta covers under 3% of any screen at 1440 px and 375 px. The mobile sticky bottom bar is excluded** (Goran, 11 Dec): its Call cell is the one deliberate magenta block on a phone and sits outside the count. Focus rings are transient and not counted either.
+**Budget: magenta covers under 3% of any screen at 1440, 1024, 768 and 375 px. The mobile sticky bottom bar is excluded** (Goran, 11 Dec): its Call cell is the one deliberate magenta block on a phone and sits outside the count. Focus rings are transient and not counted either.
 
 Measured for the first screen at **375 × 667**. Text widths were measured from the actual Figtree and Bodoni Moda font files with CoreText; glyph area is the rendered alpha coverage.
 
@@ -173,7 +174,23 @@ Measured for the first screen at **375 × 667**. Text widths were measured from 
 
 So the mobile hero Call button must stay compact and icon-free: the standard 48 px button with icon (165 × 48 px) would bring the total to 3.86% of the area above the bar.
 
-At **1440 × 900**: hero Call with icon (165 × 48 = 7,920 px²), header Call compact with icon (97 × 44 = 4,268 px², "Call" measured at 28.1 px), logo allowance ≤ 1,200 px², Lottie ≤ 50 px², "See prices" in ink on the video (0). Total ≤ 13,438 px² = **1.04%**.
+Measured for the first screen at **768 × 1024** (tablet portrait, header anchors shown from 768 px, §7.16). Below 1024 px the hero uses the menu-card layout (§9 item 6), so "See prices" is a magenta link here too. Same method as the 375 px table.
+
+| Element | Size | Magenta area |
+|---|---|---|
+| Hero menu card Call: **standard** primary with icon (the compact, icon-free variant is for below 768 px only, §7.1) | 165 × 48 px (24 + 20 icon + 8 + 88.9 label + 24 = 164.9) | 7,920 px² |
+| "See prices" text link: glyph coverage 383 px² plus a 1 px underline 77 px² | label 77.2 px wide | 460 px² |
+| Header Call, compact with icon | 97 × 44 px (20 + 20 icon + 8 + 28.1 label + 20 = 96.1, rounded up) | 4,268 px² |
+| Active nav underline, worst case: the widest label "Shade studio" (90.2 px). At scroll 0 no item is current, because the hero is not a nav section | 90.2 × 2 px | 181 px² |
+| Header logo mark (allowance; same 56 px header as mobile, so the same mark size) | | ≤ 300 px² |
+| Lottie at its first frame (allowance) | | ≤ 50 px² |
+| **Total** | | **13,179 px² = 1.68% of 768 × 1024** |
+
+The total stays under 3% for any 768 px wide viewport at least 572 px tall (13,179 / 0.03 / 768 = 572) and, at 1023 px wide, at least 430 px tall (13,179 / 0.03 / 1023 = 429.4).
+
+At **1024 × 768** (desktop layout, text on the video): hero Call with icon 7,920 px², header Call compact with icon 4,268 px², full logo allowance ≤ 1,200 px², nav underline worst case 181 px², Lottie ≤ 50 px², "See prices" in ink on the video (0). Total ≤ 13,619 px² = **1.73%**.
+
+At **1440 × 900**: the same elements, so the same total ≤ 13,619 px² = **1.05%** ("Call" measured at 28.1 px).
 
 ---
 
@@ -380,7 +397,7 @@ Measured from the font files with CoreText (Bodoni Moda at `opsz` equal to the s
 | Where | Measure | Capacity |
 |---|---|---|
 | Hero Display, mobile: card text width 295 px (335 card minus 2 × 20 px padding) | 18.9 px per character at 42 px | **15 characters per line**; a headline of up to 30 characters, spaces included, sets in two lines |
-| Hero Display, desktop: columns 7 to 12 = 588 px | 39.6 px per character at 88 px | 14 characters per line; the same 30-character headline sets in two or three lines (276 px tall at most) |
+| Hero Display, desktop: columns 7 to 12 = 588 px at 1440; 404 px at 1024 (6 × 47.33 column + 5 × 24 gutter), the narrowest desktop case | 39.6 px per character at 88 px; 31.5 px at 70.0 px (Display at 1024: 25.80 + 4.3192 × 10.24 = 70.03 px) | **14 characters per line at 1440, 12 at 1024.** The 30-character headline sets in three lines at most at 1440 (3 × 92 = 276 px tall); at 1024 in three lines (3 × 73.5 = 221 px), four if the word breaks fall badly (294 px). All of it stays inside the safe box x 50 to 94% (§9) |
 | Price tabs, Bodoni 28 px: Nails 64.9, Feet 55.0, Lashes 86.7, Waxing 98.8 px, plus 3 × 32 px gaps | 401 px | Does not fit 335 px, so the mobile tab row scrolls (§7.6) |
 | Finish words, Figtree 500 17 px, plus 3 × 24 px gaps | 291 px | Fits one row at 335 px |
 | Swatch names, Figtree 400 14 px, cell 67 px | longest single word "Midnight" 55.7 px; longest name "Midnight black" 91.9 px | Every name fits in at most two lines without breaking a word |
@@ -416,7 +433,7 @@ Breakpoint-dependent sizes live in `:root` with media queries, not in `@theme` (
 |---|---|---|---|---|---|
 | 320 to 767 | 4 | 16 | 20 px each side | 280 to 727 px (335 at 375; 295 beside the number column) | 1 px line, 6 px in from the **right** edge, inside the 20 px margin; motifs reduced to 6 px dots |
 | 768 to 1023 | 8 | 24 | 40 px each side | 688 to 943 px | Same as mobile, line 10 px in from the right edge |
-| 1024 to 1439 | 12 | 24 | 96 px each side | 832 to 1247 px, capped at 1200 | 72 px lane flush with the left viewport edge, 24 px clear of content |
+| 1024 to 1439 | 12 | 24 | 96 px each side | 832 to 1200 px (capped from 1392 px) | 72 px lane flush with the left viewport edge, 24 px clear of content |
 | 1440 and up | 12 | 24 | auto | **1200 px**, centred | 72 px lane ending 24 px before the content's left edge |
 
 Tailwind: `--container-content: 75rem`. Breakpoints are the Tailwind defaults (`md` 48rem, `lg` 64rem, `xl` 80rem); no custom breakpoints.
@@ -440,13 +457,22 @@ Layout grammar:
 
 **Lottie keep-out rules (F7.4)**
 - The Lottie layer is clipped to the band **between the header and the bottom bar**: `position: fixed; top: var(--header-h); bottom: var(--bottombar-h)` with `overflow: hidden`, and it sits **below the header and the bottom bar in z-order**. It never draws over either, so it cannot touch the bottom bar's Hours cell or the header controls.
-- Desktop (1024 px and up): the 72 px lane is a hard keep-out zone; no text, control, focus ring or image may enter it.
-- Below 1024 px: the outer **right margin is the keep-out zone** (20 px on mobile, 40 px on tablet). Nothing interactive and no text may extend into it:
-  - horizontal scrollers (the price tab row, any future carousel) are clipped at the content edge; their scroll container ends where the margin starts, with no negative-margin bleed to the screen edge;
+- Desktop (1024 px and up): the 72 px lane is a hard keep-out zone; no text, control, focus ring or image may enter it. The lane ends 24 px before the content edge, so a focus ring reaching 5 px past the content edge still leaves 19 px.
+- Below 1024 px: the outer **right margin is the keep-out zone** (20 px on mobile, 40 px on tablet). No text, no control and no interactive image may extend into it:
+  - horizontal scrollers (the price tab row, any future carousel) are clipped at the content edge; their scroll container's right edge ends where the margin starts, with no negative-margin bleed into the right margin (the price tab row's 8 px pull to the left, §7.6, is on the free side);
   - interactive images (gallery plates open the lightbox) stay inside the margins, so the mobile gallery has no full-bleed plates;
   - full bleed is allowed only for non-interactive media (the hero poster and video), where the line passing over the image edge covers no text or control;
-  - focus rings count: an element's ring (3 px offset + 2 px width) must also stay out of the margin.
-- The mobile hero pause/play button is therefore inset **32 px from the right edge** and 16 px from the top of the poster: at least 20 px margin + 3 px focus offset + 2 px ring width, rounded up to the spacing scale (§9).
+  - **focus rings are the one allowance:** a ring may extend **up to 5 px** (3 px offset + 2 px width, §7.12) past the content edge into the margin, because the line sits well clear of that edge (table below). Nothing else may use those 5 px.
+
+Clearance between the Lottie and the content edge. The grid table's 6 px and 10 px are measured from the screen edge to the **centre** of the 1 px line; the stroke adds 0.5 px and a 6 px motif dot, centred on the line, adds 3 px.
+
+| Range | Content edge from the screen edge | Line inner stroke edge / motif dot inner edge | Clear of the content edge (line / dot) | Clear of a 5 px focus ring (line / dot) |
+|---|---|---|---|---|
+| 320 to 767 | 20 px | 6.5 / 9 px | 13.5 / 11 px | **8.5 / 6 px** |
+| 768 to 1023 | 40 px | 10.5 / 13 px | 29.5 / 27 px | **24.5 / 22 px** |
+| 1024 and up | lane edge 24 px before content | the lane holds line and motifs | 24 px | **19 px** |
+
+- The mobile hero pause/play button sits **32 px from the right edge** and 16 px from the top of the poster. Under the 5 px allowance the minimum inset would be 20 px (the button's edge on the margin line, its ring 5 px into the margin). 32 px is kept: it is the position the §9 contrast zone was measured for (x 78 to 100%, 5.96:1), and it puts the ring's outer edge 32 − 5 = 27 px from the screen edge, 27 − 6.5 = 20.5 px clear of the line.
 
 ---
 
@@ -471,7 +497,7 @@ Nothing else is rounded. No pills, no 12 to 40 px card radii.
 
 | Token | Value | Use |
 |---|---|---|
-| `--shadow-card` | `0 1px 2px rgb(43 29 34 / 0.06), 0 16px 40px -24px rgb(43 29 34 / 0.28)` | The mobile hero menu card overlapping the poster; the desktop sticky header once scrolled |
+| `--shadow-card` | `0 1px 2px rgb(43 29 34 / 0.06), 0 16px 40px -24px rgb(43 29 34 / 0.28)` | The hero menu card (below 1024 px) overlapping the poster; the sticky header once scrolled |
 | `--shadow-none` | `none` | Everything else |
 
 **Marble watermark**
@@ -485,7 +511,7 @@ Nothing else is rounded. No pills, no 12 to 40 px card radii.
 
 ## 7. Components and states
 
-All interactive targets are at least 44 × 44 px. States change only `transform`, `opacity` and colour. Hover styles apply under `@media (hover: hover)` only, so a tap never leaves a sticky hover.
+All interactive targets are at least 44 × 44 px. States change only `transform`, `opacity`, colour and `stroke-dashoffset`. Hover styles apply under `@media (hover: hover)` only, so a tap never leaves a sticky hover.
 
 ### 7.1 Button, primary (light)
 
@@ -545,7 +571,7 @@ Same sizes as §7.1.
 | On plum | rose-300 (8.96:1 on plum-950, 8.11:1 on plum-900) | rose-200 (11.30:1 / 10.23:1) | rose-400 (7.09:1 on plum-950) | Same |
 | On the hero video ("See prices", desktop) | ink-900 | ink-900, leader arrow slides 4 px right (`transform`, 240 ms) | `opacity: 0.8` | Same, ink-900 |
 
-On the mobile hero menu card (porcelain), "See prices" is a light-context link: magenta-600.
+On the hero menu card (below 1024 px, porcelain), "See prices" is a light-context link: magenta-600.
 
 Focus-visible on any link: the standard focus ring (§7.12), radius 2 px.
 
@@ -563,7 +589,8 @@ Focus-visible in every context: the standard focus ring (§7.12). Every icon but
 
 ### 7.6 Tabs (Prices)
 
-- Tab list: a row of four Bodoni words (Tab style), 32 px apart, over a 1 px blush-200 hairline. Mobile: the four words measure 401 px with gaps (§4.5), so the row scrolls horizontally inside the full 335 px content width with `scroll-snap-type: x proximity` and no visible scrollbar. The scroll container **ends at the content edge**; it never bleeds into the 20 px right margin (the Lottie keep-out, §5.2). The partly visible fourth word is the scroll cue. Focus moves scroll the focused tab fully into view.
+- Tab list: a row of four Bodoni words (Tab style), 32 px apart, over a 1 px blush-200 hairline. Mobile: the four words measure 401 px with gaps (§4.5), so the row scrolls horizontally inside the full 335 px content width with `scroll-snap-type: x proximity` and no visible scrollbar. The scroll container's right outer edge **is the content edge**; it never bleeds into the 20 px right margin (the Lottie keep-out, §5.2). The partly visible fourth word is the scroll cue. Focus moves scroll the focused tab fully into view.
+- Scroll container padding: **8 px on all four sides**, the first spacing step at or above the 5 px a focus ring needs (3 px offset + 2 px width). `overflow-x: auto` also clips vertically, so without it the ring of the first, last or focused tab would be cut. To keep the first word aligned with the content's left edge, the container is pulled 8 px left (`margin-inline-start: -8px`): below 1024 px that lands in the left side margin, which the Lottie never uses (it runs on the right); from 1024 px it stays inside the content box, because Prices content starts at column 5. `scroll-padding-inline: 8px`, so a tab scrolled into view on focus lands with its whole ring visible. The 1 px hairline is the bottom border of the inner tab list, not of the scroll container, so it sits 8 px above the container's bottom edge and the ring below a tab still has room.
 - Inactive: stone-500 (6.04:1). Hover: ink-900. Selected (`aria-selected="true"`): ink-900 plus a 2 px magenta-600 underline (6.61:1 against porcelain) sitting on the hairline.
 - The underline is one element that slides between tabs with `transform: translateX() scaleX()`, 300 ms, `--ease-out`. Reduced motion: it jumps.
 - Focus-visible: focus ring around the word, radius 2 px. Arrow keys, Home and End per the ARIA tabs pattern (F3.2).
@@ -578,12 +605,12 @@ Order (Goran, 11 Dec; PRD §6 item 4): **name · dot leader · minutes · price*
 | Dot leader | 1.5 px dots on a 4 px pitch along the text baseline (radial-gradient background), fills the free space, `aria-hidden` | blush-300 (decorative) |
 | Minutes | Meta style, right aligned in a fixed 64 px column | stone-500 (6.04:1) |
 | Price | Price style, right aligned, `min-width: 4ch`, tabular | ink-900 |
-| Range price | Figure in Price style, unit in Small stone-500 on the same baseline, 4 px apart | |
+| Range price | Range in Price style ("€1–5", built by the formatter), unit in Small stone-500 on the same baseline, 4 px apart | ink-900 range, stone-500 unit |
 
 **Data shape** (so components never split or restyle strings themselves; T1.3 owns the types):
 - Minutes are stored exactly as the PRD writes them, lower case: `"45 min"`, `"+10 min"`. The uppercase look comes from CSS `text-transform: uppercase` in the Meta style, so screen readers get the plain words.
 - A fixed price is stored as a number (`25`) and formatted `€25` by one shared formatter.
-- A range price is stored as separate fields: `{ figure: "€1–5", unit: "per finger" }` (F3.4). The component renders `figure` in Price style and `unit` in Small; it never parses the text.
+- A range price is stored as numbers plus a unit: `{ min: 1, max: 5, unit: "per finger" }` (F3.4, F8.2; Goran, 11 Dec, PRD §10). The same shared formatter turns `min` and `max` into "€1–5" (the en dash is the range sign, no spaces), which the component renders in Price style, with `unit` in Small beside it. No "€" lives in the data, and the component never parses text.
 
 - Row padding 16 px top and bottom on desktop, 12 px on mobile. No rule between rows; the leaders do the work.
 - **Mobile:** name on line one, minutes under it in Meta; leader and price on line one to the right. The leader stays, shortened.
@@ -643,7 +670,7 @@ Three `<button aria-pressed>` words, Nails, Feet, Lashes, in Bodoni at H3 size, 
 | Where | Ring | Measured against what it sits on |
 |---|---|---|
 | Light sections | magenta-600 | porcelain 6.61, blush-100 5.95, blush-200 5.07 |
-| Over the hero video | ink-900 (`--color-focus-media`) | worst video pixel in the CTA zone 4.41, bottom-right corner 4.30, lowest anywhere in the text zones 3.40 |
+| Over the hero video | ink-900 (`--color-focus-media`) | worst video pixel in the CTA zone 4.30, bottom-right corner 4.28, lowest anywhere in the text zones 3.37 |
 | Plum | rose-300 | plum-950 8.96, plum-900 8.11 |
 | Inside the bottom bar (cells are flush) | inset (`outline-offset: -4px`): magenta-600 on porcelain cells, porcelain-50 on the Call cell | 6.61 both |
 
@@ -665,8 +692,19 @@ Meta style, ink-900 on blush-200 (11.51:1), padding 4 px 8 px, radius 2 px. Not 
 ### 7.16 Header and nav
 
 - Solid porcelain-50 header (no transparency over the video, so nav contrast never depends on a frame), 1 px blush-200 hairline at the bottom, `--shadow-card` added once the page has scrolled.
-- Nav links in Nav style: stone-500 default, ink-900 on hover, ink-900 plus a 2 px magenta-600 underline when `aria-current="true"` (F1.2). The underline slides like the tabs.
-- Call button: primary, compact, with the phone icon. Below 768 px the header shows only the logo mark: no nav and **no Call button**, because the bottom bar carries Call (this also keeps the first mobile screen inside the magenta budget, §2). Between 768 and 1023 px the header shows the logo mark and the compact Call button; the section anchors appear from 1024 px.
+- Nav links in Nav style: stone-500 default, ink-900 on hover, ink-900 plus a 2 px magenta-600 underline when `aria-current="true"` (F1.2). The underline slides like the tabs. Labels, in page order (PRD §6 item 1): **Services, Prices, Offers, Shade studio, Visit**.
+- Link box: 44 px tall, `padding-inline` 8 px, 8 px between boxes, so the labels sit 24 px apart and the shortest box ("Visit", 31.2 + 16 = 47.2 px) still clears the 44 px target. Same from 768 px up.
+- Call button: primary, compact (§7.1), with the phone icon, at every width where the header shows it.
+
+What the header holds at each width (Goran, 11 Dec, PRD §10):
+
+| Width | Header height | Left | Right, flush with the content edge |
+|---|---|---|---|
+| Below 768 px | 56 px | Logo mark | Nothing: no nav and **no Call button**, because the bottom bar carries Call (this also keeps the first mobile screen inside the magenta budget, §2) |
+| 768 to 1023 px | 56 px | Logo mark | The five anchors, 24 px space, compact Call with icon |
+| 1024 px and up | 72 px | Full logo | The five anchors, 24 px space, compact Call with icon |
+
+**Fit at 768 px**, the narrowest case (688 px content width). Labels measured with CoreText from the Figtree file at the Nav style (500, 15 px, 0.01em): Services 58.7, Prices 41.8, Offers 44.2, Shade studio 90.2, Visit 31.2, total 266.2 px. Boxes add 5 × 16 = 80 px and the gaps 4 × 8 = 32 px, so the nav is 378.2 px. With 24 px space and the 97 px compact Call, the right group is 499.2 px. That leaves 688 − 499.2 = **188.8 px** for the logo mark and the space before the nav; keeping at least 32 px of space, the mark may be up to **156 px wide** (T0.5, §12). Everything fits on one row, so no label is shortened. A focus ring on the Call button reaches 5 px into the right margin, which §5.2 allows; the header also sits above the Lottie layer, which is clipped below it.
 
 ### 7.17 Mobile bottom bar (below 768 px only)
 
@@ -723,13 +761,14 @@ Mirrored in the constants block of `scripts/build-lottie.mjs`: line magenta-600 
 ## 9. Hero video: rules that follow from the measurements
 
 1. **Header is solid**, so nothing in the nav sits on the video.
-2. **Desktop (1024 px and wider, landscape):** all hero text is ink-900 and sits inside the safe box **x 50 to 90%, y 15 to 70% of the video frame**. Worst measured ink contrast in that box over the poster and all 12 frames: **5.31:1**.
-3. The headline (Display, large text) may run down to **y 82%** of the frame (worst 4.41:1, above the 3:1 large-text bar). Lead, links and anything under 24 px stay above y 70%.
-4. **Below y 82% only solid controls:** the magenta Call button (its label is measured against its own fill) and the porcelain pause/play button. Ink drops to 3.40:1 on the marble veins there.
-5. **No magenta, stone-500 or cream text on the video.** Measured: magenta 1.94 to 3.18:1 on the darkest pixels, stone-500 1.78 to 2.91:1, cream 1.01 to 1.42:1 on the lightest.
-6. **Below 1024 px or in portrait:** no text on the video at all. The poster sits on top and a solid porcelain menu card (with `--shadow-card`) overlaps it and holds the headline, lead and Call button. Measured reason: on the mobile video's lower half the darkest reflection vein gives ink only **2.85:1** (frame 6, the falling drop), which fails even for large text.
-7. The pause/play button: on desktop in the frame's bottom-right corner (porcelain fill; worst video pixel next to it 4.30:1 against the ink focus ring). On mobile in the **top-right** corner of the poster (worst pixel 5.96:1), not the bottom right: the falling drop crosses the right edge at y 45 to 60% of the mobile frame (ink 2.09:1, 1.16:1 at the drop itself), and the top-right corner stays visible however far the menu card overlaps. Mobile inset: **32 px from the right edge, 16 px from the top of the poster**, so the button and its focus ring stay clear of the Lottie keep-out margin (§5.2). The 44 px button then spans 32 to 76 px from the right edge of a 375 px screen, about x 80 to 91% of the frame; with its focus ring, x 78 to 93%. Measured over the poster and all 12 mobile frames, the zone x 78 to 100%, y 0 to 30% has a worst pixel of `#C2909B`, **5.96:1** against the ink focus ring.
-8. QA verifies the safe box with screenshots at 1024 × 768, 1280 × 720, 1440 × 900 and 1920 × 1080, because `object-fit: cover` crops differently at each.
+2. **Desktop (1024 px and wider, landscape):** all hero text is ink-900, set in grid columns 7 to 12, and sits inside the safe box **x 50 to 94%, y 15 to 70% of the video frame**. Worst measured ink contrast in that box over the poster and all 12 frames: **5.04:1** (§10.4).
+   Why 94% and not 90%: from 1024 px the content has 96 px margins until it reaches the 1200 px cap (§5.2), which happens at 1200 + 2 × 96 = 1392 px. Below that, column 12 ends at (W − 96) / W of the viewport: 90.6% at 1024, 92.0% at 1200, 93.0% at 1366 and a peak of 1296 / 1392 = **93.1% at 1392 px**. From 1392 px the content is capped and centred, so column 12 ends at 0.5 + 600 / W: 92.0% at about 1429, 91.7% at 1440, 81.3% at 1920. Column 7 always starts at W / 2 + 12 px, just right of 50%. The video is full bleed with `object-fit: cover`: when it is cropped top and bottom, frame x equals viewport x; when it is cropped at the sides, every point moves towards 50% of the frame. So the viewport figures are the worst case, and 93.1% is the furthest any hero text reaches; with a 5 px focus ring, (1296 + 5) / 1392 = 93.5%, still inside 94%. A 92% box would fail from 1201 to about 1428 px (0.5 + 600 / W > 0.92 while W < 1428.6).
+3. The headline (Display, large text) may run down to **y 82%** of the frame (worst 4.30:1, above the 3:1 large-text bar). Lead, links and anything under 24 px stay above y 70%.
+4. **Below y 82% only solid controls:** the magenta Call button (its label is measured against its own fill) and the porcelain pause/play button. Ink drops to 3.37:1 on the marble veins there.
+5. **No magenta, stone-500 or cream text on the video.** Measured on the darkest pixel of each text band (y 15 to 62%, 62 to 70%, 70 to 82%): magenta 2.47, 2.22 and 1.89:1, stone-500 2.26, 2.03 and 1.73:1; cream 1.01:1 on the lightest pixel.
+6. **Below 1024 px or in portrait:** no text on the video at all. The poster sits on top and a solid porcelain menu card (with `--shadow-card`) overlaps it and holds the headline, lead, Call button and the magenta "See prices" link. Measured reason: on the mobile video's lower half the darkest reflection vein gives ink only **2.85:1** (frame 6, the falling drop), which fails even for large text.
+7. The pause/play button: on desktop in the frame's bottom-right corner (porcelain fill; worst video pixel next to it 4.28:1 against the ink focus ring). On mobile in the **top-right** corner of the poster (worst pixel 5.96:1), not the bottom right: the falling drop crosses the right edge at y 45 to 60% of the mobile frame (ink 2.09:1, 1.16:1 at the drop itself), and the top-right corner stays visible however far the menu card overlaps. Mobile inset: **32 px from the right edge, 16 px from the top of the poster**, so the button stays out of the Lottie keep-out margin and its focus ring ends 27 px from the screen edge, 20.5 px clear of the line (§5.2). The 44 px button then spans 32 to 76 px from the right edge of a 375 px screen, about x 80 to 91% of the frame; with its focus ring, x 78 to 93%. Measured over the poster and all 12 mobile frames, the zone x 78 to 100%, y 0 to 30% has a worst pixel of `#C2909B`, **5.96:1** against the ink focus ring.
+8. QA verifies the safe box with screenshots at 1024 × 768, 1280 × 720, 1366 × 768 (column 12 at 93.0%, the widest common case), 1392 × 800 (column 12 at its 93.1% peak, where the 1200 px cap engages), 1440 × 900 and 1920 × 1080, because `object-fit: cover` crops differently at each.
 
 ---
 
@@ -805,7 +844,7 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Inactive shape outline (plum-300) | plum-950 | 8.80:1 | pass |
 | Rim light contour (cream-100) | niche plum-800 | 11.19:1 | pass |
 | Each polish swatch | shade card or niche, see §3.4 | every shade ≥ 3:1 against panel or ring, and against niche or rim | pass |
-| Ink-900 focus ring | hero video, worst pixel in any text zone | 3.40:1 | pass |
+| Ink-900 focus ring | hero video, worst pixel in any text zone | 3.37:1 | pass |
 | Dot leader (blush-300) | porcelain-50 | 1.67:1 | decorative, `aria-hidden` |
 | Hairlines (blush-200) | porcelain-50 | 1.30:1 | decorative |
 | Marble vein, stone-500 at 5% (`#F3EEEC`) | porcelain-50 | 1.07:1 | decorative texture |
@@ -835,18 +874,20 @@ Sampled from `hero-desktop-poster.jpg`, `hero-mobile-poster.jpg` and 12 frames e
 
 | Zone (share of the video frame) | Darkest sampled | ink-900 | stone-500 | magenta-600 | Rule |
 |---|---|---|---|---|---|
-| Desktop headline zone, x 50 to 90%, y 15 to 62% (wall) | `#BD8E94` (poster) | **5.73:1** | 2.31:1 | 2.52:1 | Ink only; all text sizes |
-| Desktop, x 50 to 90%, y 62 to 70% | `#B9878D` | **5.31:1** | | | Ink only; all text sizes |
-| Desktop, x 50 to 90%, y 70 to 82% (marble edge) | `#C16D7C` (poster vein) | **4.41:1** | 1.78:1 | 1.94:1 | Large text only (headline) |
-| Desktop, x 50 to 90%, y 82 to 95% | `#B1585E` | **3.40:1** | | | No text; solid controls only |
-| Desktop bottom-right corner, x 88 to 100%, y 84 to 100% | `#C16B6E` (frame 10) | 4.30:1 (focus ring) | | | Pause/play, solid porcelain fill |
-| Lightest pixel in the desktop text zone | `#FCE7E6` (frame 0) | | | cream-100: 1.01:1 | No light text on the video |
+| Desktop headline zone, x 50 to 94%, y 15 to 62% (wall) | `#BA8D92` (poster) | **5.62:1** | 2.26:1 | 2.47:1 | Ink only; all text sizes |
+| Desktop, x 50 to 94%, y 62 to 70% | `#B78288` (poster) | **5.04:1** | 2.03:1 | 2.22:1 | Ink only; all text sizes |
+| Desktop, x 50 to 94%, y 70 to 82% (marble edge) | `#AE747D` (poster vein) | **4.30:1** | 1.73:1 | 1.89:1 | Large text only (headline) |
+| Desktop, x 50 to 94%, y 82 to 95% | `#B1575D` (frame 9) | **3.37:1** | | | No text; solid controls only |
+| Desktop bottom-right corner, x 88 to 100%, y 84 to 100% | `#C06B6D` (frame 10) | 4.28:1 (focus ring) | | | Pause/play, solid porcelain fill |
+| Lightest pixel in the desktop text zone, x 50 to 94%, y 15 to 82% | `#FDE7E6` (frame 0) | | | cream-100: 1.01:1 | No light text on the video |
+
+Desktop rows re-measured on 11 Dec for v1.2, in one run, after the safe box widened from x 90% to 94% (§9 item 2). `ffmpeg` is not installed; the 12 frames were extracted with AVFoundation at the same timestamps as in v1.1 (the files are byte-identical), then downsampled 4× with `sharp`, and the darkest pixel by relative luminance taken per zone. The 90 to 94% strip on its own measures 5.62:1 (y 15 to 62%), 5.04:1 (y 62 to 70%) and 4.30:1 (y 70 to 82%), and the poster is the worst image in every text band, so the frames do not darken it. The same script on the old x 50 to 90% box gives 5.73, 5.31, 4.33 and 3.37:1; v1.1's 4.41 and 3.40 came from slightly different band edges, and the new values replace them.
 | Mobile lower half, x 6 to 94%, y 55 to 95% (reflection) | `#9E4F56` (frame 6) | **2.85:1** | | | **No text**; menu card instead |
 | Mobile top strip, y 0 to 8% | `#C2909B` | 5.96:1 | | | Header is solid anyway |
 | Mobile top-right corner, x 78 to 100%, y 0 to 30% (button inset 32 px plus its ring) | `#C2909B` (poster) | 5.96:1 (focus ring) | | | Pause/play, solid porcelain fill |
 | Mobile right edge, x 82 to 100%, y 45 to 60% (drop path) | `#873A42` | 2.09:1 | | | Keep controls out of the drop path |
 
-Compared with T0.2 (poster only): sampling the frames found two things the poster hid. The falling drop's reflection makes the mobile lower half darker (2.85:1, not 3.7:1), which confirms the menu-card layout on mobile; and the desktop marble edge dips to 4.41:1, which is why the safe box for small text stops at y 70%.
+Compared with T0.2 (poster only): sampling the frames found two things the poster hid. The falling drop's reflection makes the mobile lower half darker (2.85:1, not 3.7:1), which confirms the menu-card layout on mobile; and the desktop marble edge dips to 4.30:1, which is why the safe box for small text stops at y 70%.
 
 ---
 
@@ -863,15 +904,18 @@ Compared with T0.2 (poster only): sampling the frames found two things the poste
 | Interaction states | Only `transform`, `opacity`, colour, `stroke-dashoffset` |
 | Spacing off the scale | None: paddings, gaps and margins use the 4 px scale steps (§5.1). Component sizes (44, 48, 56, 67, 80, 96, 114 px) and line positions (Lottie 6 px in, focus offset 3 px) are sizes, not spacing |
 | Focus offset | One value, 3 px; the inset bottom bar ring is the single documented exception |
-| Magenta budget | 2.59% of 375 × 667 (2.87% of the area above the bottom bar), 1.04% of 1440 × 900, measured with real font metrics (§2) |
-| Lottie overlap (F7.4) | Clipped between header and bottom bar, below both in z-order; nothing interactive or textual enters the keep-out margin or lane (§5.2) |
+| Magenta budget | 2.59% of 375 × 667 (2.87% of the area above the bottom bar), 1.68% of 768 × 1024, 1.73% of 1024 × 768, 1.05% of 1440 × 900, measured with real font metrics (§2) |
+| Lottie overlap (F7.4) | Clipped between header and bottom bar, below both in z-order; no text, control or interactive image enters the keep-out margin or lane. Focus rings may reach 5 px into the margin and still clear the line by 8.5 px on mobile, 24.5 px on tablet and 19 px from the lane on desktop (§5.2) |
+| Header at 768 px | Five anchors and the compact Call fit the 688 px content width with 188.8 px left for the logo mark and its space (§7.16) |
+| Hero text on the video | Columns 7 to 12 reach at most 93.1% of the frame (at 1392 px, where the 1200 px cap engages; 93.5% with a focus ring); the safe box x 50 to 94%, y 15 to 70% measures 5.04:1 worst over the poster and all 12 frames (§9, §10.4) |
 
 ## 12. Decisions recorded and constraints handed on
 
-Decided by Goran on 11 Dec (PRD decisions log): default look `magenta · almond · gloss` (§3.3); prices in Figtree 600 (§4.4); 3D fallback as ten pre-rendered AVIFs (§3.4); price row order name · leader · minutes · price (§7.7); swatch hex hidden below 768 px (§7.8); bottom bar excluded from the magenta budget (§2).
+Decided by Goran on 11 Dec (PRD decisions log): default look `magenta · almond · gloss` (§3.3); prices in Figtree 600 (§4.4); 3D fallback as ten pre-rendered AVIFs (§3.4); price row order name · leader · minutes · price (§7.7); swatch hex hidden below 768 px (§7.8); bottom bar excluded from the magenta budget (§2). From the T0.3 review: header anchors from 768 px with a compact Call (§7.16); below 768 px no header Call, an icon-free compact hero Call, no full-bleed mobile gallery and a magenta "See prices" on the mobile hero card (§2, §5.2, §7.4); range prices stored as `{ min, max, unit }` (§7.7). With the T0.3 approval: desktop hero safe box x 50 to 94% (§9); full logo from 1024 px, logo mark below (§7.16); nav links with 8 px padding and 8 px gaps (§7.16).
 
 Constraints this file hands to later tasks:
-- **T0.4 (brief):** hero headline at most 30 characters including spaces, so it sets in two lines at 375 px (§4.5); mobile gallery without full-bleed plates (§5.2); mobile hero Call without an icon (§2).
-- **T0.5 (logo):** the header logo mark carries at most 300 px² of magenta at its mobile size, and the full desktop logo at most 1,200 px² (§2).
-- **T3.4 (Lottie):** the first frame shows at most 50 px² of magenta (§2).
+- **T0.4 (brief):** hero headline at most 30 characters including spaces, so it sets in two lines at 375 px (§4.5); on desktop the headline gets 14 characters per line at 1440 px and 12 at 1024 px, so check the real headline, lead and links at 1024 × 768 and 1366 × 768: lead and links must end above y 70% of the frame and the headline above y 82% (§4.5, §9); mobile gallery without full-bleed plates (§5.2); mobile hero Call without an icon (§2).
+- **T0.5 (logo):** the header logo mark carries at most 300 px² of magenta at every width below 1024 px (the 375 px and 768 px budgets both assume it), and the full desktop logo at most 1,200 px² (§2). Between 768 and 1023 px the logo mark shares the header with the nav, so its box may be up to 156 px wide (§7.16), still within the 300 px² cap.
+- **T1.3 (content types):** range price as `{ min: number, max: number, unit: string }`, formatted by the shared price formatter (§7.7).
+- **T3.4 (Lottie):** the first frame shows at most 50 px² of magenta (§2). The line's centre sits 6 px (below 768 px) and 10 px (768 to 1023 px) from the right screen edge, and motif dots are 6 px; the focus-ring clearance in §5.2 depends on these values.
 - **T4.4 (3D):** keep the niche at plum-800 and pass the rim edge-strip check on the live canvas and all ten fallback AVIFs (§3.4).

@@ -160,7 +160,7 @@ Responsive values (for example the header height) go in `:root` with media queri
 
 - `viewBox="0 0 48 48"`, `stroke="currentColor"`, `stroke-width="1.25"`, `stroke-linecap="round"`, `fill="none"`, `vector-effect="non-scaling-stroke"`.
 - Draw on entry: `pathLength="1"` + `stroke-dasharray: 1; stroke-dashoffset: 1 → 0` via a class that `DrawOnView` adds.
-- Hover / focus / tap micro-motions in CSS (`group-hover`, `group-focus-visible`), max 400 ms, `transform` and `opacity` only.
+- Hover / focus / tap micro-motions in CSS (`group-hover`, `group-focus-visible`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only.
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
 
 ## 6. Shade studio
@@ -214,7 +214,7 @@ Responsive values (for example the header height) go in `:root` with media queri
 - **Markup:** the poster is a `<picture>` in the static HTML (`<source media="(orientation: portrait) and (max-width: 767px)">` for mobile), so it is the LCP element with no CLS. The `Hero` client component then chooses the desktop or mobile video via `matchMedia` and places the `<video autoplay muted loop playsinline preload="none">` over the poster, fading in on `canplay`. `<source media>` on `<video>` is not reliable across browsers, hence the client choice.
 - **Skip video entirely** when `prefers-reduced-motion: reduce` or `navigator.connection?.saveData` is true. No video bytes are downloaded.
 - **Pause/play button:** bottom-right corner of the hero on desktop, top-right corner of the poster on mobile (the falling drop crosses the lower right edge; see `docs/design-system.md` §9), 44×44 px hit area, icon swaps Play/Pause, `aria-label` "Pause background video" / "Play background video". Required because the loop runs for more than 5 seconds (WCAG 2.2.2).
-- **Composition:** desktop has the bottle on the left and empty space on the right for the headline, inside the measured safe box in `docs/design-system.md` §9. Below 1024 px or in portrait there is **no text on the video**: the poster sits on top and a solid porcelain menu card overlaps it with the headline, subline and Call button (ink on the mobile reflection measures only 2.85:1).
+- **Composition:** desktop has the bottle on the left and empty space on the right for the headline, inside the measured safe box in `docs/design-system.md` §9. Below 1024 px or in portrait there is **no text on the video**: the poster sits on top and a solid porcelain menu card overlaps it with the headline, subline, Call button and a "See prices" link (ink on the mobile reflection measures only 2.85:1).
 - **Loop:** the original ending (a pool of polish) crossfades into the start over the last 0.8 s. The process is in `scripts/encode-video.sh`; originals are in `assets-src/hero/`.
 
 ## 8. Quality targets
