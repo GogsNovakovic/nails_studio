@@ -35,6 +35,7 @@ The three chore branches are stacked; merge them into `main` in order (T0.2, T0.
 - T0.4 open data: phone 089 011 0418 (ComReg drama range, verified), address Unit 5, Hosiery Yard, Balbriggan, Co. Dublin, no Eircode; no same-visit condition on bundles; Lanotte may be named in the case study (PRD §10 entry "T0.4 open data").
 - Footer copyright "© {year} Stokon" (PRD §10).
 - Spec housekeeping: 3D auto-rotate at most 5 s; `serve` approved; security review is T5.3b; T1.1 reworded (PRD §10).
+- Favicon from the logo mark, wired in T5.2 (PRD §10 entry "Favicon comes from the logo mark").
 - P1 to P6, below (PRD §10 entry "T0.4 open data", brief §9).
 
 ## 4. Magenta budget and P1 to P6, in one list
@@ -67,7 +68,7 @@ All are in DS §12 unless noted.
 
 - **Waiting on Goran:** push the three chore branches and open the stacked PRs (§2); T0.5 approval once design-lead delivers.
 - **Open:** Goran's portfolio URL is `TODO(link)` (`studio.portfolioUrl`, `footer.portfolio`), needed before T1.3 or T5.2 at the latest.
-- **Open:** favicon wiring is not assigned to a task. `app/favicon.ico` from `create-next-app` is still there. Suggest folding it into T5.2 (metadata) with the T0.5 mark; needs Goran's ok as a tasks.md change.
+- **Decided (Goran):** the favicon comes from the logo mark. T0.5 makes the mark legible at 16, 32 and 48 px; T5.2 wires it in and replaces the default `app/favicon.ico` (PRD §10, tasks.md T5.2).
 - No unfixed review findings: spec-reviewer nits on T0.3 (N1 to N5) and T0.4 (N1 to N8) were all fixed and verified.
 
 ## 7. Next 3 steps

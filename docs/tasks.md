@@ -57,7 +57,7 @@
 ## Phase 5: Styleguide, case study, SEO, verification
 
 - [ ] **T5.1** [FE] `/styleguide` · *F11.1–F11.3*
-- [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex · *N4*
+- [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex, favicon from `public/brand/logo-mark.svg` (T0.5) replacing the default `app/favicon.ico` · *N4*
 - [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7 · *N1–N7*
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
 - [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
