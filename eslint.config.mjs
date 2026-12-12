@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Agent worktrees (full repo copies) and gitignored source originals.
+    ".claude/**",
+    "assets-src/**",
   ]),
 ]);
 
