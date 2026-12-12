@@ -36,6 +36,7 @@ The chore branches are stacked; PRs go in order (T0.2, T0.3, T0.4, T0.5), each b
 - 11 Dec: T0.5 direction: keep the real logo (badge) and set "Nails Studio" as a feminine signature script.
 - 11 Dec: favicon approved: `logo-mark.svg` from the first T0.5 round, as is (no 16 px tuning).
 - 12 Dec: T0.5 picks: Great Vibes signature (C1); badge colourway B (magenta-600 nails and brush, cap-400 swoosh) in the footer at 156 px; the header shows the signature alone, no ring or mark.
+- 12 Dec: `lib/fill.ts` (P1) assigned to T1.4.
 - 12 Dec: T0.5 approved, with the badge hand line art thickened to about 1 px at 156 px. design-system v1.4.
 - PRD §1 (logo row), §6 items 1 and 12, Tech.md (brand line), tasks.md (T0.5, T5.2) and `.claude/agents/design-lead.md` follow these decisions.
 
@@ -83,7 +84,7 @@ All are in DS §12 unless noted.
 
 - **Waiting on Goran:** push `chore/t0.5-logo` and open its PR (base `chore/t0.4-design-brief`); confirm the state of the T0.2 to T0.4 PRs.
 - **Open:** Goran's portfolio URL is `TODO(link)` (`studio.portfolioUrl`, `footer.portfolio`), needed before T1.3 or T5.2 at the latest.
-- **Needs Goran's ok:** `lib/fill.ts` (P1, Tech §2, AGENTS structure) is not assigned to any task in tasks.md, yet T1.3 copy depends on it. Recommend adding it to T1.4 (Vitest + `lib/`).
+- **Decided (Goran, 12 Dec):** `lib/fill.ts` (P1) is part of T1.4. It reads content tokens from `content/` (T1.3), so if T1.3 and T1.4 run in parallel, its tests must not depend on T1.3's files landing first; settle this in the T1.4 plan.
 - **Watch in T1.5:** the badge hand line is about 1 px at 156 px; check it on a real 1× screen in the footer.
 - No unfixed review findings.
 
@@ -91,4 +92,4 @@ All are in DS §12 unless noted.
 
 1. **T1.1, frontend-engineer** in its own worktree (`chore/t1.1-config`): `output: "export"`, scripts `typecheck`, `test`, `preview` (pinned `serve`), Prettier with `prettier-plugin-tailwindcss`, CI workflow (Tech §3, §10). Show Goran the plan first. Then **qa-engineer** + **spec-reviewer** in parallel, plus **security-compliance** because it adds dependencies.
 2. **T1.2, frontend-engineer:** tokens in `globals.css` from DS §1.1 and §1.4, fonts via `next/font` (Bodoni Moda, Figtree; Great Vibes is not loaded) (F11.1). Then **qa-engineer**, **spec-reviewer** and **a11y-perf-auditor** (token contrast) in parallel.
-3. **T1.3 + T1.4 (frontend-engineer) in parallel with T3.3 icons (motion-3d-engineer)**, playbook §4, each in its own worktree: content types and copy verbatim from brief §5 (T1.3), Vitest with `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts` (T1.4, plus `lib/fill.ts` if Goran approves, §7), the hand-drawn icon set (T3.3). Same review loop for each branch.
+3. **T1.3 + T1.4 (frontend-engineer) in parallel with T3.3 icons (motion-3d-engineer)**, playbook §4, each in its own worktree: content types and copy verbatim from brief §5 (T1.3), Vitest with `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (T1.4), the hand-drawn icon set (T3.3). Same review loop for each branch.
