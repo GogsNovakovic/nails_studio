@@ -17,7 +17,7 @@
 | Images | `sharp` script → AVIF + WebP at several widths, `<picture>` | `next/image` optimisation does not work with static export |
 | Video | `ffmpeg` → WebM (VP9) + MP4 (H.264), no audio | Hero loop |
 | Tests | **Vitest** for `lib/`, **Playwright** + `@axe-core/playwright` for end-to-end and accessibility, `lighthouse` CLI for audits | Pure logic unit tests; AC verification in a real browser |
-| Quality | ESLint, Prettier + `prettier-plugin-tailwindcss`, `tsc --noEmit` | |
+| Quality | ESLint, Prettier + `prettier-plugin-tailwindcss`, `next typegen && tsc --noEmit` | |
 | Package manager | **pnpm** | |
 | Hosting | **Cloudflare** (Workers Static Assets with GitHub integration), free `*.workers.dev` / `*.pages.dev` URL | Cloudflare recommends Workers for new projects; Pages still works for a plain static `out/`. Both free |
 | Analytics | **Cloudflare Web Analytics** (cookie-free beacon) | Real visit numbers for the portfolio, no cookie banner |
@@ -264,7 +264,8 @@ Responsive values (for example the header height) go in `:root` with media queri
 ## 10. Git, CI, deploy
 
 - `main` is always deployable; work on `feat/*` branches, PR into `main`, Conventional Commits.
-- CI (`.github/workflows/ci.yml`, on pull requests and pushes to `main`): `pnpm install --frozen-lockfile` → `lint` → `typecheck` → `test` → `build` → check that `out/index.html` exists. Node version from `.nvmrc`, pnpm version from `packageManager` in `package.json`.
+- CI (`.github/workflows/ci.yml`, on pull requests and pushes to `main`): `pnpm install --frozen-lockfile` → `lint` → `typecheck` → `test` → `build` → check that `out/index.html` exists. Node version from `.nvmrc`, pnpm version from `packageManager` in `package.json`. Actions are pinned to full commit SHAs with the version in a comment, and checkout runs with `persist-credentials: false`. `format:check` is not a CI step yet; add it once T1.2 leaves the tree formatted.
+- ESLint ignores `.claude/**` (agent worktrees) and `assets-src/**` (gitignored sources) in `eslint.config.mjs`; `.claude/worktrees/` is gitignored.
 - Cloudflare: connect the GitHub repo, build command `pnpm build`, output `out/`. Preview deployment for every PR. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in production only.
 
 ## 11. Setup (VS Code)
