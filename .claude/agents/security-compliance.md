@@ -1,6 +1,6 @@
 ---
 name: security-compliance
-description: Read-only security and compliance reviewer. Use before the first deploy, after adding any dependency, and in T5.4 to check security headers and CSP, dependency vulnerabilities, secrets, third-party scripts, image and media rights, the fictional-brand rules, and privacy (no cookies). Reports findings, never edits code.
+description: Read-only security and compliance reviewer. Use before the first deploy, after adding any dependency, and in T5.3b to check security headers and CSP, dependency vulnerabilities, secrets, third-party scripts, image and media rights, the fictional-brand rules, and privacy (no cookies). Reports findings, never edits code.
 tools: Read, Grep, Glob, Bash
 model: claude-opus-5-5
 effort: high

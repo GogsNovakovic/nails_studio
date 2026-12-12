@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.2, review round 2 nits applied, approved by Goran, 11 Dec 2026.** Owner: design-lead. Date: 11 Dec 2026.
+> Status: **v1.3, approved by Goran, 11 Dec 2026.** Owner: design-lead. Date: 11 Dec 2026.
+> v1.3 changelog (from the T0.4 brief review, approved by Goran): one magenta-budget basis, the area above the bottom bar on phones, with the 375 px numbers restated (§2); P2 no magenta button in the Offers band, no magenta Call in Visit below 768 px, compact icon-free Call on the mobile 404 (§2, §12); P3 the Lottie holds at most 700 px² of magenta at any scroll position below 768 px (§12); P4 the Lottie layer is clipped out of the plum section, so no magenta is drawn on plum (§2, §8.3).
 > v1.2 changelog: (A) header anchors from 768 px with a compact Call, 768 px magenta budget and nav fit measured (§2, §7.16); (G) range prices stored as `{ min, max, unit }` (§7.7); (C) focus rings may reach 5 px into the Lottie margin, tab scroller padding (§5.2, §7.6); (E) desktop hero safe box widened to x 94% after measuring all 12 frames (§4.5, §9, §10.4). Round 3 nits N1 to N5: column 12 peak corrected for the 1200 px cap, `stroke-dashoffset` in the state rules, "See prices" on the menu card, menu card and header wording, logo-mark cap below 1024 px.
 > Direction: **A, Menu Card** (`docs/design-directions.md`), with the nail-outline shape buttons from B.
 > `Tech.md` §3 points here for every token value. The indicative values in `design-directions.md` are replaced by this file.
@@ -161,6 +162,10 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 
 **Budget: magenta covers under 3% of any screen at 1440, 1024, 768 and 375 px. The mobile sticky bottom bar is excluded** (Goran, 11 Dec): its Call cell is the one deliberate magenta block on a phone and sits outside the count. Focus rings are transient and not counted either.
 
+**One basis (v1.3).** The budget is measured against the **visible content area of the layout viewport**: on phones (below 768 px) that is the area **above the bottom bar**, 375 × 603 = 226,125 px² at 375 × 667, so 3% is 6,783.75 px²; from 768 px up there is no bottom bar and the area is the full viewport. The basis is the QA viewport size (375 × 667, 768 × 1024, 1024 × 768, 1440 × 900), not a real browser with its toolbars. Widths below 375 px (for example 320) are outside the budget widths and are reported for information only.
+
+**Where magenta may not go, by section (P2, v1.3):** no magenta button anywhere in the Offers band, at any width (Offers uses the secondary Call); no magenta Call button in Visit below 768 px (the phone number is a magenta `tel:` link there and the bottom bar carries Call); the mobile 404 uses the compact, icon-free primary Call. **The Lottie is clipped out of the plum section (P4, v1.3):** while Shade studio overlaps the Lottie layer, the part of the layer over it is clipped away, so no magenta is ever drawn on plum (Tech §4).
+
 Measured for the first screen at **375 × 667**. Text widths were measured from the actual Figtree and Bodoni Moda font files with CoreText; glyph area is the rendered alpha coverage.
 
 | Element | Size | Magenta area |
@@ -170,7 +175,7 @@ Measured for the first screen at **375 × 667**. Text widths were measured from 
 | Header logo mark (allowance; T0.5 must stay within it) | | ≤ 300 px² |
 | Lottie at its first frame (allowance; the line is undrawn at scroll 0, the brush head is stone-500) | | ≤ 50 px² |
 | Header Call button | not shown below 768 px (the bottom bar carries it) | 0 |
-| **Total** | | **6,486 px² = 2.59% of 375 × 667, or 2.87% of the 375 × 603 area left above the bottom bar** |
+| **Total** | | **6,486 px² = 2.87% of the 375 × 603 area above the bottom bar** (the v1.3 basis; 2.59% of the whole 375 × 667 screen, for reference only) |
 
 So the mobile hero Call button must stay compact and icon-free: the standard 48 px button with icon (165 × 48 px) would bring the total to 3.86% of the area above the bar.
 
@@ -756,6 +761,8 @@ No bounce, no spring overshoot, no parallax. Motion is added last (Phase 4).
 
 Mirrored in the constants block of `scripts/build-lottie.mjs`: line magenta-600 at 1.25 px (1 px on mobile), brush head line stone-500, motifs (drop, lash, heart) stroked magenta-600 with a cap-400 fill. Three colours, no gradients.
 
+**Clipped out of plum (P4, v1.3).** The Lottie layer is clipped out of the Shade studio section while the two overlap (a clip, not a fade, so no magenta is drawn on plum even during a transition; Tech §4). With reduced motion the static last frame is clipped the same way.
+
 ---
 
 ## 9. Hero video: rules that follow from the measurements
@@ -904,7 +911,7 @@ Compared with T0.2 (poster only): sampling the frames found two things the poste
 | Interaction states | Only `transform`, `opacity`, colour, `stroke-dashoffset` |
 | Spacing off the scale | None: paddings, gaps and margins use the 4 px scale steps (§5.1). Component sizes (44, 48, 56, 67, 80, 96, 114 px) and line positions (Lottie 6 px in, focus offset 3 px) are sizes, not spacing |
 | Focus offset | One value, 3 px; the inset bottom bar ring is the single documented exception |
-| Magenta budget | 2.59% of 375 × 667 (2.87% of the area above the bottom bar), 1.68% of 768 × 1024, 1.73% of 1024 × 768, 1.05% of 1440 × 900, measured with real font metrics (§2) |
+| Magenta budget | One basis (v1.3): 2.87% of the area above the bottom bar at 375 × 667, 1.68% of 768 × 1024, 1.73% of 1024 × 768, 1.05% of 1440 × 900, measured with real font metrics (§2). Brief screens on the same basis: Offers 2.26%, Visit 0.73%, footer 1.76% at 375 (`docs/design-brief.md` §4.5, §4.11, §4.12) |
 | Lottie overlap (F7.4) | Clipped between header and bottom bar, below both in z-order; no text, control or interactive image enters the keep-out margin or lane. Focus rings may reach 5 px into the margin and still clear the line by 8.5 px on mobile, 24.5 px on tablet and 19 px from the lane on desktop (§5.2) |
 | Header at 768 px | Five anchors and the compact Call fit the 688 px content width with 188.8 px left for the logo mark and its space (§7.16) |
 | Hero text on the video | Columns 7 to 12 reach at most 93.1% of the frame (at 1392 px, where the 1200 px cap engages; 93.5% with a focus ring); the safe box x 50 to 94%, y 15 to 70% measures 5.04:1 worst over the poster and all 12 frames (§9, §10.4) |
@@ -914,8 +921,9 @@ Compared with T0.2 (poster only): sampling the frames found two things the poste
 Decided by Goran on 11 Dec (PRD decisions log): default look `magenta · almond · gloss` (§3.3); prices in Figtree 600 (§4.4); 3D fallback as ten pre-rendered AVIFs (§3.4); price row order name · leader · minutes · price (§7.7); swatch hex hidden below 768 px (§7.8); bottom bar excluded from the magenta budget (§2). From the T0.3 review: header anchors from 768 px with a compact Call (§7.16); below 768 px no header Call, an icon-free compact hero Call, no full-bleed mobile gallery and a magenta "See prices" on the mobile hero card (§2, §5.2, §7.4); range prices stored as `{ min, max, unit }` (§7.7). With the T0.3 approval: desktop hero safe box x 50 to 94% (§9); full logo from 1024 px, logo mark below (§7.16); nav links with 8 px padding and 8 px gaps (§7.16).
 
 Constraints this file hands to later tasks:
+- **Sections (P2, v1.3):** no magenta button in the Offers band at any width; no magenta Call button in Visit below 768 px; the mobile 404 uses the compact, icon-free primary Call (§2).
 - **T0.4 (brief):** hero headline at most 30 characters including spaces, so it sets in two lines at 375 px (§4.5); on desktop the headline gets 14 characters per line at 1440 px and 12 at 1024 px, so check the real headline, lead and links at 1024 × 768 and 1366 × 768: lead and links must end above y 70% of the frame and the headline above y 82% (§4.5, §9); mobile gallery without full-bleed plates (§5.2); mobile hero Call without an icon (§2).
 - **T0.5 (logo):** the header logo mark carries at most 300 px² of magenta at every width below 1024 px (the 375 px and 768 px budgets both assume it), and the full desktop logo at most 1,200 px² (§2). Between 768 and 1023 px the logo mark shares the header with the nav, so its box may be up to 156 px wide (§7.16), still within the 300 px² cap.
 - **T1.3 (content types):** range price as `{ min: number, max: number, unit: string }`, formatted by the shared price formatter (§7.7).
-- **T3.4 (Lottie):** the first frame shows at most 50 px² of magenta (§2). The line's centre sits 6 px (below 768 px) and 10 px (768 to 1023 px) from the right screen edge, and motif dots are 6 px; the focus-ring clearance in §5.2 depends on these values.
+- **T3.4 (Lottie):** the first frame shows at most 50 px² of magenta (§2), and **at any scroll position below 768 px the Lottie holds at most 700 px² of magenta** (P3, v1.3: a 1 px line over the 547 px lane at 375 × 667 plus eight 6 px motif dots with a 1 px magenta ring); the Offers budget in the brief (§4.5) relies on it. The layer is clipped out of the plum section (§8.3). The line's centre sits 6 px (below 768 px) and 10 px (768 to 1023 px) from the right screen edge, and motif dots are 6 px; the focus-ring clearance in §5.2 depends on these values.
 - **T4.4 (3D):** keep the niche at plum-800 and pass the rim edge-strip check on the live canvas and all ten fallback AVIFs (§3.4).

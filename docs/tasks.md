@@ -12,13 +12,13 @@
   Done when: Goran has picked a direction.
 - [x] **T0.3** [DL] `docs/design-system.md`: tokens (hex), polish palette (10 shades with hex, metalness, roughness), type scale, spacing, radii, shadows, button states, the dark plum section palette
   Done when: contrast of every text/background pair is measured (AA) and Goran approves.
-- [~] **T0.4** [DL] `docs/design-brief.md`: layout of every section (desktop and mobile separately), **all English copy in final form** (including FAQ answers, fictional testimonials, case-study outline), image plan, motion plan
+- [x] **T0.4** [DL] `docs/design-brief.md`: layout of every section (desktop and mobile separately), **all English copy in final form** (including FAQ answers, fictional testimonials, case-study outline), image plan, motion plan
   Done when: copy passes the copy sweep with no hits and Goran approves. **No code before this.**
 - [ ] **T0.5** [DL] Vectorised logo (`logo.svg`, `logo-mark.svg` for header and favicon)
 
 ## Phase 1: Foundations
 
-- [ ] **T1.1** [FE] `create-next-app`, `output: "export"`, Prettier, CI workflow · *Tech §3, §10*
+- [ ] **T1.1** [FE] Project config on the existing Next.js 16 app (already created): `output: "export"`, scripts (`typecheck`, `test`, `preview` with `serve`), Prettier, CI workflow · *Tech §3, §10*
   Done when: CI is green on an empty page and `out/` is generated.
 - [ ] **T1.2** [FE] Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
 - [ ] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
@@ -57,7 +57,7 @@
 ## Phase 5: Styleguide, case study, SEO, verification
 
 - [ ] **T5.1** [FE] `/styleguide` · *F11.1–F11.3*
-- [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex · *N4*
+- [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex, favicon from `public/brand/logo-mark.svg` (T0.5) replacing the default `app/favicon.ico` · *N4*
 - [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7 · *N1–N7*
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
 - [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
