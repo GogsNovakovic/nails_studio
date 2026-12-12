@@ -36,7 +36,7 @@ nails-studio/
 ├─ e2e/                    # Playwright tests (qa-engineer)
 ├─ CLAUDE.md               # contains only: @AGENTS.md
 ├─ app/
-│  ├─ layout.tsx           # <html lang="en-IE">, fonts, metadata, JSON-LD, noindex flag, analytics beacon
+│  ├─ layout.tsx           # <html lang="en">, fonts, metadata, JSON-LD, noindex flag, analytics beacon
 │  ├─ page.tsx             # composes sections in order
 │  ├─ styleguide/page.tsx  # public design system
 │  ├─ case-study/page.tsx  # portfolio case study
@@ -118,10 +118,18 @@ const nextConfig: NextConfig = {
   output: "export",
   images: { unoptimized: true },
   trailingSlash: true,
+  experimental: { agentFeedback: true },
+  // Tailwind 4 runs through Turbopack; there is no PostCSS config.
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+    },
+  },
 };
 
 export default nextConfig;
 ```
+`cacheComponents` and `partialPrefetching` stay off: the Next.js 16 static-exports guide requires both disabled with `output: "export"`. `next start` does not work with a static export, so there is no `start` script; use `pnpm preview`.
 
 ### Tokens
 The final values live in `docs/design-system.md` §1 (colour), §4 (type), §5–6 (spacing, radii, shadows) and §8.2 (motion). `globals.css` copies them 1:1 into `@theme`; that doc wins over anything here. Excerpt:
@@ -239,10 +247,11 @@ Responsive values (for example the header height) go in `:root` with media queri
     "build": "next build",
     "preview": "serve out",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "images": "node scripts/optimize-images.mjs",
     "lottie": "node scripts/build-lottie.mjs",
     "video": "bash scripts/encode-video.sh"
@@ -250,10 +259,12 @@ Responsive values (for example the header height) go in `:root` with media queri
 }
 ```
 
+`typecheck` runs `next typegen` first because `next-env.d.ts` and the route types (`LayoutProps`) are generated and gitignored, so a fresh CI checkout has neither. Until T1.4 adds Vitest, `test` is a placeholder that exits 0; T1.4 replaces it with `vitest run`. `e2e`, `images`, `lottie` and `video` arrive with the tasks that need them (QA, T3.1, T3.4).
+
 ## 10. Git, CI, deploy
 
 - `main` is always deployable; work on `feat/*` branches, PR into `main`, Conventional Commits.
-- CI: `pnpm install --frozen-lockfile` → `lint` → `typecheck` → `test` → `build`.
+- CI (`.github/workflows/ci.yml`, on pull requests and pushes to `main`): `pnpm install --frozen-lockfile` → `lint` → `typecheck` → `test` → `build` → check that `out/index.html` exists. Node version from `.nvmrc`, pnpm version from `packageManager` in `package.json`.
 - Cloudflare: connect the GitHub repo, build command `pnpm build`, output `out/`. Preview deployment for every PR. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in production only.
 
 ## 11. Setup (VS Code)
