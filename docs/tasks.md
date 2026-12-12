@@ -14,7 +14,7 @@
   Done when: contrast of every text/background pair is measured (AA) and Goran approves.
 - [x] **T0.4** [DL] `docs/design-brief.md`: layout of every section (desktop and mobile separately), **all English copy in final form** (including FAQ answers, fictional testimonials, case-study outline), image plan, motion plan
   Done when: copy passes the copy sweep with no hits and Goran approves. **No code before this.**
-- [ ] **T0.5** [DL] Vectorised logo (`logo.svg`, `logo-mark.svg` for header and favicon)
+- [x] **T0.5** [DL] Vectorised logo: `logo.svg` (badge, footer), `logo-wordmark.svg` (signature, header), `logo-mark.svg` (favicon)
 
 ## Phase 1: Foundations
 

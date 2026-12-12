@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.3, approved by Goran, 11 Dec 2026.** Owner: design-lead. Date: 11 Dec 2026.
+> Status: **v1.4, approved by Goran, 12 Dec 2026.** Owner: design-lead. Date: 12 Dec 2026.
+> v1.4 changelog (T0.5 picks, Goran, PRD §10, 12 Dec): the logo roles are the "Nails Studio" signature in Great Vibes ("Nails" magenta-600, "Studio" stone-500) and the badge with magenta-600 nails and brush and a cap-400 polish swoosh (§1.1); the allowed-magenta list gains the badge nails and brush, and the header allowance rows become the header wordmark with measured values (§2); the header shows the signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, with no mark, and the 768 px fit is re-checked (§7.16); the T0.5 constraints become measured facts plus render caps (§12). No total changes.
 > v1.3 changelog (from the T0.4 brief review, approved by Goran): one magenta-budget basis, the area above the bottom bar on phones, with the 375 px numbers restated (§2); P2 no magenta button in the Offers band, no magenta Call in Visit below 768 px, compact icon-free Call on the mobile 404 (§2, §12); P3 the Lottie holds at most 700 px² of magenta at any scroll position below 768 px (§12); P4 the Lottie layer is clipped out of the plum section, so no magenta is drawn on plum (§2, §8.3).
 > v1.2 changelog: (A) header anchors from 768 px with a compact Call, 768 px magenta budget and nav fit measured (§2, §7.16); (G) range prices stored as `{ min, max, unit }` (§7.7); (C) focus rings may reach 5 px into the Lottie margin, tab scroller padding (§5.2, §7.6); (E) desktop hero safe box widened to x 94% after measuring all 12 frames (§4.5, §9, §10.4). Round 3 nits N1 to N5: column 12 peak corrected for the 1200 px cap, `stroke-dashoffset` in the state rules, "See prices" on the menu card, menu card and header wording, logo-mark cap below 1024 px.
 > Direction: **A, Menu Card** (`docs/design-directions.md`), with the nail-outline shape buttons from B.
@@ -26,16 +27,16 @@ Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text
 | Token | Hex | Role | Notes |
 |---|---|---|---|
 | `--color-porcelain-50` | `#FAF6F3` | Page background, label on magenta | The "paper" |
-| `--color-blush-100` | `#F3E9E5` | Surface: cards, hover fill of secondary buttons | Paper blush |
-| `--color-blush-200` | `#EBD5D2` | Offers band, hairlines, pressed fill, `::selection` | Dry blush |
+| `--color-blush-100` | `#F3E9E5` | Surface: cards, hover fill of secondary buttons; gloss lines on the logo badge nails | Paper blush |
+| `--color-blush-200` | `#EBD5D2` | Offers band, hairlines, pressed fill, `::selection`; the two pale swooshes in the logo badge | Dry blush |
 | `--color-blush-300` | `#DDB9B7` | Dot leaders, bottom bar top rule | Decorative only |
-| `--color-cap-400` | `#E8A9B3` | Bottle cap blush: 3D cap, Lottie motifs, lotus in logo | Decorative only, never behind text |
+| `--color-cap-400` | `#E8A9B3` | Bottle cap blush: 3D cap, Lottie motifs; in the logo: the lotus, the bottle cap and the polish swoosh of the badge, and the favicon lotus | Decorative only, never behind text |
 | `--color-stone-300` | `#CDC3C3` | Disabled borders | Decorative only |
 | `--color-stone-400` | `#968A8C` | Disabled secondary label | Inactive components only (exempt) |
-| `--color-stone-500` | `#675B5E` | Muted text, eyebrows, minutes, inactive tabs, marble vein tint, "STUDIO" in the logo | Warm grey from the logo (`#675B5B`), nudged warmer |
-| `--color-ink-900` | `#2B1D22` | Text, icons, secondary button border, focus ring on media | Aubergine ink |
-| `--color-magenta-500` | `#C1375C` | Logo ring only | **Never text, never a fill, never a texture** |
-| `--color-magenta-600` | `#A3245A` | Accent: primary button, links, active underline, focus ring, Lottie line, "NAILS" in the logo | Deep polish magenta |
+| `--color-stone-500` | `#675B5E` | Muted text, eyebrows, minutes, inactive tabs, marble vein tint; in the logo: "Studio" in the signature wordmark and the two rules beside the badge lotus | Warm grey from the logo (`#675B5B`), nudged warmer |
+| `--color-ink-900` | `#2B1D22` | Text, icons, secondary button border, focus ring on media; logo line art (hand, bottle, lotus and nail contours) | Aubergine ink |
+| `--color-magenta-500` | `#C1375C` | Logo ring only (badge and favicon) | **Never text, never a fill, never a texture** |
+| `--color-magenta-600` | `#A3245A` | Accent: primary button, links, active underline, focus ring, Lottie line; in the logo: "Nails" in the signature wordmark, and the nails and brush of the badge | Deep polish magenta |
 | `--color-magenta-700` | `#8A1C4B` | Hover of anything magenta | |
 | `--color-magenta-800` | `#70163C` | Pressed of anything magenta | |
 | `--color-sage-700` | `#33694E` | "Open now" dot | The only non-brand hue; a quiet bottle green so "open" does not look like an error or a sale |
@@ -158,7 +159,7 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 | Focus ring on light backgrounds | Anything on plum (2.43:1); use rose-300 there |
 | The Lottie line and its motif strokes | Icon strokes outside a magenta button |
 | The `%` numeral in Offers | Shadows, gradients, glows |
-| Logo ring (magenta-500) and "NAILS" (magenta-600) | |
+| Logo: the ring (magenta-500), "Nails" in the signature wordmark (magenta-600), and the nails and brush of the badge (magenta-600). The badge's polish swoosh is cap-400 | |
 
 **Budget: magenta covers under 3% of any screen at 1440, 1024, 768 and 375 px. The mobile sticky bottom bar is excluded** (Goran, 11 Dec): its Call cell is the one deliberate magenta block on a phone and sits outside the count. Focus rings are transient and not counted either.
 
@@ -172,7 +173,7 @@ Measured for the first screen at **375 × 667**. Text widths were measured from 
 |---|---|---|
 | Hero menu card "Call to book": compact primary, **no icon below 768 px**, 20 px padding | 129 × 44 px (label measured at 88.9 px) | 5,676 px² |
 | "See prices" text link: glyph coverage plus a 1 px underline | label 77.2 px wide | 460 px² |
-| Header logo mark (allowance; T0.5 must stay within it) | | ≤ 300 px² |
+| Header wordmark (allowance; T0.5 measured 281.0 px² alpha-weighted, 281.3 px² geometric upper bound) | 129 × 27 px | ≤ 300 px² |
 | Lottie at its first frame (allowance; the line is undrawn at scroll 0, the brush head is stone-500) | | ≤ 50 px² |
 | Header Call button | not shown below 768 px (the bottom bar carries it) | 0 |
 | **Total** | | **6,486 px² = 2.87% of the 375 × 603 area above the bottom bar** (the v1.3 basis; 2.59% of the whole 375 × 667 screen, for reference only) |
@@ -187,15 +188,24 @@ Measured for the first screen at **768 × 1024** (tablet portrait, header anchor
 | "See prices" text link: glyph coverage 383 px² plus a 1 px underline 77 px² | label 77.2 px wide | 460 px² |
 | Header Call, compact with icon | 97 × 44 px (20 + 20 icon + 8 + 28.1 label + 20 = 96.1, rounded up) | 4,268 px² |
 | Active nav underline, worst case: the widest label "Shade studio" (90.2 px). At scroll 0 no item is current, because the hero is not a nav section | 90.2 × 2 px | 181 px² |
-| Header logo mark (allowance; same 56 px header as mobile, so the same mark size) | | ≤ 300 px² |
+| Header wordmark (allowance; same 56 px header as mobile, so the same size; measured 281.0 / 281.3 px²) | 129 × 27 px | ≤ 300 px² |
 | Lottie at its first frame (allowance) | | ≤ 50 px² |
 | **Total** | | **13,179 px² = 1.68% of 768 × 1024** |
 
 The total stays under 3% for any 768 px wide viewport at least 572 px tall (13,179 / 0.03 / 768 = 572) and, at 1023 px wide, at least 430 px tall (13,179 / 0.03 / 1023 = 429.4).
 
-At **1024 × 768** (desktop layout, text on the video): hero Call with icon 7,920 px², header Call compact with icon 4,268 px², full logo allowance ≤ 1,200 px², nav underline worst case 181 px², Lottie ≤ 50 px², "See prices" in ink on the video (0). Total ≤ 13,619 px² = **1.73%**.
+At **1024 × 768** (desktop layout, text on the video): hero Call with icon 7,920 px², header Call compact with icon 4,268 px², header wordmark allowance ≤ 1,200 px² (219 × 46 px, measured 815.1 px² alpha-weighted, 816.7 px² geometric upper bound), nav underline worst case 181 px², Lottie ≤ 50 px², "See prices" in ink on the video (0). Total ≤ 13,619 px² = **1.73%**.
 
 At **1440 × 900**: the same elements, so the same total ≤ 13,619 px² = **1.05%** ("Call" measured at 28.1 px).
+
+**Logo magenta, measured (T0.5, 12 Dec).** Rasterised with `sharp` at the real render size; "alpha-weighted" sums magenta-500 and magenta-600 pixels by coverage (the wordmark and the mark have no overlapping elements); for the badge it is **occlusion-aware coverage**: magenta drawn black and every other element white on a white page, so the ink contours still cover the magenta they overlap. The "geometric upper bound" renders only the magenta elements at 8× with their ink contours removed. The totals above keep the allowances, so they do not change.
+
+| File, render size | Where | Alpha-weighted | Geometric upper bound | Cap |
+|---|---|---|---|---|
+| `logo-wordmark.svg`, 129 × 27 px | Header at 375 and 768 px (every width below 1024) | 281.0 px² | 281.3 px² | ≤ 300 px² |
+| `logo-wordmark.svg`, 219 × 46 px | Header at 1024 and 1440 px | 815.1 px² | 816.7 px² | ≤ 1,200 px² |
+| `logo.svg` (badge), 156 × 156 px | Footer, every width | 1,023.4 px² (occlusion-aware) | 1,149.5 px² | ≤ 1,200 px² |
+| `logo-mark.svg`, 36 × 36 px | Favicon source only, not on the page | 238.2 px² | 238.5 px² | (not counted) |
 
 ---
 
@@ -697,6 +707,7 @@ Meta style, ink-900 on blush-200 (11.51:1), padding 4 px 8 px, radius 2 px. Not 
 ### 7.16 Header and nav
 
 - Solid porcelain-50 header (no transparency over the video, so nav contrast never depends on a frame), 1 px blush-200 hairline at the bottom, `--shadow-card` added once the page has scrolled.
+- Logo: `public/brand/logo-wordmark.svg`, the "Nails Studio" signature ("Nails" magenta-600, "Studio" stone-500), at every width, with no ring, badge or mark (Goran, 12 Dec). One file at two render sizes: **219 × 46 px** from 1024 px, **129 × 27 px** below (set the height; the width follows at 128.5 px). It links to `#top` with `header.logoLabel` as its accessible name. Great Vibes exists only as outlines inside the SVG; it is never loaded as a web font. The ring-and-lotus `logo-mark.svg` is the favicon source only (T5.2).
 - Nav links in Nav style: stone-500 default, ink-900 on hover, ink-900 plus a 2 px magenta-600 underline when `aria-current="true"` (F1.2). The underline slides like the tabs. Labels, in page order (PRD §6 item 1): **Services, Prices, Offers, Shade studio, Visit**.
 - Link box: 44 px tall, `padding-inline` 8 px, 8 px between boxes, so the labels sit 24 px apart and the shortest box ("Visit", 31.2 + 16 = 47.2 px) still clears the 44 px target. Same from 768 px up.
 - Call button: primary, compact (§7.1), with the phone icon, at every width where the header shows it.
@@ -705,11 +716,11 @@ What the header holds at each width (Goran, 11 Dec, PRD §10):
 
 | Width | Header height | Left | Right, flush with the content edge |
 |---|---|---|---|
-| Below 768 px | 56 px | Logo mark | Nothing: no nav and **no Call button**, because the bottom bar carries Call (this also keeps the first mobile screen inside the magenta budget, §2) |
-| 768 to 1023 px | 56 px | Logo mark | The five anchors, 24 px space, compact Call with icon |
-| 1024 px and up | 72 px | Full logo | The five anchors, 24 px space, compact Call with icon |
+| Below 768 px | 56 px | Wordmark, 129 × 27 | Nothing: no nav and **no Call button**, because the bottom bar carries Call (this also keeps the first mobile screen inside the magenta budget, §2) |
+| 768 to 1023 px | 56 px | Wordmark, 129 × 27 | The five anchors, 24 px space, compact Call with icon |
+| 1024 px and up | 72 px | Wordmark, 219 × 46 | The five anchors, 24 px space, compact Call with icon |
 
-**Fit at 768 px**, the narrowest case (688 px content width). Labels measured with CoreText from the Figtree file at the Nav style (500, 15 px, 0.01em): Services 58.7, Prices 41.8, Offers 44.2, Shade studio 90.2, Visit 31.2, total 266.2 px. Boxes add 5 × 16 = 80 px and the gaps 4 × 8 = 32 px, so the nav is 378.2 px. With 24 px space and the 97 px compact Call, the right group is 499.2 px. That leaves 688 − 499.2 = **188.8 px** for the logo mark and the space before the nav; keeping at least 32 px of space, the mark may be up to **156 px wide** (T0.5, §12). Everything fits on one row, so no label is shortened. A focus ring on the Call button reaches 5 px into the right margin, which §5.2 allows; the header also sits above the Lottie layer, which is clipped below it.
+**Fit at 768 px**, the narrowest case (688 px content width). Labels measured with CoreText from the Figtree file at the Nav style (500, 15 px, 0.01em): Services 58.7, Prices 41.8, Offers 44.2, Shade studio 90.2, Visit 31.2, total 266.2 px. Boxes add 5 × 16 = 80 px and the gaps 4 × 8 = 32 px, so the nav is 378.2 px. With 24 px space and the 97 px compact Call, the right group is 499.2 px. That leaves 688 − 499.2 = **188.8 px** for the logo and the space before the nav; keeping at least 32 px of space, the header logo box at 768 to 1023 px may be up to **156 px wide**. The wordmark at 27 px tall is 128.5 px wide (129 px box), so the space before the nav is 188.8 − 128.5 = **60.3 px** (59.8 px against the 129 px box), well above the 32 px minimum (measured in the T0.5 header mock at 768 × 56). Everything fits on one row, so no label is shortened. A focus ring on the Call button reaches 5 px into the right margin, which §5.2 allows; the header also sits above the Lottie layer, which is clipped below it.
 
 ### 7.17 Mobile bottom bar (below 768 px only)
 
@@ -913,17 +924,18 @@ Compared with T0.2 (poster only): sampling the frames found two things the poste
 | Focus offset | One value, 3 px; the inset bottom bar ring is the single documented exception |
 | Magenta budget | One basis (v1.3): 2.87% of the area above the bottom bar at 375 × 667, 1.68% of 768 × 1024, 1.73% of 1024 × 768, 1.05% of 1440 × 900, measured with real font metrics (§2). Brief screens on the same basis: Offers 2.26%, Visit 0.73%, footer 1.76% at 375 (`docs/design-brief.md` §4.5, §4.11, §4.12) |
 | Lottie overlap (F7.4) | Clipped between header and bottom bar, below both in z-order; no text, control or interactive image enters the keep-out margin or lane. Focus rings may reach 5 px into the margin and still clear the line by 8.5 px on mobile, 24.5 px on tablet and 19 px from the lane on desktop (§5.2) |
-| Header at 768 px | Five anchors and the compact Call fit the 688 px content width with 188.8 px left for the logo mark and its space (§7.16) |
+| Header at 768 px | Five anchors and the compact Call fit the 688 px content width with 188.8 px left for the logo and its space; the 129 px wordmark leaves 59.8 px before the nav (§7.16) |
 | Hero text on the video | Columns 7 to 12 reach at most 93.1% of the frame (at 1392 px, where the 1200 px cap engages; 93.5% with a focus ring); the safe box x 50 to 94%, y 15 to 70% measures 5.04:1 worst over the poster and all 12 frames (§9, §10.4) |
 
 ## 12. Decisions recorded and constraints handed on
 
-Decided by Goran on 11 Dec (PRD decisions log): default look `magenta · almond · gloss` (§3.3); prices in Figtree 600 (§4.4); 3D fallback as ten pre-rendered AVIFs (§3.4); price row order name · leader · minutes · price (§7.7); swatch hex hidden below 768 px (§7.8); bottom bar excluded from the magenta budget (§2). From the T0.3 review: header anchors from 768 px with a compact Call (§7.16); below 768 px no header Call, an icon-free compact hero Call, no full-bleed mobile gallery and a magenta "See prices" on the mobile hero card (§2, §5.2, §7.4); range prices stored as `{ min, max, unit }` (§7.7). With the T0.3 approval: desktop hero safe box x 50 to 94% (§9); full logo from 1024 px, logo mark below (§7.16); nav links with 8 px padding and 8 px gaps (§7.16).
+Decided by Goran on 11 Dec (PRD decisions log): default look `magenta · almond · gloss` (§3.3); prices in Figtree 600 (§4.4); 3D fallback as ten pre-rendered AVIFs (§3.4); price row order name · leader · minutes · price (§7.7); swatch hex hidden below 768 px (§7.8); bottom bar excluded from the magenta budget (§2). From the T0.3 review: header anchors from 768 px with a compact Call (§7.16); below 768 px no header Call, an icon-free compact hero Call, no full-bleed mobile gallery and a magenta "See prices" on the mobile hero card (§2, §5.2, §7.4); range prices stored as `{ min, max, unit }` (§7.7). With the T0.3 approval: desktop hero safe box x 50 to 94% (§9); full logo from 1024 px, logo mark below (§7.16, superseded by the T0.5 picks); nav links with 8 px padding and 8 px gaps (§7.16). T0.5 picks (Goran, 12 Dec): the "Nails Studio" signature in Great Vibes as the wordmark; the badge in colourway B as the full logo, in the footer at 156 px; the header shows the wordmark alone at every width; `logo-mark.svg` stays as approved on 11 Dec and is the favicon source (§1.1, §2, §7.16).
 
 Constraints this file hands to later tasks:
 - **Sections (P2, v1.3):** no magenta button in the Offers band at any width; no magenta Call button in Visit below 768 px; the mobile 404 uses the compact, icon-free primary Call (§2).
 - **T0.4 (brief):** hero headline at most 30 characters including spaces, so it sets in two lines at 375 px (§4.5); on desktop the headline gets 14 characters per line at 1440 px and 12 at 1024 px, so check the real headline, lead and links at 1024 × 768 and 1366 × 768: lead and links must end above y 70% of the frame and the headline above y 82% (§4.5, §9); mobile gallery without full-bleed plates (§5.2); mobile hero Call without an icon (§2).
-- **T0.5 (logo):** the header logo mark carries at most 300 px² of magenta at every width below 1024 px (the 375 px and 768 px budgets both assume it), and the full desktop logo at most 1,200 px² (§2). Between 768 and 1023 px the logo mark shares the header with the nav, so its box may be up to 156 px wide (§7.16), still within the 300 px² cap.
+- **T0.5 (logo), measured 12 Dec (§2):** the header wordmark is 281.0 px² of magenta at 129 × 27 (cap 300) and 815.1 px² at 219 × 46 (cap 1,200); the footer badge is 1,023.4 px² occlusion-aware and 1,149.5 px² geometric upper bound at 156 px (cap 1,200). The 768 px fit leaves 59.8 px before the nav (§7.16). Files: `public/brand/logo-wordmark.svg` (header), `public/brand/logo.svg` (badge), `public/brand/logo-mark.svg` (favicon source, unchanged). The SVGs are generated by `assets-src/logo/build/build-brand.mjs` and checked by `check-brand.mjs` in the same folder; never edit the SVGs by hand.
+- **Logo render caps (T1.5, T4.x, T5.2 and every page that shows a logo):** never render the wordmark taller than **27 px below 1024 px** or **46 px from 1024 px**; never render the badge **wider than 156 px** on any page (home, 404, `/styleguide`, `/case-study`) without re-measuring its magenta against that page's budget. 156 px is the chosen size; up to 159 px stays under 1,200 px² (geometric upper bound 1,164.3 at 157, 1,179.2 at 158, 1,194.1 at 159, 1,209.2 at 160 px). The render cap stays at 156 px.
 - **T1.3 (content types):** range price as `{ min: number, max: number, unit: string }`, formatted by the shared price formatter (§7.7).
 - **T3.4 (Lottie):** the first frame shows at most 50 px² of magenta (§2), and **at any scroll position below 768 px the Lottie holds at most 700 px² of magenta** (P3, v1.3: a 1 px line over the 547 px lane at 375 × 667 plus eight 6 px motif dots with a 1 px magenta ring); the Offers budget in the brief (§4.5) relies on it. The layer is clipped out of the plum section (§8.3). The line's centre sits 6 px (below 768 px) and 10 px (768 to 1023 px) from the right screen edge, and motif dots are 6 px; the focus-ring clearance in §5.2 depends on these values.
 - **T4.4 (3D):** keep the niche at plum-800 and pass the rim edge-strip check on the live canvas and all ten fallback AVIFs (§3.4).
