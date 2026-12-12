@@ -3,7 +3,7 @@
 > **Decision (10 Dec 2026, Goran):** **Direction A, Menu Card**, as described in §2 below, with one addition borrowed from Direction B: in Shade studio the shape picker buttons are the three nail outlines (almond, coffin, square) instead of serif words. Fonts as proposed: **Bodoni Moda** (display, `next/font/google`, optical sizing on, only at 28 px and above) + **Figtree** (body, tabular figures). Direction B is closed. Final values live in `docs/design-system.md` (T0.3); the indicative hex values below are superseded by it.
 
 > Status: **decided, A (Menu Card), see the Decision note above.** Owner: design-lead. Date: 10 Dec 2026.
-> Nothing here is final. Hex values are **indicative, finalised in T0.3**. Copy is not written here; it comes in T0.4.
+> This file is the record of the T0.2 choice. Its hex values were indicative; the final values are in `docs/design-system.md` (T0.3). Copy is not written here; it comes in T0.4.
 
 ## 0. What both directions share (fixed by the spec)
 

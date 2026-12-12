@@ -90,7 +90,7 @@ pnpm video        # encode hero video
   - on entering the viewport: the line draws itself (`pathLength="1"`, `stroke-dashoffset` 1 → 0, 600–900 ms, ease-out, 80 ms stagger);
   - hover / focus-visible / tap: one meaningful micro-motion tied to the icon (a lash blinks, a bottle tilts and drips, a brush makes a stroke, the clock hand moves, the pin hops);
   - only `transform`, `opacity`, `stroke-dashoffset`; ≤ 400 ms.
-- Set: Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause.
+- Set: Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines Almond, Coffin, Square (Shade studio shape buttons).
 
 ## Lottie
 
