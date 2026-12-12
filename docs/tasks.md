@@ -8,9 +8,9 @@
 ## Phase 0: Specification (before any code)
 
 - [x] **T0.1** PRD, Tech, tasks, AGENTS, ai-prompts (English)
-- [ ] **T0.2** [DL] Two design directions within the logo's identity; Goran picks one
+- [x] **T0.2** [DL] Two design directions within the logo's identity; Goran picks one
   Done when: Goran has picked a direction.
-- [ ] **T0.3** [DL] `docs/design-system.md`: tokens (hex), polish palette (10 shades with hex, metalness, roughness), type scale, spacing, radii, shadows, button states, the dark plum section palette
+- [~] **T0.3** [DL] `docs/design-system.md`: tokens (hex), polish palette (10 shades with hex, metalness, roughness), type scale, spacing, radii, shadows, button states, the dark plum section palette
   Done when: contrast of every text/background pair is measured (AA) and Goran approves.
 - [ ] **T0.4** [DL] `docs/design-brief.md`: layout of every section (desktop and mobile separately), **all English copy in final form** (including FAQ answers, fictional testimonials, case-study outline), image plan, motion plan
   Done when: copy passes the copy sweep with no hits and Goran approves. **No code before this.**

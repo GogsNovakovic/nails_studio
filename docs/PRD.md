@@ -257,3 +257,4 @@ Criteria use EARS format (*WHEN / WHILE / IF ... THE SITE SHALL ...*). A require
 - 10 Dec: Price list cleaned up (Removal, Shellac Polish, Men's Deluxe Spa Pedicure); prices unchanged.
 - 10 Dec: All docs translated to English.
 - 10 Dec: Agent team defined (`.claude/agents/`, `docs/agents-playbook.md`); added N8 Security.
+- 10 Dec: T0.2 design direction chosen: **A, Menu Card** (`docs/design-directions.md`), with the nail-outline shape buttons in Shade studio borrowed from B. Fonts: Bodoni Moda (display) + Figtree (body).
