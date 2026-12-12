@@ -5,40 +5,35 @@
 
 ## 1. Where we are
 
-**Phase 0 is closed.** Every Phase 0 task is approved. No application code exists yet; Phase 1 starts next (AGENTS rule 7 is met).
+**Phase 0 is closed and merged. T1.1 is done** on `chore/t1.1-config`, waiting for Goran to push and open the PR. Next is T1.2.
 
 | Task | Status | Notes |
 |---|---|---|
-| T0.1 | `[x]` | Done before the first orchestrator session |
-| T0.2 | `[x]` | Direction A, Menu Card (`docs/design-directions.md`), with B's nail-outline shape buttons. Bodoni Moda + Figtree |
-| T0.3 | `[x]` | `docs/design-system.md`, now **v1.4, approved by Goran, 12 Dec** (v1.3 on 11 Dec, v1.4 for the T0.5 logo picks) |
-| T0.4 | `[x]` | `docs/design-brief.md` **v1.1, approved 11 Dec**, with a dated 12 Dec note for the logo. Copy is final and ships verbatim into `content/` |
-| T0.5 | `[x]` | **Approved by Goran, 12 Dec.** Three SVGs in `public/brand/` (§4). spec-reviewer approved with nits, all fixed |
-| T3.2 | `[x]` | Hero video, done before the first orchestrator session |
-| All others (T1.x to T5.5) | `[ ]` | |
+| T0.1 to T0.5, T3.2 | `[x]` | Merged to `main` (PRs #1 to #4). Direction A, Menu Card; DS v1.4; brief v1.1; logo files in `public/brand/` (§4) |
+| T1.1 | `[x]` | Static export, pnpm 12.29.0, Prettier, CI workflow. QA 9/9 ACs pass; spec-reviewer approved; security-compliance clean with notes (0 audit findings). **Merge only once the PR's GitHub Actions run is green** (not verifiable locally, `gh` not installed) |
+| All others (T1.2 to T5.5) | `[ ]` | |
 
 ## 2. Branches and git
 
 | Branch | Base | State |
 |---|---|---|
-| `main` | | `9954f19`, pushed |
-| `chore/t0.2-design-directions` | `main` | Pushed |
-| `chore/t0.3-design-system` | `chore/t0.2-design-directions` | Pushed (Goran, 12 Dec) |
-| `chore/t0.4-design-brief` | `chore/t0.3-design-system` | Pushed (Goran, 12 Dec), tip `f904c7e` |
-| `chore/t0.5-logo` | `chore/t0.4-design-brief` | Current. T0.5 commit plus this handoff. **Not pushed** |
+| `main` | | `7e3d3c0`, Phase 0 merged, pushed |
+| `chore/t1.1-config` | `main` | `320b5da` spec, `c1addeb` config, `decb933` review spec, `3d03b19` review fixes, then the tasks/handoff commit. **Not pushed** |
 
-The chore branches are stacked; PRs go in order (T0.2, T0.3, T0.4, T0.5), each based on the previous branch and re-based to `main` once that merges. Whether the PRs are open or merged is unknown (`gh` is not installed); ask Goran. Goran pushes and opens PRs himself: give him the commands and PR text. Commit only when he asks in that session. No worktrees are in use yet; builders get their own from Phase 1.
+Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the commands and PR text. Commit only when he asks in that session. `gh` is not installed.
+
+**Worktrees:** builders work in `.claude/worktrees/` (now gitignored and ESLint-ignored). The orchestrator's review worktree `.claude/worktrees/t1.1-review` holds `chore/t1.1-config`; remove it (`git worktree remove .claude/worktrees/t1.1-review`) once the branch is pushed, before the branch is needed elsewhere. A builder subagent may not be able to run git in a worktree it did not create: it then commits in its own worktree and the orchestrator reviews and fast-forwards.
+
+**Tooling:** locally pnpm 12.29.0 runs from the nvm Node (`export PATH="$HOME/.nvm/versions/node/v26.14.0/bin:$PATH"`); the old root-owned `/usr/local` corepack cannot run pnpm 12. Verify every branch with the CI sequence in a fresh clone: `pnpm install --frozen-lockfile`, `lint`, `typecheck`, `test`, `build`, `test -f out/index.html`.
 
 ## 3. Decisions from these sessions (all in PRD §10)
 
-- 11 Dec: T0.4 approved; design-system v1.3 approved (status line "v1.3, approved by Goran").
-- 11 Dec: favicon comes from the logo mark; T5.2 wires it in and replaces `app/favicon.ico` (also in tasks.md T5.2).
-- 11 Dec: T0.5 direction: keep the real logo (badge) and set "Nails Studio" as a feminine signature script.
-- 11 Dec: favicon approved: `logo-mark.svg` from the first T0.5 round, as is (no 16 px tuning).
-- 12 Dec: T0.5 picks: Great Vibes signature (C1); badge colourway B (magenta-600 nails and brush, cap-400 swoosh) in the footer at 156 px; the header shows the signature alone, no ring or mark.
+- 11 Dec: T0.4 approved; design-system v1.3; favicon from the logo mark (T5.2); keep the real logo badge with a signature script.
+- 12 Dec: T0.5 picks (Great Vibes signature, badge colourway B in the footer at 156 px, header shows the signature alone); T0.5 approved, DS v1.4.
 - 12 Dec: `lib/fill.ts` (P1) assigned to T1.4.
-- 12 Dec: T0.5 approved, with the badge hand line art thickened to about 1 px at 156 px. design-system v1.4.
-- PRD §1 (logo row), §6 items 1 and 12, Tech.md (brand line), tasks.md (T0.5, T5.2) and `.claude/agents/design-lead.md` follow these decisions.
+- 12 Dec: T1.1 plan: npm to pnpm 12.29.0; `test` placeholder until T1.4; `typecheck` = `next typegen && tsc --noEmit`; create-next-app SVGs deleted; `format:check` script; no `start` script (use `pnpm preview`); `cacheComponents` and `partialPrefetching` off (required by static export).
+- 12 Dec: `prettier` approved as a dev dependency; `<html lang="en">` replaces `en-IE` (copy stays Irish/British English).
+- 12 Dec: T1.1 review: ESLint ignores `.claude/**` and `assets-src/**`; `.claude/worktrees/` gitignored; CI actions pinned to commit SHAs (checkout v7.0.1, pnpm/action-setup v6.1.1, setup-node v7.2.0) with `persist-credentials: false`; `format:check` stays out of CI until T1.2 leaves the tree formatted; no Dependabot in T1.1.
 
 ## 4. The logo (T0.5), in one place
 
@@ -68,6 +63,8 @@ The chore branches are stacked; PRs go in order (T0.2, T0.3, T0.4, T0.5), each b
 
 All are in DS §12 unless noted.
 
+- **T1.2 layout and format:** T1.2 rewrites `app/layout.tsx` (fonts, metadata). It must keep `<html lang="en">` and run `pnpm format` on the files it touches: `pnpm format:check` currently flags only `app/layout.tsx`. Once the tree is clean, propose adding `format:check` to CI (Tech §10 first).
+- **Before any deploy:** do not connect Cloudflare auto-deploy until the layout has `noindex` and the fictional-brand footer note (AGENTS rule 6; T1.5 / T5.2). `layout.tsx` still carries create-next-app metadata.
 - **T1.2 tokens:** every hex from DS §1.1 and §1.4, nothing else; never `#000` or `#fff`.
 - **T1.3 content:** range prices as `{ min, max, unit }`, formatted by the shared price formatter, no "€" in data (DS §7.7). `faq.lash-time` relies on both Russian Volume sets being 120 min (brief §8 note). Footer badge `alt` uses `studio.name` (brief §4.12).
 - **T1.5 layout:** header wordmark and footer badge at the render caps in §4 above; header layout per DS §7.16 (anchors from 768 px, 8 px padding and gaps, compact Call; nothing but the wordmark below 768 px, the bottom bar carries Call).
@@ -82,14 +79,15 @@ All are in DS §12 unless noted.
 
 ## 7. Open items and what waits on Goran
 
-- **Waiting on Goran:** push `chore/t0.5-logo` and open its PR (base `chore/t0.4-design-brief`); confirm the state of the T0.2 to T0.4 PRs.
+- **Waiting on Goran:** push `chore/t1.1-config`, open the PR into `main`, confirm the GitHub Actions run is green (it is the T1.1 "Done when"), merge with a merge commit.
 - **Open:** Goran's portfolio URL is `TODO(link)` (`studio.portfolioUrl`, `footer.portfolio`), needed before T1.3 or T5.2 at the latest.
 - **Decided (Goran, 12 Dec):** `lib/fill.ts` (P1) is part of T1.4. It reads content tokens from `content/` (T1.3), so if T1.3 and T1.4 run in parallel, its tests must not depend on T1.3's files landing first; settle this in the T1.4 plan.
-- **Watch in T1.5:** the badge hand line is about 1 px at 156 px; check it on a real 1× screen in the footer.
+- **Watch in T1.5:** the badge hand line is about 1 px at 156 px; check it on a real 1x screen in the footer.
+- **Possible later chores (not scheduled, ask Goran):** Dependabot for `github-actions` to keep the SHA pins current; `@types/node` is `^20` while Node is 26; `.nvmrc` is `26` (major only) while local is 26.14.0; `pnpm preview` could add `NO_UPDATE_CHECK=1` and `-l tcp://localhost:3000`; optional pnpm hardening (`minimumReleaseAge`). When `sharp` arrives (T3.1), allow only it in `pnpm-workspace.yaml` `allowBuilds` if pnpm reports an ignored build.
 - No unfixed review findings.
 
 ## 8. Next 3 steps
 
-1. **T1.1, frontend-engineer** in its own worktree (`chore/t1.1-config`): `output: "export"`, scripts `typecheck`, `test`, `preview` (pinned `serve`), Prettier with `prettier-plugin-tailwindcss`, CI workflow (Tech §3, §10). Show Goran the plan first. Then **qa-engineer** + **spec-reviewer** in parallel, plus **security-compliance** because it adds dependencies.
-2. **T1.2, frontend-engineer:** tokens in `globals.css` from DS §1.1 and §1.4, fonts via `next/font` (Bodoni Moda, Figtree; Great Vibes is not loaded) (F11.1). Then **qa-engineer**, **spec-reviewer** and **a11y-perf-auditor** (token contrast) in parallel.
-3. **T1.3 + T1.4 (frontend-engineer) in parallel with T3.3 icons (motion-3d-engineer)**, playbook §4, each in its own worktree: content types and copy verbatim from brief §5 (T1.3), Vitest with `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (T1.4), the hand-drawn icon set (T3.3). Same review loop for each branch.
+1. **T1.2, frontend-engineer** in its own worktree (`chore/t1.2-tokens`, from `main` after T1.1 merges): tokens in `globals.css` from DS §1.1 and §1.4, fonts via `next/font` (Bodoni Moda, Figtree; Great Vibes is not loaded) (F11.1); `pnpm format` on touched files. Show Goran the plan first. Then **qa-engineer**, **spec-reviewer** and **a11y-perf-auditor** (token contrast) in parallel.
+2. **T1.3 + T1.4 (frontend-engineer) in parallel with T3.3 icons (motion-3d-engineer)**, playbook §4, each in its own worktree: content types and copy verbatim from brief §5 (T1.3); Vitest replacing the `test` placeholder, with `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (T1.4); the hand-drawn icon set (T3.3). Same review loop for each branch.
+3. **T1.5, frontend-engineer:** layout (header, footer with the fictional-brand note, mobile bottom bar, skip link) per §6 above.

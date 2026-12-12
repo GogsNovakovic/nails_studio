@@ -265,7 +265,7 @@ Responsive values (for example the header height) go in `:root` with media queri
 
 - `main` is always deployable; work on `feat/*` branches, PR into `main`, Conventional Commits.
 - CI (`.github/workflows/ci.yml`, on pull requests and pushes to `main`): `pnpm install --frozen-lockfile` → `lint` → `typecheck` → `test` → `build` → check that `out/index.html` exists. Node version from `.nvmrc`, pnpm version from `packageManager` in `package.json`. Actions are pinned to full commit SHAs with the version in a comment, and checkout runs with `persist-credentials: false`. `format:check` is not a CI step yet; add it once T1.2 leaves the tree formatted.
-- ESLint ignores `.claude/**` (agent worktrees) and `assets-src/**` (gitignored sources) in `eslint.config.mjs`; `.claude/worktrees/` is gitignored.
+- ESLint ignores `.claude/**` (agent definitions and worktrees) and `assets-src/**` (gitignored sources) in `eslint.config.mjs`; `.claude/worktrees/` is gitignored.
 - Cloudflare: connect the GitHub repo, build command `pnpm build`, output `out/`. Preview deployment for every PR. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in production only.
 
 ## 11. Setup (VS Code)
