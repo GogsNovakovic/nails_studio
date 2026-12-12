@@ -16,7 +16,7 @@ No backend, no booking, no payments, no user accounts, no newsletter.
 | Field | Value |
 |---|---|
 | Name | **Nails Studio** |
-| Logo | Goran's logo (circle, lotus, "NAILS" in magenta italic + "STUDIO" in grey, hand with polish brush). Originals in `assets-src/logo/`. Will be vectorised to SVG (T0.5) |
+| Logo | Goran's logo (circle, lotus, "NAILS" in magenta italic + "STUDIO" in grey, hand with polish brush). Originals in `assets-src/logo/`. Vectorised in T0.5: the badge with the "Nails Studio" signature in Great Vibes (`logo.svg`), the signature alone for the header (`logo-wordmark.svg`), ring and lotus for the favicon (`logo-mark.svg`) |
 | Town | Balbriggan, Co. Dublin **[ASSUMPTION]** |
 | Address | Fictional: "Unit 5, Hosiery Yard, Balbriggan, Co. Dublin" (no match found for a real business; no Eircode is ever shown, because an invented one could belong to a real address) |
 | Phone | Fictional: **089 011 0418** (`+353890110418`), inside the range ComReg reserves for drama use (089 011 0000 to 089 011 0999, ComReg 15/136R4, 3 Apr 2024, p. 65, verified 11 Dec), so it cannot reach a real person. Stored in `content/studio.ts` |
@@ -120,7 +120,7 @@ One page plus two utility routes (`/styleguide`, `/case-study`). From the Lanott
 
 ### Sections in order
 
-1. **Header**: SVG logo (simplified header version), anchors (Services, Prices, Offers, Shade studio, Visit), "Call" button. On mobile, a sticky bottom bar: Call · Prices · Hours.
+1. **Header**: the "Nails Studio" signature wordmark (SVG, no badge or ring), anchors (Services, Prices, Offers, Shade studio, Visit), "Call" button. On mobile, a sticky bottom bar: Call · Prices · Hours.
 2. **Hero**: looping 3D-style video (polish bottle on pink marble, a drop falls), headline, subline, CTA "Call to book" + "See prices". Poster image for slow connections and reduced motion. A small pause/play control in the corner.
 3. **Services**: 4 categories (Nails, Feet, Lashes, Waxing) with interactive SVG icons. A click opens the matching price tab.
 4. **Prices**: tabs per category, rows of name · dot leader · time · price, note "Every hand treatment includes a hot towel and hand cream".
@@ -131,7 +131,7 @@ One page plus two utility routes (`/styleguide`, `/case-study`). From the Lanott
 9. **FAQ & aftercare**: 6–8 real client questions, e.g. "BIAB, gel or acrylic: which is right for me?", "How long does a manicure last?", "How do I remove gel at home without damage?", "How should I care for lash extensions?", "Do I need to book?", "Do you do men's pedicures?". Accessible accordion (`<details>`), plus `FAQPage` JSON-LD.
 10. **Testimonials**: 3–5 **fictional sample reviews** (first name + last initial, service). Covered by the footer note.
 11. **Visit**: opening hours with a live "Open now / Opens at 10:00" label (Europe/Dublin), fictional address, a stylised SVG map of Balbriggan (not a real Google map, because the address does not exist), phone.
-12. **Footer**: logo, contact, © year, links "Design system" and "Case study", link to Goran's portfolio, and the note: *"Nails Studio is a fictional brand. Concept site designed and built by Goran as a portfolio project. Names, address, phone numbers and reviews are illustrative."*
+12. **Footer**: the logo badge, contact, © year, links "Design system" and "Case study", link to Goran's portfolio, and the note: *"Nails Studio is a fictional brand. Concept site designed and built by Goran as a portfolio project. Names, address, phone numbers and reviews are illustrative."*
 
 ### Scroll-following Lottie (required)
 A nail-themed Lottie follows the visitor through the page. **[PROPOSAL]** A polish brush that paints a thin magenta line down the page as you scroll; at each section the line ends in a small motif (a drop of polish, a lash, a heart). Frame = scroll percentage. Smaller and pinned to the edge on mobile, static with `prefers-reduced-motion`. The animation is **generated from code** by a build script (see Tech §4), not hand-written JSON.
@@ -267,3 +267,8 @@ Criteria use EARS format (*WHEN / WHILE / IF ... THE SITE SHALL ...*). A require
 - 11 Dec: **T0.4 approved** (Goran), `docs/design-brief.md` v1.1. Copy in the brief is final and ships verbatim into `content/`; the only open marker is `TODO(link)` for Goran's portfolio URL. design-system v1.3 was reviewed separately (next entry).
 - 11 Dec: **design-system v1.3 approved** (Goran), as described in its changelog: one magenta-budget basis (the area above the bottom bar on phones), P2 no magenta button in Offers, no magenta Call in Visit below 768 px, compact icon-free Call on the mobile 404; P3 the Lottie holds at most 700 px² of magenta below 768 px; P4 the Lottie layer is clipped out of the plum section. Status line stays "v1.3, approved by Goran". T0.4 closed in `docs/tasks.md`.
 - 11 Dec: Favicon comes from the logo mark (Goran): T0.5 delivers `public/brand/logo-mark.svg` legible at 16, 32 and 48 px; T5.2 wires it in and replaces the default `app/favicon.ico` from `create-next-app`.
+- 11 Dec: T0.5 direction (Goran): keep the **real logo**, the full badge (ring, lotus, wordmark, hand with almond nails and polish brush, swoosh) redrawn as clean vector, not the simplified ring-and-lotus lockup from the first T0.5 round. The wordmark "Nails Studio" becomes a **feminine signature-style script**, replacing the Figtree NAILS/STUDIO. The script face, the header treatment and any magenta-cap changes are chosen from design-lead's previews before T0.5 closes.
+- 11 Dec: Favicon approved (Goran): `public/brand/logo-mark.svg` from the first T0.5 round, as is (magenta-500 ring, cap-400 lotus with an ink-900 contour, 238 px² magenta at 36 × 36 as measured in the first round). The 16 px tuning suggested in review is not applied.
+- 12 Dec: **T0.5 picks** (Goran): (1) wordmark **C1, Great Vibes** (SIL OFL 1.1) for the whole name, "Nails" magenta-600 and "Studio" stone-500; (2) the full logo is the **badge, colourway B**: nails and brush magenta-600, polish swoosh cap-400, used in the footer at 156 px (≤ 1,200 px² magenta); (3) the **header shows the signature alone, no ring or mark**, two colours, 219 × 46 px from 1024 px and 129 × 27 px below 1024 px (281 px², inside the 300 px² cap). Files: `public/brand/logo.svg` (badge), `public/brand/logo-wordmark.svg` (header, one file at two render sizes), `public/brand/logo-mark.svg` (favicon, unchanged). DS §1.1, §2, §7.16, §11, §12 and brief §3, §4.1, §4.5, §4.11, §4.12 follow.
+- 12 Dec: **T0.5 approved** (Goran), design-system v1.4. spec-reviewer approved with nits; all fixed (footer budget kept on the 1,200 px² allowance basis, 1.76% at 375). Goran asked for the badge hand line art at about 1 px at 156 px (2 units in the 320 viewBox); badge magenta 1,023.4 px² occlusion-aware, 1,149.5 px² upper bound. The generator lives in `assets-src/logo/build/` (gitignored); `logo-mark.svg` is never regenerated. `.claude/agents/design-lead.md` lists the three logo files.
+- 12 Dec: `lib/fill.ts` (P1) is built and unit tested in T1.4 (Goran).

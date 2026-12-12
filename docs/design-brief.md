@@ -1,6 +1,7 @@
 # Design brief: Nails Studio (T0.4)
 
 > Status: **v1.1, approved by Goran, 11 Dec 2026.** Owner: design-lead. v1.1 applies the spec-reviewer findings and Goran's decisions of 11 Dec (PRD §10). Copy is final and ships verbatim into `content/`.
+> 12 Dec 2026 (T0.5 picks, Goran, PRD §10; DS v1.4): the header shows the "Nails Studio" signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, no mark; the footer shows the logo badge at 156 px. Updated §3 (header row), §4.1, §4.5 (allowance labels), §4.11 (allowance label), §4.12 (footer logo; the 375 line keeps the 1,200 px² allowance and notes the measured badge). No copy changed; no total changed.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 
@@ -46,7 +47,7 @@ PRD §6 order. Section numbers and ids are fixed here; the nav uses Services, Pr
 
 | No. | Section (id) | Desktop skeleton (1440) | Mobile skeleton (375) |
 |---|---|---|---|
-| | Header | Solid bar: full logo, five anchors, compact Call | Logo mark only (DS §7.16) |
+| | Header | Solid bar: signature wordmark, five anchors, compact Call | Signature wordmark only (DS §7.16) |
 | | Hero (`#top`) | **Full-bleed video, text block in columns 7 to 12** | **Poster on top, porcelain menu card overlapping it** |
 | 01 | Services (`#services`) | **Contents index:** heading row, then four full-width ruled rows (number, icon, serif name, line, meta, arrow) | Hanging-number index rows, icon + name + meta + arrow |
 | 02 | Prices (`#prices`) | **Sticky menu margin:** heading pinned in columns 1 to 4, tabbed price list in 5 to 12 | Scrolling serif tab row over stacked leader rows |
@@ -73,9 +74,10 @@ All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wr
 
 ### 4.1 Header (DS §7.16)
 
-- **Desktop (1024 and up):** 72 px, full logo left (links to `#top`), five anchors and the compact Call with the phone icon right, flush with the content edge. Shadow appears once scrolled.
-- **768 to 1023:** 56 px, logo mark (at most 156 px wide), five anchors, compact Call. Fit measured in DS §7.16.
-- **Mobile:** 56 px, logo mark only. No Call here; the bottom bar carries it.
+- **Logo at every width:** the "Nails Studio" signature wordmark, `public/brand/logo-wordmark.svg` ("Nails" magenta-600, "Studio" stone-500), with no ring, badge or mark. It links to `#top`; accessible name `header.logoLabel`. Never taller than 46 px from 1024 px or 27 px below (DS §12).
+- **Desktop (1024 and up):** 72 px, wordmark at 219 × 46 left, five anchors and the compact Call with the phone icon right, flush with the content edge. Shadow appears once scrolled. Magenta 815 px² (DS §2).
+- **768 to 1023:** 56 px, wordmark at 129 × 27, five anchors, compact Call. Fit measured in DS §7.16: 59.8 px before the nav.
+- **Mobile:** 56 px, wordmark at 129 × 27 only. No Call here; the bottom bar carries it. Magenta 281 px², inside the 300 px² allowance (DS §2).
 - Skip link is the first focusable element, visible on focus, top left.
 
 ### 4.2 Hero (DS §9, Tech §7)
@@ -190,12 +192,12 @@ The result region is `aria-live="polite"`; the numeral and line are announced to
 | Numeral "10%" (Bodoni Moda 400, 96 px, `opsz` 96, -0.02em) | 191.4 px wide | **3,749.7 px²** (the worst value; "15%" is 3,340.5) |
 | Toggle underlines, worst 10% state (Nails + Lashes) | (65.2 + 87.1) × 2 px, words measured at H3 28 px, weight 500 | 304.6 px² |
 | Ticks, two drawn | allowance 25 px² each (about 20 px of 1.25 px line) | 50 px² |
-| Header logo mark | DS §2 allowance | ≤ 300 px² |
+| Header wordmark, 129 × 27 | DS §2 allowance (measured 281 px²) | ≤ 300 px² |
 | Lottie mid-page: 1 px line over the full lane (667 − 56 − 64 = 547 px) plus 8 motif dots with a 1 px magenta ring (about 19 px² each) | | ≤ 700 px² (DS §12, P3) |
 | Secondary Call, hint, note, intro | ink | 0 |
 | **Total** | | **5,104.3 px² = 2.26% of the area above the bottom bar. Pass** (2.04% of the whole screen, for reference only) |
 
-The all-three state is lower: 3,340.5 + 414.6 + 75 = 3,830.1 px² before the shared allowances. Other widths: 768 × 1024 (numeral 119.6 px, scaled coverage 5,820 px², plus header Call 4,268, nav underline 181, logo 300, Lottie 1,120, underlines 305, ticks 50) = 12,044 px² = **1.53%**; 1024 × 768 (numeral 135 px, 7,416 px², plus 4,268, full logo 1,200, 181, Lottie 1,350, 331, 50) = 14,796 px² = **1.88%**; 1440 × 900 (numeral 160 px measured 9,913.5 px², plus 4,268, 1,200, 181, Lottie 1,515, 348, 50) = 17,476 px² = **1.35%**.
+The all-three state is lower: 3,340.5 + 414.6 + 75 = 3,830.1 px² before the shared allowances. Other widths: 768 × 1024 (numeral 119.6 px, scaled coverage 5,820 px², plus header Call 4,268, nav underline 181, header wordmark allowance 300, Lottie 1,120, underlines 305, ticks 50) = 12,044 px² = **1.53%**; 1024 × 768 (numeral 135 px, 7,416 px², plus 4,268, header wordmark allowance 1,200, 181, Lottie 1,350, 331, 50) = 14,796 px² = **1.88%**; 1440 × 900 (numeral 160 px measured 9,913.5 px², plus 4,268, 1,200, 181, Lottie 1,515, 348, 50) = 17,476 px² = **1.35%**.
 What would fail: a magenta Call button in the band. The compact icon-free one (5,676 px²) brings the 375 total to 10,780 px² = 4.77% of the area above the bar, so Offers uses the secondary button (DS §2, P2).
 For information only, outside the budget widths (DS §2): at 320 × 568 the same screen is 5,004 px² = 3.10% of the 320 × 504 area above the bar.
 
@@ -264,14 +266,14 @@ Then the three short quotes in a **horizontal swipe row** beside the number colu
 
 **Desktop.** Columns 1 to 5: heading block; status label (DS §7.14, 24 px reserved); "Opening hours" label with the Clock icon and the hours as a small menu (day group · leader · hours, same leader as price rows, no price column); "Address" with the Pin icon; "Phone" with the Phone icon and the number as a magenta link; the note; standard primary "Call to book" with icon. Columns 7 to 12: the map plate, 1:1, 588 × 588 px, blush-100 fill, drawn in 1.25 px ink lines: coastline, harbour, railway line, the studio pin (the Pin icon, ink, it hops on hover). Map labels in Caption stone-500 on blush-100 (5.44:1). Caption under the plate.
 **768 to 1023.** Information in columns 1 to 4, map 1:1 in 5 to 8.
-**Mobile.** Information beside the number column; the phone number is the call action here (magenta link), with **no Call button** (DS §2, P2): the bottom bar Call sits 64 px below. Budget on the DS §2 basis (area above the bar, 226,125 px²): phone link 659 px² (555.7 coverage + 103.4 underline, Title 17 px measured), logo mark ≤ 300, Lottie ≤ 700 = 1,659 px² = **0.73%**; a compact magenta Call would add 5,676 px² and reach 3.24%. Map plate full width (335 × 335) last.
+**Mobile.** Information beside the number column; the phone number is the call action here (magenta link), with **no Call button** (DS §2, P2): the bottom bar Call sits 64 px below. Budget on the DS §2 basis (area above the bar, 226,125 px²): phone link 659 px² (555.7 coverage + 103.4 underline, Title 17 px measured), header wordmark ≤ 300 (measured 281), Lottie ≤ 700 = 1,659 px² = **0.73%**; a compact magenta Call would add 5,676 px² and reach 3.24%. Map plate full width (335 × 335) last.
 The map is an inline SVG, not a photo, and shows no street grid, so the fictional pin cannot point at a real building.
 
 ### 4.12 Footer (PRD §6 item 12)
 
-**Desktop.** Marble watermark. Three columns: (1) full logo, at the desktop header size so it stays inside the 1,200 px² cap from DS §12; (2) address and phone link; (3) links: Design system, Case study, Goran's portfolio, Back to top. Under them, full width, a hairline and the concept note (Small, stone-500 on marble 5.64:1), then the copyright line.
-**Mobile.** One column in the same order; extra bottom padding comes from `main`'s bottom-bar padding.
-Magenta at 375, DS §2 basis (area above the bar): four links in Small with underlines (measured 452.7 + 340.1 + 494.8 + 344.0 px²), phone link 444.2, logo ≤ 1,200, Lottie ≤ 700 = about 3,976 px², **1.76%**.
+**Desktop.** Marble watermark. Three columns: (1) the logo badge, `public/brand/logo.svg`, at 156 × 156 px (DS §2, §12; its `alt` is `studio.name`). 156 px is the chosen size; up to 159 px stays under 1,200 px²; (2) address and phone link; (3) links: Design system, Case study, Goran's portfolio, Back to top. Under them, full width, a hairline and the concept note (Small, stone-500 on marble 5.64:1), then the copyright line.
+**Mobile.** One column in the same order, the badge at the same 156 × 156 px; extra bottom padding comes from `main`'s bottom-bar padding.
+Magenta at 375, DS §2 basis (area above the bar): four links in Small with underlines (measured 452.7 + 340.1 + 494.8 + 344.0 px²), phone link 444.2, logo badge ≤ 1,200 (allowance; measured at 156 px: 1,149.5 geometric upper bound, 1,023.4 occlusion-aware), Lottie ≤ 700 = about 3,976 px², **1.76%**.
 
 ### 4.13 Mobile bottom bar (DS §7.17, F1.3)
 

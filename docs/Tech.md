@@ -73,7 +73,7 @@ nails-studio/
 ├─ public/
 │  ├─ images/              # optimised output of the images script
 │  ├─ _headers             # Cloudflare security and cache headers
-│  ├─ brand/               # logo.svg, logo-mark.svg (T0.5)
+│  ├─ brand/               # logo.svg (badge), logo-wordmark.svg (header), logo-mark.svg (favicon) (T0.5)
 │  ├─ video/               # hero-desktop.*, hero-mobile.* (done)
 │  └─ lottie/              # polish-trail.json (generated)
 ├─ assets-src/             # originals (gitignored): hero/, logo/, reference-only/ (NEVER publish)

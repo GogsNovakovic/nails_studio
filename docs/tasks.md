@@ -14,7 +14,7 @@
   Done when: contrast of every text/background pair is measured (AA) and Goran approves.
 - [x] **T0.4** [DL] `docs/design-brief.md`: layout of every section (desktop and mobile separately), **all English copy in final form** (including FAQ answers, fictional testimonials, case-study outline), image plan, motion plan
   Done when: copy passes the copy sweep with no hits and Goran approves. **No code before this.**
-- [ ] **T0.5** [DL] Vectorised logo (`logo.svg`, `logo-mark.svg` for header and favicon)
+- [x] **T0.5** [DL] Vectorised logo: `logo.svg` (badge, footer), `logo-wordmark.svg` (signature, header), `logo-mark.svg` (favicon)
 
 ## Phase 1: Foundations
 
@@ -22,7 +22,7 @@
   Done when: CI is green on an empty page and `out/` is generated.
 - [ ] **T1.2** [FE] Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
 - [ ] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
-- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts` with tests · *F4.4, F6.4, F10.8*
+- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (copy tokens, P1, Tech §2) with tests · *F4.4, F6.4, F10.8*
 - [ ] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link · *F1.3, F2.1, N3*
 
 ## Phase 2: Sections (static, no animation)
