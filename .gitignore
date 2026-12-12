@@ -49,6 +49,8 @@ next-env.d.ts
 
 # Claude Code local settings (agents in .claude/agents/ ARE committed)
 .claude/settings.local.json
+# Claude Code agent worktrees (full repo copies, one per task)
+.claude/worktrees/
 
 # Playwright
 /test-results/

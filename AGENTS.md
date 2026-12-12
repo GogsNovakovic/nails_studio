@@ -30,7 +30,7 @@ Subagents live in `.claude/agents/`; roles, file ownership, the per-task loop an
 ## Language
 
 - Docs, code, comments and commit messages are in English.
-- **All site copy is Irish/British English.** `lang="en-IE"`, British spelling (colour, centre), prices formatted `€25`.
+- **All site copy is Irish/British English.** `lang="en"` on `<html>` (Goran, 12 Dec), British spelling (colour, centre), prices formatted `€25`.
 
 ## Commands
 
@@ -41,6 +41,8 @@ pnpm preview      # serve out/
 pnpm lint
 pnpm typecheck
 pnpm test         # Vitest (lib/), from T1.4
+pnpm format       # Prettier, write
+pnpm format:check # Prettier, check only
 pnpm images       # optimise images from assets-src/
 pnpm lottie       # regenerate public/lottie/polish-trail.json
 pnpm video        # encode hero video
@@ -67,7 +69,7 @@ pnpm video        # encode hero video
 5. **Prices and data only from `content/`** (PRD §2). Never change prices.
 6. **The fictional-brand note** stays in the footer, and `noindex` stays until Goran says otherwise.
 7. **No em dashes (—)** in site copy. Use a comma or a full stop.
-8. **No new packages without asking.** Read `package.json` first, then ask Goran. Already approved in the spec: `lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`).
+8. **No new packages without asking.** Read `package.json` first, then ask Goran. Already approved in the spec: `lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`).
 9. **Images:** Goran's own, Unsplash / Pexels (licence allows commercial use) or AI-generated only. Record every third-party or AI asset in `docs/image-credits.md` (URL, author, licence). Never images from Google or real salons.
 10. **Never pure `#000` or `#fff`.** Use tokens from `globals.css`.
 
