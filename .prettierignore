@@ -1,0 +1,17 @@
+# Specs and prose are formatted by hand
+docs/
+*.md
+
+# Static assets, build output and source originals
+public/
+out/
+.next/
+assets-src/
+
+# Agent definitions and local Claude Code state
+.claude/
+
+# Generated or managed by tools
+pnpm-lock.yaml
+package-lock.json
+next-env.d.ts
