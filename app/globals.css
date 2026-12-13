@@ -1,26 +1,277 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens, copied 1:1 from docs/design-system.md v1.5
+ * (§1 colour, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
+ * That document wins over anything here. Components never use a hex value.
+ */
+
+@theme {
+  /* Tailwind defaults removed: only the tokens below exist (PRD §10, 13 Dec, point 3). */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+  --ease-*: initial;
+
+  /* §1.1 Light palette */
+  --color-porcelain-50: #faf6f3;
+  --color-blush-100: #f3e9e5;
+  --color-blush-200: #ebd5d2;
+  --color-blush-300: #ddb9b7;
+  --color-cap-400: #e8a9b3;
+  --color-stone-300: #cdc3c3;
+  --color-stone-400: #968a8c;
+  --color-stone-500: #675b5e;
+  --color-ink-900: #2b1d22;
+  --color-magenta-500: #c1375c;
+  --color-magenta-600: #a3245a;
+  --color-magenta-700: #8a1c4b;
+  --color-magenta-800: #70163c;
+  --color-sage-700: #33694e;
+
+  /* §1.2 Plum palette */
+  --color-plum-950: #2a1420;
+  --color-plum-900: #361b2a;
+  --color-plum-800: #47263a;
+  --color-plum-700: #5a3249;
+  --color-plum-400: #b596a5;
+  --color-plum-300: #cbb3be;
+  --color-cream-100: #f6ebe8;
+  --color-rose-200: #f6c4d5;
+  --color-rose-300: #f0a6c0;
+  --color-rose-400: #e58baf;
+
+  /* §4.3 Type scale */
+  --text-display: clamp(2.625rem, 1.6127rem + 4.3192vw, 5.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 400;
+
+  --text-h1: clamp(2.375rem, 1.8028rem + 2.4413vw, 4rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h1--font-weight: 400;
+
+  --text-h2: clamp(2.125rem, 1.6408rem + 2.0657vw, 3.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 400;
+
+  --text-h3: clamp(1.75rem, 1.662rem + 0.3756vw, 2rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.005em;
+  --text-h3--font-weight: 500;
+
+  --text-numeral: clamp(6rem, 4.5915rem + 6.0094vw, 10rem);
+  --text-numeral--line-height: 0.9;
+  --text-numeral--letter-spacing: -0.02em;
+  --text-numeral--font-weight: 400;
+
+  --text-tab: 1.75rem;
+  --text-tab--line-height: 1.2;
+  --text-tab--letter-spacing: 0;
+  --text-tab--font-weight: 400;
+
+  --text-lead: clamp(1.125rem, 1.081rem + 0.1878vw, 1.25rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: 0;
+  --text-lead--font-weight: 400;
+
+  --text-body: clamp(1rem, 0.978rem + 0.0939vw, 1.0625rem);
+  --text-body--line-height: 1.65;
+  --text-body--letter-spacing: 0;
+  --text-body--font-weight: 400;
+
+  --text-title: clamp(1.0625rem, 1.0185rem + 0.1878vw, 1.1875rem);
+  --text-title--line-height: 1.45;
+  --text-title--letter-spacing: 0;
+  --text-title--font-weight: 500;
+
+  --text-price: clamp(1.0625rem, 1.0405rem + 0.0939vw, 1.125rem);
+  --text-price--line-height: 1.35;
+  --text-price--letter-spacing: 0;
+  --text-price--font-weight: 600;
+
+  --text-small: clamp(0.875rem, 0.853rem + 0.0939vw, 0.9375rem);
+  --text-small--line-height: 1.5;
+  --text-small--letter-spacing: 0;
+  --text-small--font-weight: 400;
+
+  --text-button: 1rem;
+  --text-button--line-height: 1.25;
+  --text-button--letter-spacing: 0.01em;
+  --text-button--font-weight: 600;
+
+  --text-nav: 0.9375rem;
+  --text-nav--line-height: 1.33;
+  --text-nav--letter-spacing: 0.01em;
+  --text-nav--font-weight: 500;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.01em;
+  --text-caption--font-weight: 500;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.35;
+  --text-eyebrow--letter-spacing: 0.14em;
+  --text-eyebrow--font-weight: 600;
+
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.35;
+  --text-meta--letter-spacing: 0.08em;
+  --text-meta--font-weight: 500;
+
+  /* §5.1 Spacing (base --spacing: 0.25rem is the Tailwind default) and §5.2 container */
+  --spacing-section: clamp(3rem, 2.2958rem + 3.0047vw, 5rem);
+  --spacing-gutter: clamp(1rem, 0.8239rem + 0.7512vw, 1.5rem);
+  --spacing-lane: 4.5rem;
+  --container-content: 75rem;
+
+  /* §6 Radii and shadows */
+  --radius-xs: 2px;
+  --radius-full: 9999px;
+  --shadow-card:
+    0 1px 2px rgb(43 29 34 / 0.06), 0 16px 40px -24px rgb(43 29 34 / 0.28);
+  --shadow-none: none;
+
+  /* §8.2 Easing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-pen: cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+/* §4.1 Font families; the --font-bodoni and --font-figtree variables come from next/font in app/layout.tsx. */
+@theme inline {
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* §1.3 Semantic roles, light values. Roles marked "(not used)" on plum are defined here only and inherit. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --page: var(--color-porcelain-50);
+  --surface: var(--color-blush-100);
+  --band: var(--color-blush-200);
+  --fg: var(--color-ink-900);
+  --fg-muted: var(--color-stone-500);
+  --accent: var(--color-magenta-600);
+  --accent-hover: var(--color-magenta-700);
+  --accent-pressed: var(--color-magenta-800);
+  --on-accent: var(--color-porcelain-50);
+  --border-strong: var(--color-ink-900);
+  --hairline: var(--color-blush-200);
+  --leader: var(--color-blush-300);
+  --focus: var(--color-magenta-600);
+  --focus-media: var(--color-ink-900);
+  --open: var(--color-sage-700);
+  --closed: var(--color-stone-500);
+  --disabled-bg: var(--color-blush-200);
+  --disabled-fg: var(--color-stone-500);
+  --disabled-fg-outline: var(--color-stone-400);
+  --disabled-border: var(--color-stone-300);
+  --marble-vein: var(--color-stone-500);
+}
+
+/* §1.3 Semantic roles, plum values (Shade studio and the lightbox). --contour exists on plum only. */
+[data-surface="plum"] {
+  --page: var(--color-plum-950);
+  --surface: var(--color-plum-900);
+  --fg: var(--color-cream-100);
+  --fg-muted: var(--color-plum-300);
+  --accent: var(--color-rose-300);
+  --accent-hover: var(--color-rose-200);
+  --accent-pressed: var(--color-rose-400);
+  --on-accent: var(--color-ink-900);
+  --border-strong: var(--color-cream-100);
+  --contour: var(--color-plum-400);
+  --hairline: var(--color-plum-700);
+  --focus: var(--color-rose-300);
+  --disabled-bg: var(--color-plum-900);
+  --disabled-fg: var(--color-plum-300);
+  --disabled-fg-outline: var(--color-plum-400);
+  --disabled-border: var(--color-plum-700);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-band: var(--band);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-on-accent: var(--on-accent);
+  --color-border-strong: var(--border-strong);
+  --color-contour: var(--contour);
+  --color-hairline: var(--hairline);
+  --color-leader: var(--leader);
+  --color-focus: var(--focus);
+  --color-focus-media: var(--focus-media);
+  --color-open: var(--open);
+  --color-closed: var(--closed);
+  --color-disabled-bg: var(--disabled-bg);
+  --color-disabled-fg: var(--disabled-fg);
+  --color-disabled-fg-outline: var(--disabled-fg-outline);
+  --color-disabled-border: var(--disabled-border);
+  --color-marble-vein: var(--marble-vein);
 }
 
-@media (prefers-color-scheme: dark) {
+/* §8.2 Motion and §6 marble: no Tailwind namespace, use as duration-(--duration-reveal). */
+:root {
+  --duration-press: 120ms;
+  --duration-hover: 200ms;
+  --duration-micro: 320ms;
+  --duration-slide: 300ms;
+  --duration-swatch: 400ms;
+  --duration-brush: 500ms;
+  --duration-reveal: 600ms;
+  --duration-draw: 800ms;
+  --duration-video: 600ms;
+  --stagger: 80ms;
+  --reveal-distance: 12px;
+  --opacity-marble: 0.04;
+}
+
+/* §5.1 Breakpoint-dependent sizes (Tech §3): md = 48rem, lg = 64rem. */
+:root {
+  --header-h: 3.5rem;
+  --bottombar-h: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (width >= 48rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bottombar-h: 0px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (width >= 64rem) {
+  :root {
+    --header-h: 4.5rem;
+  }
+}
+
+/*
+ * Semantic roles are read with --theme(... inline), which compiles to the scoped
+ * property (for example var(--focus)). A plain var(--color-focus) would resolve
+ * once on :root and keep the light value inside [data-surface="plum"].
+ */
+@layer base {
+  body {
+    background-color: --theme(--color-page inline);
+    color: --theme(--color-fg inline);
+    font-family: var(--font-body);
+  }
+
+  ::selection {
+    background-color: var(--color-blush-200);
+    color: var(--color-ink-900);
+  }
+
+  /* §7.12 Focus ring. The bottom-bar inset exception arrives with T1.5. */
+  :focus-visible {
+    outline: 2px solid --theme(--color-focus inline);
+    outline-offset: 3px;
+  }
 }
