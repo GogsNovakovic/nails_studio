@@ -108,7 +108,7 @@ pnpm video        # encode hero video
 - `ShadeProvider` is the only state for colour, shape and finish; `NailHand`, `LookSummary` and the 3D bottle only read it.
 - URL sync uses `lib/look.ts` and `history.replaceState`; invalid query values fall back to defaults silently.
 - "Call to book this look" is always visible under the summary.
-- Every new component or token also appears on `/styleguide` right away.
+- From T5.1 on, every new component or token also appears on `/styleguide` right away (T5.1 builds the page and shows everything that exists by then).
 - `assets-src/reference-only/` holds third-party photos: look at them for style only, never copy them into `public/`.
 
 ## 3D (Shade studio)
