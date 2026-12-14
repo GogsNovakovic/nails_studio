@@ -33,8 +33,12 @@
 | `{day}` `{openTime}` `{closeTime}` | runtime map: output of `lib/hours.ts` | Closed · opens Monday 10:00 |
 | `{n}` `{total}` | runtime map: lightbox position | 3 of 8 |
 | `{year}` | runtime map, passed during the static build (so it is fixed at build time, not computed in the browser) | © 2026 Stokon |
+| `{value}` | runtime map: the bundle percentage behind the Offers numeral `{value}%` | 10 |
+| `{nn}` | runtime map: the shade's two-digit number | No. 04 |
+| `{ratio}` `{background}` | runtime map: a measured contrast pair on `/styleguide` | 15.01:1 on porcelain-50 |
+| `{cs.<name>}` | runtime map: a T5.4 measurement from `content/case-study.ts` (§5.10); names contain dots | `{cs.lh.performance}` |
 
-   Item ids are listed with the price data in §5.2. Everything is filled by **`fill(text, runtime?)`** in `lib/fill.ts` (Tech §2, approved as P1): content tokens (`{price:id}`, `{time:id}`, `{offer:id}`, `{phone}`) come from `content/`; runtime tokens (`{shade}`, `{shape}`, `{finish}`, `{day}`, `{openTime}`, `{closeTime}`, `{n}`, `{total}`, `{year}`) come from the map the caller passes. An unknown token throws. There is no bare `{time}` token, so it cannot clash with `{time:id}`.
+   Item ids are listed with the price data in §5.2. Everything is filled by **`fill(text, runtime?)`** in `lib/fill.ts` (Tech §2, approved as P1): content tokens (`{price:id}`, `{time:id}`, `{offer:id}`, `{phone}`) come from `content/`; runtime tokens (`{shade}`, `{shape}`, `{finish}`, `{day}`, `{openTime}`, `{closeTime}`, `{n}`, `{total}`, `{year}`, `{value}`, `{nn}`, `{ratio}`, `{background}`, `{cs.*}`) come from the map the caller passes. `fill` throws when a content id is unknown or a runtime token is missing from the map (Goran, 14 Dec). There is no bare `{time}` token, so it cannot clash with `{time:id}`.
    **Derived ids.** Where the copy names a role instead of an item (`fromItem`, `shortestItem`, `longestItem` in `services.meta`), tested selector functions in `lib/fill.ts` return the real item id for each category, and that id replaces the role **before** `fill` runs. For example, Nails: `{price:fromItem}` becomes `{price:nails.removal}`, then €15.
 4. `TODO(link)` marks the one gap left: Goran's portfolio URL, which he will supply.
 5. **Middle dots in meta lines.** Wherever "·" separates parts of one line (`services.meta`, `visit.status.*`, `shadeStudio.summary`), each dot is wrapped in `aria-hidden="true"` and followed by a visually hidden comma, so a screen reader hears "Closed, opens Monday 10:00" instead of "dot".

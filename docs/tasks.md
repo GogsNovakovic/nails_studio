@@ -21,9 +21,9 @@
 - [x] **T1.1** [FE] Project config on the existing Next.js 16 app (already created): `output: "export"`, scripts (`typecheck`, `test`, `preview` with `serve`), Prettier, CI workflow · *Tech §3, §10*
   Done when: CI is green on an empty page and `out/` is generated.
 - [x] **T1.2** [FE] Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
-- [ ] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
-- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (copy tokens, P1, Tech §2) with tests · *F4.4, F6.4, F10.8*
-- [ ] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link · *F1.3, F2.1, N3*
+- [~] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
+- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (copy tokens, P1, Tech §2), `lib/price.ts` (shared price formatter, DS §7.7) with tests · *F4.4, F6.4, F10.8*
+- [ ] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link, `lib/links.ts` (`tel:`) · *F1.3, F2.1, N3*
 
 ## Phase 2: Sections (static, no animation)
 
@@ -42,7 +42,7 @@
 
 ## Phase 3: Assets
 
-- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md` · *F5.4, N6*
+- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md`; then `content/gallery.ts` (src, size, alt, labels from brief §5.7) written by FE from DL's image list · *F5.4, N6*
 - [x] **T3.2** Hero video (Dreamina), desktop 16:9 and mobile 9:16, seamless loop, WebM + MP4 in `public/video/` · *N2*
 - [ ] **T3.3** [MO] Custom SVG icon set · *AGENTS: SVG icons*
 - [ ] **T3.4** [MO] `scripts/build-lottie.mjs` → `public/lottie/polish-trail.json`, previewed in a Lottie viewer · *F7.5*
