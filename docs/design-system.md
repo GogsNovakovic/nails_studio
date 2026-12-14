@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
 > Status: **v1.5, approved by Goran, 14 Dec 2026.** Owner: design-lead. Date: 14 Dec 2026.
+> v1.5 addendum (Goran, PRD §10, 14 Dec, T3.3): §8.1 drops `vector-effect` from the icon attributes (the `--icon` size variable keeps the line at 1.25 px), Play and Pause have no micro-motion of their own, T3.3b adds Arrow, Close and Chevron.
 > v1.5 changelog (Goran, PRD §10, 13 Dec, point 1): the disabled split is named as three semantic roles, `--color-disabled-fg`, `--color-disabled-fg-outline` and `--color-disabled-border` (§1.3, §1.4, §7); no colour, contrast or budget changes; §7.12 focus rule and §1.4 role-reading rule corrected for the plum scope, font tokens in `@theme inline`, plum scope paints itself (PRD §10, 14 Dec).
 > v1.4 changelog (T0.5 picks, Goran, PRD §10, 12 Dec): the logo roles are the "Nails Studio" signature in Great Vibes ("Nails" magenta-600, "Studio" stone-500) and the badge with magenta-600 nails and brush and a cap-400 polish swoosh (§1.1); the allowed-magenta list gains the badge nails and brush, and the header allowance rows become the header wordmark with measured values (§2); the header shows the signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, with no mark, and the 768 px fit is re-checked (§7.16); the T0.5 constraints become measured facts plus render caps (§12). No total changes.
 > v1.3 changelog (from the T0.4 brief review, approved by Goran): one magenta-budget basis, the area above the bottom bar on phones, with the 375 px numbers restated (§2); P2 no magenta button in the Offers band, no magenta Call in Visit below 768 px, compact icon-free Call on the mobile 404 (§2, §12); P3 the Lottie holds at most 700 px² of magenta at any scroll position below 768 px (§12); P4 the Lottie layer is clipped out of the plum section, so no magenta is drawn on plum (§2, §8.3).
@@ -764,12 +765,12 @@ Scrim plum-950 at 96% opacity (composite measured as `#321D28`), image centred w
 
 ### 8.1 Icon spec (from AGENTS.md, restated)
 
-- `viewBox="0 0 48 48"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.25"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, `vector-effect="non-scaling-stroke"`.
+- `viewBox="0 0 48 48"`, `fill="none"`, `stroke="currentColor"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, no `vector-effect`; the line stays 1.25 px at every size through the `--icon` size variable (`stroke-width` = 60 / `--icon`, Tech §5; Goran, 14 Dec).
 - Drawn by hand, as few paths as possible, optically balanced at 24, 32 and 48 px. Every icon takes `className` and `animated?: boolean`.
 - Colour: `--color-fg` (ink-900 on light, cream-100 on plum), porcelain-50 inside a magenta button. Icons are never magenta on their own.
 - Draw-on: `pathLength="1"`, `stroke-dashoffset` 1 to 0, `--duration-draw`, `--ease-pen`, 80 ms stagger.
 - Micro-motion on hover, focus-visible and tap: one meaningful motion per icon (lash blinks, bottle tilts and drips, brush strokes, clock hand moves, pin hops, phone rocks), `transform`, `opacity` or `stroke-dashoffset` only, at most 400 ms.
-- Set: Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines (Almond, Coffin, Square) for §7.9.
+- Set: Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines (Almond, Coffin, Square) for §7.9. Play and Pause have no micro-motion of their own (the swap and the pressed scale are the feedback). T3.3b adds Arrow, Close and Chevron.
 
 ### 8.2 Motion tokens
 

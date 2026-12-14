@@ -49,8 +49,8 @@ nails-studio/
 │  ├─ layout/              # Header, MobileActionBar, Footer
 │  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Testimonials, Visit
 │  ├─ shade/               # ShadeProvider, NailHand, ShadePicker, ShapePicker, FinishPicker, LookSummary
-│  ├─ three/               # PolishBottleScene, PolishBottle (procedural model)
-│  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square
+│  ├─ three/               # PolishBottleScene, PolishBottleModel (procedural model)
+│  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square (T3.3); Arrow, Close, Chevron (T3.3b); no index barrel
 │  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
 │  └─ ui/                  # Button, Container, Eyebrow, Tabs, Lightbox, PriceRow, Accordion, Swatch, MarbleBg
 ├─ content/
@@ -174,7 +174,8 @@ Tailwind scans only the source folders: `@import "tailwindcss" source(none);` fo
 
 ## 5. Interactive SVG icons
 
-- `viewBox="0 0 48 48"`, `stroke="currentColor"`, `stroke-width="1.25"`, `stroke-linecap="round"`, `fill="none"`, `vector-effect="non-scaling-stroke"`.
+- `viewBox="0 0 48 48"`, `stroke="currentColor"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, `fill="none"`. No `vector-effect`: Chrome then measures the dash pattern in screen space, so `pathLength="1"` draw-on is only right at 48 px. Size is the CSS variable `--icon` (px, default 24); `width`/`height` are `calc(var(--icon) * 1px)` and `stroke-width` is `calc(60px / var(--icon))`, which keeps the line at 1.25 px at every size.
+- Icons are imported by file path (no barrel), so a client component never pulls the whole set into its chunk.
 - Draw on entry: `pathLength="1"` + `stroke-dasharray: 1; stroke-dashoffset: 1 → 0` via a class that `DrawOnView` adds.
 - Hover / focus / tap micro-motions in CSS (`group-hover`, `group-focus-visible`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only.
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
