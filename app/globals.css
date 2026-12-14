@@ -1,16 +1,27 @@
-@import "tailwindcss";
+/*
+ * Tailwind scans only the source folders, so words in docs/, .claude/ or the
+ * README never become CSS (Tech §3; PRD §10, 14 Dec, point A).
+ */
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../components";
+@source "../content";
+@source "../lib";
 
 /*
  * Design tokens, copied 1:1 from docs/design-system.md v1.5
- * (§1 colour, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
+ * (§1 colour, §4.1 fonts, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
  * That document wins over anything here. Components never use a hex value.
  */
 
 @theme {
-  /* Tailwind defaults removed: only the tokens below exist (PRD §10, 13 Dec, point 3). */
+  /* Tailwind defaults removed: only the tokens below exist (PRD §10, 13 Dec, point 3; 14 Dec, point D). */
   --color-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
   --text-*: initial;
   --ease-*: initial;
 
@@ -173,7 +184,10 @@
   --marble-vein: var(--color-stone-500);
 }
 
-/* §1.3 Semantic roles, plum values (Shade studio and the lightbox). --contour exists on plum only. */
+/*
+ * §1.3 Semantic roles, plum values (Shade studio and the lightbox).
+ * --contour exists on plum only, so border-contour outside plum falls back to currentColor.
+ */
 [data-surface="plum"] {
   --page: var(--color-plum-950);
   --surface: var(--color-plum-900);
@@ -262,6 +276,12 @@
     background-color: --theme(--color-page inline);
     color: --theme(--color-fg inline);
     font-family: var(--font-body);
+  }
+
+  /* DS §1.4: the plum scope paints itself, so a plum section is never ink on plum. */
+  [data-surface="plum"] {
+    background-color: --theme(--color-page inline);
+    color: --theme(--color-fg inline);
   }
 
   ::selection {
