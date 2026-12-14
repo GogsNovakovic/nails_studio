@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.4, approved by Goran, 12 Dec 2026.** Owner: design-lead. Date: 12 Dec 2026.
+> Status: **v1.5, approved by Goran, 14 Dec 2026.** Owner: design-lead. Date: 14 Dec 2026.
+> v1.5 changelog (Goran, PRD §10, 13 Dec, point 1): the disabled split is named as three semantic roles, `--color-disabled-fg`, `--color-disabled-fg-outline` and `--color-disabled-border` (§1.3, §1.4, §7); no colour, contrast or budget changes; §7.12 focus rule and §1.4 role-reading rule corrected for the plum scope, font tokens in `@theme inline`, plum scope paints itself (PRD §10, 14 Dec).
 > v1.4 changelog (T0.5 picks, Goran, PRD §10, 12 Dec): the logo roles are the "Nails Studio" signature in Great Vibes ("Nails" magenta-600, "Studio" stone-500) and the badge with magenta-600 nails and brush and a cap-400 polish swoosh (§1.1); the allowed-magenta list gains the badge nails and brush, and the header allowance rows become the header wordmark with measured values (§2); the header shows the signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, with no mark, and the 768 px fit is re-checked (§7.16); the T0.5 constraints become measured facts plus render caps (§12). No total changes.
 > v1.3 changelog (from the T0.4 brief review, approved by Goran): one magenta-budget basis, the area above the bottom bar on phones, with the 375 px numbers restated (§2); P2 no magenta button in the Offers band, no magenta Call in Visit below 768 px, compact icon-free Call on the mobile 404 (§2, §12); P3 the Lottie holds at most 700 px² of magenta at any scroll position below 768 px (§12); P4 the Lottie layer is clipped out of the plum section, so no magenta is drawn on plum (§2, §8.3).
 > v1.2 changelog: (A) header anchors from 768 px with a compact Call, 768 px magenta budget and nav fit measured (§2, §7.16); (G) range prices stored as `{ min, max, unit }` (§7.7); (C) focus rings may reach 5 px into the Lottie margin, tab scroller padding (§5.2, §7.6); (E) desktop hero safe box widened to x 94% after measuring all 12 frames (§4.5, §9, §10.4). Round 3 nits N1 to N5: column 12 peak corrected for the 1200 px cap, `stroke-dashoffset` in the state rules, "See prices" on the menu card, menu card and header wording, logo-mark cap below 1024 px.
@@ -82,7 +83,9 @@ Components use the semantic names, never the palette names. The plum section swa
 | `--color-open` | sage-700 | (not used) | Open-now dot |
 | `--color-closed` | stone-500 | (not used) | Closed ring dot |
 | `--color-disabled-bg` | blush-200 | plum-900 | |
-| `--color-disabled-fg` | stone-500 on fills, stone-400 on outlines | plum-300 | |
+| `--color-disabled-fg` | stone-500 | plum-300 | Disabled label on a filled button (primary) |
+| `--color-disabled-fg-outline` | stone-400 | plum-400 | Disabled label and icon on outline/secondary buttons |
+| `--color-disabled-border` | stone-300 | plum-700 | Disabled outline border |
 | `--color-marble-vein` | stone-500 | (not used) | Marble watermark tint (§6) |
 
 `::selection`: background blush-200, text ink-900 (11.51:1).
@@ -93,8 +96,9 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 
 | Kind | Where | Why |
 |---|---|---|
-| Palette colours, fonts, `--text-*`, `--radius-*`, `--shadow-*`, `--ease-*`, `--container-content`, and the fluid `clamp()` spacing tokens (`--spacing-section`, `--spacing-gutter`, `--spacing-lane`) | `@theme` | Tailwind namespaces; one value for every width (fluid values are a single `clamp()`) |
+| Palette colours, `--text-*`, `--radius-*`, `--shadow-*`, `--ease-*`, `--container-content`, and the fluid `clamp()` spacing tokens (`--spacing-section`, `--spacing-gutter`, `--spacing-lane`) | `@theme` | Tailwind namespaces; one value for every width (fluid values are a single `clamp()`) |
 | Semantic colour roles (§1.3) | plain custom properties on `:root` and `[data-surface="plum"]`, registered with `@theme inline` | So utilities read the scoped value inside the plum section |
+| Font tokens (`--font-display`, `--font-body`, §4) | `@theme inline` | They reference the `next/font` variables (`--font-bodoni`, `--font-figtree`) set on `<html>`, so they must resolve where used (Next 16 font guide) |
 | Values that change at a breakpoint (`--header-h`, `--bottombar-h`) | `:root` with media queries (Tech §3) | `@theme` values cannot change per breakpoint |
 | Non-namespace tokens (`--duration-*`, `--stagger`, `--reveal-distance`, `--opacity-marble`) | `:root` | Tailwind has no namespace for them; use as `duration-(--duration-reveal)` |
 
@@ -132,20 +136,42 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 :root {
   --page: var(--color-porcelain-50);
   --fg: var(--color-ink-900);
+  --disabled-fg: var(--color-stone-500);
+  --disabled-fg-outline: var(--color-stone-400);
+  --disabled-border: var(--color-stone-300);
   /* ...every semantic role from §1.3, light values */
 }
 [data-surface="plum"] {
   --page: var(--color-plum-950);
   --fg: var(--color-cream-100);
+  --disabled-fg: var(--color-plum-300);
+  --disabled-fg-outline: var(--color-plum-400);
+  --disabled-border: var(--color-plum-700);
   /* ...plum values */
 }
 
 @theme inline {
   --color-page: var(--page);
   --color-fg: var(--fg);
+  --color-disabled-fg: var(--disabled-fg);
+  --color-disabled-fg-outline: var(--disabled-fg-outline);
+  --color-disabled-border: var(--disabled-border);
   /* ...one line per semantic role */
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  [data-surface="plum"] {
+    background-color: var(--page);
+    color: var(--fg);
+  }
 }
 ```
+
+**Reading semantic roles in hand-written CSS.** Hand-written CSS reads semantic roles with `--theme(--color-x inline)` or the private `--x`, never `var(--color-x)`, which would keep the light value inside `[data-surface="plum"]`. Utilities are already correct; palette tokens may be read with `var()`. (Why: `@theme inline` declares `--color-focus: var(--focus)` on `:root`, and a custom property that references another is computed where it is declared, so `var(--color-focus)` inside the plum scope inherits the resolved light value, magenta-600 at 2.43:1 on plum-950. `--theme(--color-focus inline)` compiles to `var(--focus)`, which resolves per scope. Utilities such as `text-fg`, `bg-page` and `outline-focus` already compile to `var(--x)`.)
+
+**The plum scope paints itself.** `[data-surface="plum"]` sets its own background (`page`) and text colour (`fg`) in the base layer, so a plum section is never ink on plum by accident, even before a component adds a utility.
 
 ---
 
@@ -358,7 +384,7 @@ Constraint that follows: the niche's relative luminance must stay at or below 0.
 
 `subsets: ["latin"]` is required by `next/font` for preloading and covers everything the site prints: €, the en dash in "€1–5", the middle dot "·", and Irish names with fadas (á, é, í, ó, ú).
 
-Tailwind tokens: `--font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;` `--font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;`
+Tailwind tokens (in `@theme inline`, §1.4): `--font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;` `--font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;`
 
 **Rules**
 1. **Bodoni Moda only at 28 px and above**, at every breakpoint. Anything smaller is Figtree. This is why price figures are Figtree (see §4.4).
@@ -540,7 +566,7 @@ Two sizes, radius 2 px, Button type, optional 20 px icon left with an 8 px gap:
 | Hover | magenta-700 | porcelain-50 (8.32:1) | Icon micro-motion (Phone: handset rocks ±8°, 320 ms) |
 | Focus-visible | magenta-600 | porcelain-50 | Focus ring (§7.12); over the hero video the ring is ink-900 |
 | Pressed | magenta-800 | porcelain-50 (10.46:1) | `scale(0.98)`, 120 ms |
-| Disabled (`aria-disabled`, styleguide only; Call is never disabled) | blush-200 | stone-500 (4.63:1) | No hover, `cursor: not-allowed` |
+| Disabled (`aria-disabled`, styleguide only; Call is never disabled) | blush-200 | `--color-disabled-fg` (4.63:1) | No hover, `cursor: not-allowed` |
 
 ### 7.2 Button, secondary (light)
 
@@ -552,7 +578,7 @@ Same box. Transparent fill, 1 px ink-900 border, ink-900 label.
 | Hover | blush-100 | ink-900 (13.52:1) |
 | Focus-visible | transparent | focus ring |
 | Pressed | blush-200, `scale(0.98)` | ink-900 (11.51:1) |
-| Disabled | transparent | border stone-300, label stone-400 (3.10:1, inactive component, exempt) |
+| Disabled | transparent | border `--color-disabled-border`, label `--color-disabled-fg-outline` (3.10:1, inactive component, exempt) |
 
 ### 7.3 Buttons on plum
 
@@ -566,7 +592,7 @@ Same sizes as §7.1.
 | Hover | rose-200 | ink-900 (10.58:1) | Phone icon rocks |
 | Focus-visible | rose-300 | ink-900 | Rose-300 focus ring on plum (8.96:1) |
 | Pressed | rose-400 | ink-900 (6.64:1) | `scale(0.98)` |
-| Disabled (styleguide only; "Call to book this look" is never disabled) | plum-900 | plum-300 (7.97:1) | No hover, `cursor: not-allowed` |
+| Disabled (styleguide only; "Call to book this look" is never disabled) | plum-900 | `--color-disabled-fg` (7.97:1) | No hover, `cursor: not-allowed` |
 
 **Secondary on plum**
 
@@ -576,7 +602,7 @@ Same sizes as §7.1.
 | Hover | plum-800 | cream-100 (11.19:1) |
 | Focus-visible | transparent | rose-300 focus ring |
 | Pressed | plum-700, `scale(0.98)` | cream-100 (9.04:1) |
-| Disabled | transparent | border plum-700, label plum-400 (6.45:1) |
+| Disabled | transparent | border `--color-disabled-border`, label `--color-disabled-fg-outline` (6.45:1) |
 
 ### 7.4 Text link
 
@@ -596,9 +622,9 @@ Visual 40 px circle inside a 44 px hit area, 24 px icon.
 
 | Context | Default | Hover | Pressed | Disabled (`aria-disabled`) |
 |---|---|---|---|---|
-| Light | transparent, 1 px ink-900 border, ink-900 icon | blush-100 fill | `scale(0.94)` | border stone-300, icon stone-400 (3.10:1, inactive, exempt) |
+| Light | transparent, 1 px ink-900 border, ink-900 icon | blush-100 fill | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (3.10:1, inactive, exempt) |
 | On media (hero pause/play) | solid porcelain-50 fill, ink-900 icon (15.01:1), no border | blush-100 fill | `scale(0.94)` | Never disabled |
-| On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | plum-800 fill | `scale(0.94)` | border plum-700, icon plum-400 (6.45:1); for example "previous" on the first image if the lightbox does not wrap |
+| On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | plum-800 fill | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (6.45:1); for example "previous" on the first image if the lightbox does not wrap |
 
 Focus-visible in every context: the standard focus ring (§7.12). Every icon button has an `aria-label`; pause/play swaps both icon and label.
 
@@ -680,7 +706,7 @@ Three `<button aria-pressed>` words, Nails, Feet, Lashes, in Bodoni at H3 size, 
 
 ### 7.12 Focus ring
 
-`outline: 2px solid var(--color-focus); outline-offset: 3px;` on `:focus-visible`, for **every** focusable element: buttons, links, tabs, swatches, shape and finish buttons, bundle toggles, accordion summaries, icon buttons. One offset, 3 px. The single exception is the bottom bar, whose cells touch the screen edges, so the ring is drawn inset (`outline-offset: -4px`). Never removed, never replaced by a shadow.
+`outline: 2px solid --theme(--color-focus inline); outline-offset: 3px;` on `:focus-visible`, for **every** focusable element (written with `--theme(... inline)` because it compiles to `var(--focus)`, which follows the plum scope, §1.4): buttons, links, tabs, swatches, shape and finish buttons, bundle toggles, accordion summaries, icon buttons. One offset, 3 px. The single exception is the bottom bar, whose cells touch the screen edges, so the ring is drawn inset (`outline-offset: -4px`). Never removed, never replaced by a shadow.
 
 | Where | Ring | Measured against what it sits on |
 |---|---|---|

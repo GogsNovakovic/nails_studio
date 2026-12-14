@@ -142,11 +142,17 @@ The final values live in `docs/design-system.md` §1 (colour), §4 (type), §5�
   --color-stone-500: #675b5e;    /* warm grey from "STUDIO" in the logo */
   --color-magenta-600: #a3245a;  /* accents, links and CTA only */
   --color-plum-950: #2a1420;     /* the one dark section (Shade studio) */
+}
+
+/* next/font variables live on <html>, so the font tokens are inline (DS §1.4) */
+@theme inline {
   --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
   --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
 ```
 Responsive values (for example the header height) go in `:root` with media queries, not in `@theme`.
+
+Tailwind scans only the source folders: `@import "tailwindcss" source(none);` followed by `@source` for `app`, `components`, `content` and `lib`, so words in `docs/`, `.claude/` or the README never become CSS. A new source folder must be added there. Tailwind's default colour, radius, shadow (including inset, drop and text shadows), text-size and ease themes are reset to `initial`. Hand-written CSS reads semantic roles with `--theme(--color-x inline)` or the private `--x`, never `var(--color-x)` (DS §1.4). `[data-surface="plum"]` paints its own background and text colour in the base layer.
 
 ### Environment variables
 | Variable | Default | Use |
