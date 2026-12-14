@@ -1,7 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.5, approved by Goran, 13 Dec 2026.** Owner: design-lead. Date: 13 Dec 2026.
-> v1.5 changelog (Goran, PRD §10, 13 Dec, point 1): the disabled split is named as three semantic roles, `--color-disabled-fg`, `--color-disabled-fg-outline` and `--color-disabled-border` (§1.3, §1.4, §7); no colour, contrast or budget changes.
+> Status: **v1.5, approved by Goran, 14 Dec 2026.** Owner: design-lead. Date: 14 Dec 2026.
+> v1.5 changelog (Goran, PRD §10, 13 Dec, point 1): the disabled split is named as three semantic roles, `--color-disabled-fg`, `--color-disabled-fg-outline` and `--color-disabled-border` (§1.3, §1.4, §7); no colour, contrast or budget changes; §7.12 focus rule and §1.4 role-reading rule corrected for the plum scope, font tokens in `@theme inline`, plum scope paints itself (PRD §10, 14 Dec).
 > v1.4 changelog (T0.5 picks, Goran, PRD §10, 12 Dec): the logo roles are the "Nails Studio" signature in Great Vibes ("Nails" magenta-600, "Studio" stone-500) and the badge with magenta-600 nails and brush and a cap-400 polish swoosh (§1.1); the allowed-magenta list gains the badge nails and brush, and the header allowance rows become the header wordmark with measured values (§2); the header shows the signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, with no mark, and the 768 px fit is re-checked (§7.16); the T0.5 constraints become measured facts plus render caps (§12). No total changes.
 > v1.3 changelog (from the T0.4 brief review, approved by Goran): one magenta-budget basis, the area above the bottom bar on phones, with the 375 px numbers restated (§2); P2 no magenta button in the Offers band, no magenta Call in Visit below 768 px, compact icon-free Call on the mobile 404 (§2, §12); P3 the Lottie holds at most 700 px² of magenta at any scroll position below 768 px (§12); P4 the Lottie layer is clipped out of the plum section, so no magenta is drawn on plum (§2, §8.3).
 > v1.2 changelog: (A) header anchors from 768 px with a compact Call, 768 px magenta budget and nav fit measured (§2, §7.16); (G) range prices stored as `{ min, max, unit }` (§7.7); (C) focus rings may reach 5 px into the Lottie margin, tab scroller padding (§5.2, §7.6); (E) desktop hero safe box widened to x 94% after measuring all 12 frames (§4.5, §9, §10.4). Round 3 nits N1 to N5: column 12 peak corrected for the 1200 px cap, `stroke-dashoffset` in the state rules, "See prices" on the menu card, menu card and header wording, logo-mark cap below 1024 px.
@@ -96,8 +96,9 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 
 | Kind | Where | Why |
 |---|---|---|
-| Palette colours, fonts, `--text-*`, `--radius-*`, `--shadow-*`, `--ease-*`, `--container-content`, and the fluid `clamp()` spacing tokens (`--spacing-section`, `--spacing-gutter`, `--spacing-lane`) | `@theme` | Tailwind namespaces; one value for every width (fluid values are a single `clamp()`) |
+| Palette colours, `--text-*`, `--radius-*`, `--shadow-*`, `--ease-*`, `--container-content`, and the fluid `clamp()` spacing tokens (`--spacing-section`, `--spacing-gutter`, `--spacing-lane`) | `@theme` | Tailwind namespaces; one value for every width (fluid values are a single `clamp()`) |
 | Semantic colour roles (§1.3) | plain custom properties on `:root` and `[data-surface="plum"]`, registered with `@theme inline` | So utilities read the scoped value inside the plum section |
+| Font tokens (`--font-display`, `--font-body`, §4) | `@theme inline` | They reference the `next/font` variables (`--font-bodoni`, `--font-figtree`) set on `<html>`, so they must resolve where used (Next 16 font guide) |
 | Values that change at a breakpoint (`--header-h`, `--bottombar-h`) | `:root` with media queries (Tech §3) | `@theme` values cannot change per breakpoint |
 | Non-namespace tokens (`--duration-*`, `--stagger`, `--reveal-distance`, `--opacity-marble`) | `:root` | Tailwind has no namespace for them; use as `duration-(--duration-reveal)` |
 
@@ -156,8 +157,21 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
   --color-disabled-fg-outline: var(--disabled-fg-outline);
   --color-disabled-border: var(--disabled-border);
   /* ...one line per semantic role */
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  [data-surface="plum"] {
+    background-color: var(--page);
+    color: var(--fg);
+  }
 }
 ```
+
+**Reading semantic roles in hand-written CSS.** Hand-written CSS reads semantic roles with `--theme(--color-x inline)` or the private `--x`, never `var(--color-x)`, which would keep the light value inside `[data-surface="plum"]`. Utilities are already correct; palette tokens may be read with `var()`. (Why: `@theme inline` declares `--color-focus: var(--focus)` on `:root`, and a custom property that references another is computed where it is declared, so `var(--color-focus)` inside the plum scope inherits the resolved light value, magenta-600 at 2.43:1 on plum-950. `--theme(--color-focus inline)` compiles to `var(--focus)`, which resolves per scope. Utilities such as `text-fg`, `bg-page` and `outline-focus` already compile to `var(--x)`.)
+
+**The plum scope paints itself.** `[data-surface="plum"]` sets its own background (`page`) and text colour (`fg`) in the base layer, so a plum section is never ink on plum by accident, even before a component adds a utility.
 
 ---
 
@@ -370,7 +384,7 @@ Constraint that follows: the niche's relative luminance must stay at or below 0.
 
 `subsets: ["latin"]` is required by `next/font` for preloading and covers everything the site prints: €, the en dash in "€1–5", the middle dot "·", and Irish names with fadas (á, é, í, ó, ú).
 
-Tailwind tokens: `--font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;` `--font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;`
+Tailwind tokens (in `@theme inline`, §1.4): `--font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;` `--font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;`
 
 **Rules**
 1. **Bodoni Moda only at 28 px and above**, at every breakpoint. Anything smaller is Figtree. This is why price figures are Figtree (see §4.4).
@@ -692,7 +706,7 @@ Three `<button aria-pressed>` words, Nails, Feet, Lashes, in Bodoni at H3 size, 
 
 ### 7.12 Focus ring
 
-`outline: 2px solid var(--color-focus); outline-offset: 3px;` on `:focus-visible`, for **every** focusable element: buttons, links, tabs, swatches, shape and finish buttons, bundle toggles, accordion summaries, icon buttons. One offset, 3 px. The single exception is the bottom bar, whose cells touch the screen edges, so the ring is drawn inset (`outline-offset: -4px`). Never removed, never replaced by a shadow.
+`outline: 2px solid --theme(--color-focus inline); outline-offset: 3px;` on `:focus-visible`, for **every** focusable element (written with `--theme(... inline)` because it compiles to `var(--focus)`, which follows the plum scope, §1.4): buttons, links, tabs, swatches, shape and finish buttons, bundle toggles, accordion summaries, icon buttons. One offset, 3 px. The single exception is the bottom bar, whose cells touch the screen edges, so the ring is drawn inset (`outline-offset: -4px`). Never removed, never replaced by a shadow.
 
 | Where | Ring | Measured against what it sits on |
 |---|---|---|
