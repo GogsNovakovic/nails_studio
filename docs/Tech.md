@@ -148,6 +148,8 @@ The final values live in `docs/design-system.md` §1 (colour), §4 (type), §5�
 ```
 Responsive values (for example the header height) go in `:root` with media queries, not in `@theme`.
 
+Tailwind scans only the source folders: `@import "tailwindcss" source(none);` followed by `@source` for `app`, `components`, `content` and `lib`, so words in `docs/`, `.claude/` or the README never become CSS. A new source folder must be added there. Tailwind's default colour, radius, shadow (including inset, drop and text shadows), text-size and ease themes are reset to `initial`. Hand-written CSS reads semantic roles with `--theme(--color-x inline)` or the private `--x`, never `var(--color-x)` (DS §1.4). `[data-surface="plum"]` paints its own background and text colour in the base layer.
+
 ### Environment variables
 | Variable | Default | Use |
 |---|---|---|
