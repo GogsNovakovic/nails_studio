@@ -211,20 +211,26 @@ export const finishMaterials = {
  * - cat-eye: the band is 18% of the nail length, angled 20°, and rests 40% from the tip;
  * - french: the smile curve sits at 72% of the nail length, measured from the cuticle.
  */
-export type HandFinish =
-  | { readonly highlightOpacity: number }
-  | {
-      readonly stops: readonly {
-        readonly offset: number;
-        readonly colour: "highlight" | "hex" | "shadow";
-      }[];
-    }
-  | {
-      readonly bandLength: number;
-      readonly bandAngleDeg: number;
-      readonly restFromTip: number;
-    }
-  | { readonly smileFromCuticle: number };
+type HandFinishShapes = {
+  readonly gloss: { readonly highlightOpacity: number };
+  readonly chrome: {
+    readonly stops: readonly {
+      readonly offset: number;
+      readonly colour: "highlight" | "hex" | "shadow";
+    }[];
+  };
+  readonly "cat-eye": {
+    readonly bandLength: number;
+    readonly bandAngleDeg: number;
+    readonly restFromTip: number;
+  };
+  readonly french: { readonly smileFromCuticle: number };
+};
+
+/** One exact recipe shape per finish id; a finish without a shape fails `tsc`. */
+export type HandFinishes = {
+  readonly [F in FinishId]: HandFinishShapes[F];
+};
 
 export const handFinishes = {
   gloss: { highlightOpacity: 0.6 },
@@ -238,4 +244,4 @@ export const handFinishes = {
   },
   "cat-eye": { bandLength: 0.18, bandAngleDeg: 20, restFromTip: 0.4 },
   french: { smileFromCuticle: 0.72 },
-} as const satisfies Record<FinishId, HandFinish>;
+} as const satisfies HandFinishes;

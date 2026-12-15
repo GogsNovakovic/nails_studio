@@ -7,9 +7,10 @@
  *   tokens (`{day}`, `{n}`, `{year}`, …) that `lib/fill.ts` fills (brief §2).
  * - Only real lists (nav items, toggles, day and map names, styleguide
  *   sections) are stored as arrays or records; there the brief's "·" is a
- *   separator, not copy. Meta lines (`services.meta`, `visit.status.*`,
- *   `shadeStudio.summary`, `meta.title*`) keep "·" inside the string, and
- *   T1.4 renders those separators as brief §2 item 5 describes.
+ *   separator, not copy. Meta lines keep "·" inside the string:
+ *   `services.meta`, `visit.status.*` and `shadeStudio.summary` get the T1.4
+ *   helper that renders each "·" as brief §2 item 5 describes; `meta.title*`
+ *   keeps "·" as plain text, because a `<title>` cannot hold `aria-hidden` spans.
  * - Stored elsewhere: price tab labels and the Nails note (`content/prices.ts`),
  *   bundle hints and results (`content/offers.ts`), FAQ items (`content/faq.ts`),
  *   reviews (`content/testimonials.ts`), shade, shape and finish labels
