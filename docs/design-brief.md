@@ -2,6 +2,7 @@
 
 > Status: **v1.1, approved by Goran, 11 Dec 2026.** Owner: design-lead. v1.1 applies the spec-reviewer findings and Goran's decisions of 11 Dec (PRD §10). Copy is final and ships verbatim into `content/`.
 > 12 Dec 2026 (T0.5 picks, Goran, PRD §10; DS v1.4): the header shows the "Nails Studio" signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, no mark; the footer shows the logo badge at 156 px. Updated §3 (header row), §4.1, §4.5 (allowance labels), §4.11 (allowance label), §4.12 (footer logo; the 375 line keeps the 1,200 px² allowance and notes the measured badge). No copy changed; no total changed.
+> 14 Dec 2026 (T1.3, Goran, PRD §10): §2 token table lists `{value}`, `{nn}`, `{ratio}`, `{background}` and `{cs.*}`, and `fill` throws only on an unknown content id or a missing runtime key. No copy changed.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 

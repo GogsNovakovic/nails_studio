@@ -312,7 +312,7 @@ The shade table (§3.2), the per-shade finish values above, `frenchBase` and the
 | `gloss` (default) | Flat `hex` fill, plus one cream-100 highlight stroke at 60% opacity along the nail's long axis (the logo nails' highlight) | Shade's own metalness and roughness, `clearcoat: 1`, `clearcoatRoughness: 0.05` |
 | `chrome` | Linear gradient across the nail: `highlight` 0%, `hex` 35%, `shadow` 70%, `highlight` 100% | `metalness: 1`, `roughness: 0.08`, `clearcoat: 0.6`, colour `hex` |
 | `cat-eye` | `hex` fill plus a soft band in `catEyeBand`, 18% of nail length, angled 20°, following the pointer (static at 40% from the tip without a pointer or with reduced motion) | `metalness: 0.45`, `roughness: 0.30`, `clearcoat: 1`, `sheen: 1`, `sheenColor: catEyeBand` |
-| `french` | Nail in `frenchBase`, tip in `hex` masked by a smile curve at 72% of nail length | Bottle shows `hex` with gloss values (polish in a bottle has no French) |
+| `french` | Nail in `frenchBase`, tip in `hex` masked by a smile curve at 72% of nail length, measured from the cuticle (the tip covers the last 28%; Goran, 15 Dec) | Bottle shows `hex` with gloss values (polish in a bottle has no French) |
 
 `peach-ombre` keeps its cuticle-to-tip gradient under `gloss` and `cat-eye`; under `chrome` it uses the chrome stops; under `french` it behaves like any other shade.
 

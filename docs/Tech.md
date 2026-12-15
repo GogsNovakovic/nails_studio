@@ -54,7 +54,7 @@ nails-studio/
 │  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
 │  └─ ui/                  # Button, Container, Eyebrow, Tabs, Lightbox, PriceRow, Accordion, Swatch, MarbleBg
 ├─ content/
-│  ├─ studio.ts            # name, address, phone, hours, portfolio link (no geo: the address is fictional)
+│  ├─ studio.ts            # name, address, phone, hours, time zone (Europe/Dublin), portfolio link (no geo: the address is fictional)
 │  ├─ prices.ts            # price list by category, with durations (PRD §2.1)
 │  ├─ offers.ts            # bundle rules (nails+feet 10, nails+lashes 10, all three 15)
 │  ├─ gallery.ts           # images + alt + labels (T3.1)
