@@ -54,10 +54,10 @@ nails-studio/
 │  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
 │  └─ ui/                  # Button, Container, Eyebrow, Tabs, Lightbox, PriceRow, Accordion, Swatch, MarbleBg
 ├─ content/
-│  ├─ studio.ts            # name, address, phone, hours, geo, portfolio link
+│  ├─ studio.ts            # name, address, phone, hours, time zone (Europe/Dublin), portfolio link (no geo: the address is fictional)
 │  ├─ prices.ts            # price list by category, with durations (PRD §2.1)
 │  ├─ offers.ts            # bundle rules (nails+feet 10, nails+lashes 10, all three 15)
-│  ├─ gallery.ts           # images + alt + labels
+│  ├─ gallery.ts           # images + alt + labels (T3.1)
 │  ├─ shades.ts            # polish palette: id, name, hex, metalness, roughness
 │  ├─ faq.ts               # questions and answers
 │  ├─ testimonials.ts      # fictional sample reviews
@@ -67,8 +67,9 @@ nails-studio/
 │  ├─ hours.ts             # isOpenNow(), nextOpening() in Europe/Dublin
 │  ├─ bundle.ts            # getDiscount(selection) → 0 | 10 | 15 + hint
 │  ├─ look.ts              # parseLook(searchParams), serializeLook(look)
-│  ├─ links.ts             # tel:
-│  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, …) from a passed map; unknown token throws. Derived ids ("From" price, shortest/longest time) come from tested selector functions in the same file, applied before filling
+│  ├─ links.ts             # tel: (T1.5)
+│  ├─ price.ts             # formatPrice(): €25, €1–5 per finger; the shared price formatter (DS §7.7), used by fill and PriceRow (T1.4)
+│  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, {value}, {cs.*}, …) from a passed map; token names may contain dots; it throws when a content id is unknown or a runtime key is missing from the map. Derived ids ("From" price, shortest/longest time) come from tested selector functions in the same file, applied before filling
 │  └─ schema.ts            # NailSalon + FAQPage JSON-LD from content/
 ├─ public/
 │  ├─ images/              # optimised output of the images script
@@ -152,7 +153,7 @@ The final values live in `docs/design-system.md` §1 (colour), §4 (type), §5�
 ```
 Responsive values (for example the header height) go in `:root` with media queries, not in `@theme`.
 
-Tailwind scans only the source folders: `@import "tailwindcss" source(none);` followed by `@source` for `app`, `components`, `content` and `lib`, so words in `docs/`, `.claude/` or the README never become CSS. A new source folder must be added there. Tailwind's default colour, radius, shadow (including inset, drop and text shadows), text-size and ease themes are reset to `initial`. Hand-written CSS reads semantic roles with `--theme(--color-x inline)` or the private `--x`, never `var(--color-x)` (DS §1.4). `[data-surface="plum"]` paints its own background and text colour in the base layer.
+Tailwind scans only the folders that hold class names: `@import "tailwindcss" source(none);` followed by `@source` for `app` and `components`, and `@source not` for `components/icons` (icons carry no Tailwind classes, Tech §5). `content/` and `lib/` are not scanned, because they never hold class names and their words ("fixed", "grid", "ring", "hidden") would become unused CSS. Words in `docs/`, `.claude/` or the README never become CSS either. A new folder with class names must be added there. Tailwind's default colour, radius, shadow (including inset, drop and text shadows), text-size and ease themes are reset to `initial`. Hand-written CSS reads semantic roles with `--theme(--color-x inline)` or the private `--x`, never `var(--color-x)` (DS §1.4). `[data-surface="plum"]` paints its own background and text colour in the base layer.
 
 ### Environment variables
 | Variable | Default | Use |
@@ -176,7 +177,7 @@ Tailwind scans only the source folders: `@import "tailwindcss" source(none);` fo
 
 - `viewBox="0 0 48 48"`, `stroke="currentColor"`, `stroke-width="1.25"`, `stroke-linecap="round"`, `fill="none"`, `vector-effect="non-scaling-stroke"`.
 - Draw on entry: `pathLength="1"` + `stroke-dasharray: 1; stroke-dashoffset: 1 → 0` via a class that `DrawOnView` adds.
-- Hover / focus / tap micro-motions in CSS (`group-hover`, `group-focus-visible`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only.
+- Hover / focus / tap micro-motions in hand-written CSS keyed on `data-icon` / `data-part` and the interactive parent's `:hover` / `:focus-visible` / `:active` (the parent carries Tailwind `group`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only. No Tailwind classes inside `components/icons`: Tailwind does not scan it (§3), so they would generate no CSS.
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
 
 ## 6. Shade studio
@@ -198,7 +199,7 @@ Tailwind scans only the source folders: `@import "tailwindcss" source(none);` fo
 - Works without WebGL and renders on the server with the default colour.
 
 ### Polish palette
-10 shades inspired by the references: Blush Nude, Magenta (brand), Cherry, Teal Cat-eye, Midnight Black, Chrome Silver, Neon Pink, Peach Ombre, Lilac French, Sky French. Exact hex values in `docs/design-system.md` and `content/shades.ts`. The `Swatch` component is shared by Shade studio and `/styleguide`.
+10 shades inspired by the references: Blush nude, Magenta (brand), Cherry, Teal cat-eye, Midnight black, Chrome silver, Neon pink, Peach ombre, Lilac French, Sky French (sentence case, as in DS §3.2 and brief §5.4). Exact hex values in `docs/design-system.md` and `content/shades.ts`. The `Swatch` component is shared by Shade studio and `/styleguide`.
 
 ### Interactive 3D bottle
 - **Model:** procedural, no external `.glb`. It **matches the hero video bottle**: square glass body with rounded vertical edges (`RoundedBox` or an extruded rounded rectangle), short threaded neck (stacked thin tori or a lathe profile), tall cylindrical blush-pink cap. Polish inside as a slightly smaller rounded box. Reference frames: `public/video/hero-desktop-poster.jpg`.

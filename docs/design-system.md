@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
 > Status: **v1.5, approved by Goran, 14 Dec 2026.** Owner: design-lead. Date: 14 Dec 2026.
+> 15 Dec addendum (Goran, PRD §10, T1.3 review): §3.3 French smile at 72% of nail length is measured from the cuticle.
 > v1.5 changelog (Goran, PRD §10, 13 Dec, point 1): the disabled split is named as three semantic roles, `--color-disabled-fg`, `--color-disabled-fg-outline` and `--color-disabled-border` (§1.3, §1.4, §7); no colour, contrast or budget changes; §7.12 focus rule and §1.4 role-reading rule corrected for the plum scope, font tokens in `@theme inline`, plum scope paints itself (PRD §10, 14 Dec).
 > v1.4 changelog (T0.5 picks, Goran, PRD §10, 12 Dec): the logo roles are the "Nails Studio" signature in Great Vibes ("Nails" magenta-600, "Studio" stone-500) and the badge with magenta-600 nails and brush and a cap-400 polish swoosh (§1.1); the allowed-magenta list gains the badge nails and brush, and the header allowance rows become the header wordmark with measured values (§2); the header shows the signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, with no mark, and the 768 px fit is re-checked (§7.16); the T0.5 constraints become measured facts plus render caps (§12). No total changes.
 > v1.3 changelog (from the T0.4 brief review, approved by Goran): one magenta-budget basis, the area above the bottom bar on phones, with the 375 px numbers restated (§2); P2 no magenta button in the Offers band, no magenta Call in Visit below 768 px, compact icon-free Call on the mobile 404 (§2, §12); P3 the Lottie holds at most 700 px² of magenta at any scroll position below 768 px (§12); P4 the Lottie layer is clipped out of the plum section, so no magenta is drawn on plum (§2, §8.3).
@@ -312,7 +313,7 @@ The shade table (§3.2), the per-shade finish values above, `frenchBase` and the
 | `gloss` (default) | Flat `hex` fill, plus one cream-100 highlight stroke at 60% opacity along the nail's long axis (the logo nails' highlight) | Shade's own metalness and roughness, `clearcoat: 1`, `clearcoatRoughness: 0.05` |
 | `chrome` | Linear gradient across the nail: `highlight` 0%, `hex` 35%, `shadow` 70%, `highlight` 100% | `metalness: 1`, `roughness: 0.08`, `clearcoat: 0.6`, colour `hex` |
 | `cat-eye` | `hex` fill plus a soft band in `catEyeBand`, 18% of nail length, angled 20°, following the pointer (static at 40% from the tip without a pointer or with reduced motion) | `metalness: 0.45`, `roughness: 0.30`, `clearcoat: 1`, `sheen: 1`, `sheenColor: catEyeBand` |
-| `french` | Nail in `frenchBase`, tip in `hex` masked by a smile curve at 72% of nail length | Bottle shows `hex` with gloss values (polish in a bottle has no French) |
+| `french` | Nail in `frenchBase`, tip in `hex` masked by a smile curve at 72% of nail length, measured from the cuticle (the tip covers the last 28%; Goran, 15 Dec) | Bottle shows `hex` with gloss values (polish in a bottle has no French) |
 
 `peach-ombre` keeps its cuticle-to-tip gradient under `gloss` and `cat-eye`; under `chrome` it uses the chrome stops; under `french` it behaves like any other shade.
 
