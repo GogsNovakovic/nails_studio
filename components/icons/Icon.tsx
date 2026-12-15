@@ -7,13 +7,22 @@ import type { CSSProperties, ReactNode } from "react";
  * Components and can also be imported by a client component (they then ship in
  * that component's chunk, so import them by file path, never through a barrel).
  *
- * Size: set the CSS variable `--icon` in px on the icon or an ancestor, for
- * example `className="[--icon:32] lg:[--icon:48]"`. Never use `size-*`: width,
- * height and stroke width all come from `--icon`, so the line stays 1.25 px at
- * every size without `vector-effect` (which breaks `pathLength` draw-on).
+ * Size: set the custom property `--icon` on the icon or an ancestor to a unitless
+ * number, the size in CSS px (32, never 32px: a unit breaks the calc below), for
+ * example with a Tailwind arbitrary property and breakpoint variants. Never use
+ * `size-*`: width, height and stroke width all come from `--icon`, so the line stays
+ * 1.25 px at every size without `vector-effect` (which breaks `pathLength` draw-on).
  *
- * Rest state: every icon is fully drawn. T4.1 adds draw-on and micro-motion in
- * CSS, keyed on `data-animated` and the `data-part` groups below.
+ * One stroke per path: every `IconPath` is a single subpath (one M). Browsers restart
+ * the dash pattern at each subpath, so only then does `stroke-dashoffset` 0.5 draw
+ * exactly half a path, and the per-path stagger follows the pen order (document order).
+ *
+ * Rest state: every icon is fully drawn, in the static HTML, for no-JS and reduced
+ * motion. Contract for T4.1: the hidden draw-on state (dasharray and dashoffset) goes
+ * only on a class that DrawOnView adds after hydration, inside
+ * `@media (prefers-reduced-motion: no-preference)`. Never key it on `data-animated`:
+ * that attribute is already in the static HTML, so it would hide icons without JS.
+ * Transform lengths on the `data-part` groups are viewBox units (1 unit = --icon/48 px).
  */
 
 export type IconProps = {

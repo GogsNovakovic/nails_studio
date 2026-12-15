@@ -1,13 +1,15 @@
 import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 
 /**
- * Phone (every Call). Micro-motion (T4.1): the handset rocks ±8° about its centre.
+ * Phone (every Call). The handset is drawn centred on (24, 24), its bounding-box centre,
+ * so the pivot is the handset's real centre.
+ * Micro-motion (T4.1): the handset rocks ±8° about its centre.
  */
 export function Phone(props: IconProps) {
   return (
     <IconBase name="phone" {...props}>
       <IconPart name="handset" origin={[24, 24]}>
-        <IconPath d="M12.03 12.17C22.12 7.84 40.16 25.88 35.83 35.97L32.65 40.73Q31.43 42.39 30.06 41.02L26.09 37.05Q25.01 35.97 26.09 34.89L28.26 32.73C27.39 27.1 20.9 20.61 15.27 19.74L13.11 21.91Q12.03 22.99 10.95 21.91L6.98 17.94Q5.61 16.57 7.27 15.35Z" />
+        <IconPath d="M14.6 9.6C24.7 5.27 42.74 23.31 38.41 33.39L35.22 38.16Q34 39.82 32.64 38.45L28.67 34.47Q27.59 33.39 28.67 32.32L30.84 30.15C29.97 24.53 23.48 18.04 17.85 17.17L15.68 19.34Q14.6 20.42 13.52 19.34L9.56 15.37Q8.18 14 9.84 12.78Z" />
       </IconPart>
     </IconBase>
   );

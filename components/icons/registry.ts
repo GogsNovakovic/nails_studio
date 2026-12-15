@@ -30,7 +30,10 @@ export type IconEntry = {
   Component: ComponentType<IconProps>;
   /** `data-part` groups, in document order. */
   parts: readonly string[];
-  /** Path budget ("as few paths as possible"). */
+  /**
+   * Number of `<path>`s, one stroke (one subpath) each: the length of the draw-on
+   * sequence (80 ms stagger per path). Upper bound for the PolishBottle poses.
+   */
   maxPaths: number;
 };
 
@@ -40,43 +43,43 @@ export const ICONS: readonly IconEntry[] = [
     name: "lash",
     Component: Lash,
     parts: ["eyelid"],
-    maxPaths: 2,
+    maxPaths: 7,
   },
   {
     label: "PolishBottle",
     name: "polish-bottle",
     Component: PolishBottle,
     parts: ["bottle", "drip"],
-    maxPaths: 2,
+    maxPaths: 4,
   },
   {
     label: "Hand",
     name: "hand",
     Component: Hand,
     parts: ["fingers"],
-    maxPaths: 2,
+    maxPaths: 6,
   },
   {
     label: "Foot",
     name: "foot",
     Component: Foot,
     parts: ["toes"],
-    maxPaths: 2,
+    maxPaths: 3,
   },
-  { label: "Wax", name: "wax", Component: Wax, parts: ["strip"], maxPaths: 2 },
+  { label: "Wax", name: "wax", Component: Wax, parts: ["strip"], maxPaths: 5 },
   {
     label: "Clock",
     name: "clock",
     Component: Clock,
     parts: ["minute"],
-    maxPaths: 2,
+    maxPaths: 3,
   },
   {
     label: "Pin",
     name: "pin",
     Component: Pin,
     parts: ["pin", "ground"],
-    maxPaths: 2,
+    maxPaths: 3,
   },
   {
     label: "Phone",
@@ -85,7 +88,7 @@ export const ICONS: readonly IconEntry[] = [
     parts: ["handset"],
     maxPaths: 1,
   },
-  { label: "Gift", name: "gift", Component: Gift, parts: ["lid"], maxPaths: 2 },
+  { label: "Gift", name: "gift", Component: Gift, parts: ["lid"], maxPaths: 3 },
   {
     label: "Sparkle",
     name: "sparkle",
@@ -101,7 +104,7 @@ export const ICONS: readonly IconEntry[] = [
     maxPaths: 1,
   },
   { label: "Play", name: "play", Component: Play, parts: [], maxPaths: 1 },
-  { label: "Pause", name: "pause", Component: Pause, parts: [], maxPaths: 1 },
+  { label: "Pause", name: "pause", Component: Pause, parts: [], maxPaths: 2 },
   {
     label: "Almond",
     name: "almond",

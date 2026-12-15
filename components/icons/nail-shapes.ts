@@ -12,9 +12,11 @@
  *   starts at the tip ("redraws tip first", DS §7.9).
  *
  * Placing a nail on a finger: `translate(fingertip) rotate(angle) scale(k)
- * translate(-24, -43)` puts the cuticle on the fingertip anchor. A scaled copy
- * also scales its stroke, so NailHand either compensates `stroke-width` (1.25 / k)
- * or, since it does not use `pathLength` draw-on, sets `vector-effect`.
+ * translate(-24, -43)` puts the cuticle on the fingertip anchor. A scaled copy also
+ * scales its stroke, so NailHand sets `vector-effect="non-scaling-stroke"` on its nail
+ * paths. That is safe there because NailHand has no `pathLength` draw-on; the icons
+ * themselves never use `vector-effect` (Tech §5).
+ * The Hand icon bakes scaled copies of `almond`: regenerate them if it changes.
  *
  * Ids are a literal union until T1.3's shape type lands (Goran, 14 Dec, G8); the
  * module that merges second adds `satisfies Record<ShapeId, string>`.
