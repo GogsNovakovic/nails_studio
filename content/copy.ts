@@ -5,15 +5,16 @@
  * - No price, time, percentage or phone number is typed into a sentence; copy
  *   uses tokens (`{price:id}`, `{time:id}`, `{offer:id}`, `{phone}`) and runtime
  *   tokens (`{day}`, `{n}`, `{year}`, …) that `lib/fill.ts` fills (brief §2).
- * - Where the brief separates a list with "·", it is stored as an array or
- *   record; the dot is a separator, not copy.
+ * - Only real lists (nav items, toggles, day and map names, styleguide
+ *   sections) are stored as arrays or records; there the brief's "·" is a
+ *   separator, not copy. Meta lines (`services.meta`, `visit.status.*`,
+ *   `shadeStudio.summary`, `meta.title*`) keep "·" inside the string, and
+ *   T1.4 renders those separators as brief §2 item 5 describes.
  * - Stored elsewhere: price tab labels and the Nails note (`content/prices.ts`),
  *   bundle hints and results (`content/offers.ts`), FAQ items (`content/faq.ts`),
  *   reviews (`content/testimonials.ts`), shade, shape and finish labels
  *   (`content/shades.ts`).
  */
-
-import { studio } from "./studio";
 
 /** A heading with its one italic word (brief §2 item 2, DS §4.2). */
 export type ItalicText = { readonly text: string; readonly italic: string };
@@ -56,7 +57,7 @@ type SectionLink = { readonly label: string; readonly section: SectionId };
 
 const callStudio = {
   text: "Call",
-  hiddenSuffix: ` ${studio.name}`,
+  hiddenSuffix: " Nails Studio",
 } as const satisfies CallLabel;
 
 const headerNav = [
@@ -261,7 +262,7 @@ export const copy = {
       sea: "Irish Sea",
       harbour: "Harbour",
       railway: "Railway",
-      studio: studio.name,
+      studio: "Nails Studio",
     },
     mapCaption: "Map drawn for this concept. The address is fictional.",
   },

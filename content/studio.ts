@@ -24,6 +24,7 @@ export type HoursGroup =
   | {
       readonly id: HoursGroupId;
       readonly days: readonly Weekday[];
+      readonly closed: false;
       readonly open: ClockTime;
       readonly close: ClockTime;
     }
@@ -59,16 +60,24 @@ export const studio = {
     {
       id: "monWed",
       days: ["monday", "tuesday", "wednesday"],
+      closed: false,
       open: "10:00",
       close: "18:00",
     },
     {
       id: "thuFri",
       days: ["thursday", "friday"],
+      closed: false,
       open: "10:00",
       close: "19:00",
     },
-    { id: "sat", days: ["saturday"], open: "10:00", close: "18:00" },
+    {
+      id: "sat",
+      days: ["saturday"],
+      closed: false,
+      open: "10:00",
+      close: "18:00",
+    },
     { id: "sun", days: ["sunday"], closed: true },
   ],
   portfolioUrl: "TODO(link)",
