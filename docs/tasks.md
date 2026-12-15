@@ -21,8 +21,8 @@
 - [x] **T1.1** [FE] Project config on the existing Next.js 16 app (already created): `output: "export"`, scripts (`typecheck`, `test`, `preview` with `serve`), Prettier, CI workflow · *Tech §3, §10*
   Done when: CI is green on an empty page and `out/` is generated.
 - [x] **T1.2** [FE] Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
-- [~] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
-- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (copy tokens, P1, Tech §2), `lib/price.ts` (shared price formatter, DS §7.7) with tests; also a tested time parser for the `"45 min"` / `"+10 min"` strings (add-ons start with "+"), a way to put the `tel:` link inside the filled `faq.more` sentence, and a tested helper that renders the "·" separators of `services.meta`, `visit.status.*` and `shadeStudio.summary` per brief §2 item 5 (dot `aria-hidden`, hidden comma) · *F4.4, F6.4, F10.8*
+- [x] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
+- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (copy tokens, P1, Tech §2), `lib/price.ts` (shared price formatter, DS §7.7) with tests; also a tested time parser for the `"45 min"` / `"+10 min"` strings (add-ons start with "+"), a way to put the `tel:` link inside the filled `faq.more` sentence, and a tested helper that splits the "·" separators of `services.meta`, `visit.status.*` and `shadeStudio.summary` per brief §2 item 5 (dot `aria-hidden`, hidden comma; the markup with classes lives in `components/`, because `lib/` is not scanned by Tailwind) · *F4.4, F6.4, F10.8*
 - [ ] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link, `lib/links.ts` (`tel:`); the portfolio link is left out while `studio.portfolioUrl` is `TODO(link)` · *F1.3, F2.1, N3*
 
 ## Phase 2: Sections (static, no animation)

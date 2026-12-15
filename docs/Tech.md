@@ -177,7 +177,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 
 - `viewBox="0 0 48 48"`, `stroke="currentColor"`, `stroke-width="1.25"`, `stroke-linecap="round"`, `fill="none"`, `vector-effect="non-scaling-stroke"`.
 - Draw on entry: `pathLength="1"` + `stroke-dasharray: 1; stroke-dashoffset: 1 → 0` via a class that `DrawOnView` adds.
-- Hover / focus / tap micro-motions in CSS (`group-hover`, `group-focus-visible`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only.
+- Hover / focus / tap micro-motions in hand-written CSS keyed on `data-icon` / `data-part` and the interactive parent's `:hover` / `:focus-visible` / `:active` (the parent carries Tailwind `group`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only. No Tailwind classes inside `components/icons`: Tailwind does not scan it (§3), so they would generate no CSS.
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
 
 ## 6. Shade studio
