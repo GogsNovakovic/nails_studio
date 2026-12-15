@@ -58,7 +58,7 @@ pnpm video        # encode hero video
 - `components/three/`: 3D only.
 - `components/icons/`: custom SVG icons as React components.
 - `components/motion/`: `ScrollLottie`, `Reveal`, `DrawOnView`.
-- `lib/`: pure functions (`hours.ts`, `bundle.ts`, `look.ts`, `schema.ts`, `links.ts`, `fill.ts`) with unit tests.
+- `lib/`: pure functions (`hours.ts`, `bundle.ts`, `look.ts`, `schema.ts`, `links.ts`, `fill.ts`, `price.ts`) with unit tests.
 
 ## Hard rules
 

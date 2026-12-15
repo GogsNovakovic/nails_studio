@@ -1,12 +1,13 @@
 /*
- * Tailwind scans only the source folders, so words in docs/, .claude/ or the
- * README never become CSS (Tech §3; PRD §10, 14 Dec, point A).
+ * Tailwind scans only the folders that hold class names. content/ and lib/
+ * never do, and their words ("fixed", "grid", "ring", "hidden") would become
+ * unused CSS; icons carry no Tailwind classes either. Words in docs/, .claude/
+ * or the README never become CSS (Tech §3; PRD §10, 15 Dec).
  */
 @import "tailwindcss" source(none);
 @source "../app";
 @source "../components";
-@source "../content";
-@source "../lib";
+@source not "../components/icons";
 
 /*
  * Design tokens, copied 1:1 from docs/design-system.md v1.5

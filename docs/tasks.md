@@ -21,9 +21,9 @@
 - [x] **T1.1** [FE] Project config on the existing Next.js 16 app (already created): `output: "export"`, scripts (`typecheck`, `test`, `preview` with `serve`), Prettier, CI workflow · *Tech §3, §10*
   Done when: CI is green on an empty page and `out/` is generated.
 - [x] **T1.2** [FE] Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
-- [ ] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
-- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (copy tokens, P1, Tech §2) with tests · *F4.4, F6.4, F10.8*
-- [ ] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link · *F1.3, F2.1, N3*
+- [x] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
+- [ ] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (copy tokens, P1, Tech §2), `lib/price.ts` (shared price formatter, DS §7.7) with tests; also a tested time parser for the `"45 min"` / `"+10 min"` strings (add-ons start with "+"), a way to put the `tel:` link inside the filled `faq.more` sentence, and a tested helper that splits the "·" separators of `services.meta`, `visit.status.*` and `shadeStudio.summary` per brief §2 item 5 (dot `aria-hidden`, hidden comma; the markup with classes lives in `components/`, because `lib/` is not scanned by Tailwind) · *F4.4, F6.4, F10.8*
+- [ ] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link, `lib/links.ts` (`tel:`); the portfolio link is left out while `studio.portfolioUrl` is `TODO(link)` · *F1.3, F2.1, N3*
 
 ## Phase 2: Sections (static, no animation)
 
@@ -31,7 +31,7 @@
 - [ ] **T2.2** [FE] Services with icons (static) · *F3.3*
 - [ ] **T2.3** [FE] Prices with ARIA tabs and durations · *F3.1–F3.4*
 - [ ] **T2.4** [FE] Offers / Build your bundle · *F4.1–F4.5*
-- [ ] **T2.5** [FE] Gallery + lightbox · *F5.1–F5.4*
+- [ ] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images) · *F5.1–F5.4*
 - [ ] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet) · *F10.1–F10.4, F10.7–F10.9*
 - [ ] **T2.7** [FE] The studio
 - [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
@@ -42,7 +42,7 @@
 
 ## Phase 3: Assets
 
-- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md` · *F5.4, N6*
+- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md`; then `content/gallery.ts` (src, size, alt, labels from brief §5.7) written by FE from DL's image list · *F5.4, N6*
 - [x] **T3.2** Hero video (Dreamina), desktop 16:9 and mobile 9:16, seamless loop, WebM + MP4 in `public/video/` · *N2*
 - [~] **T3.3** [MO] Custom SVG icon set · *AGENTS: SVG icons*
 - [ ] **T3.3b** [MO] Icons Arrow (Services rows, "See prices" leader), Close and Chevron (lightbox), same spec as T3.3 · *AGENTS: SVG icons*

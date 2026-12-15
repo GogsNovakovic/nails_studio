@@ -1,33 +1,38 @@
 # Session handoff
 
-> Written 14 Dec 2026 by the orchestrator session so a fresh session can continue without the chat.
+> Written 15 Dec 2026 by the orchestrator session so a fresh session can continue without the chat.
 > Read this after `AGENTS.md`, `docs/tasks.md` and `docs/agents-playbook.md`. Overwrite it at the next handoff.
 
 ## 1. Where we are
 
-**Phase 0 and T1.1 are merged. T1.2 is done** on `chore/t1.2-tokens`, waiting for Goran to push and open the PR. Next are T1.3 + T1.4 with T3.3 in parallel.
+**Phase 0, T1.1 and T1.2 are merged** (`main` at `8993504`). **T1.3 is done** on `feat/t1.3-content`, waiting for Goran to push and open the PR. **T3.3 (icons) is in its review fix loop** on `feat/t3.3-icons` and merges after T1.3. Next: T1.4, then T1.5.
 
 | Task | Status | Notes |
 |---|---|---|
 | T0.1 to T0.5, T3.2 | `[x]` | Merged to `main` (PRs #1 to #4). Direction A, Menu Card; brief v1.1; logo files in `public/brand/` (§4) |
-| T1.1 | `[x]` | Merged (PR #5, `c778279`). Static export, pnpm 12.29.0, Prettier, CI workflow with SHA-pinned actions; GitHub Actions run green |
-| T1.2 | `[x]` | Tokens in `app/globals.css` from DS **v1.5**, Bodoni Moda + Figtree via `next/font`. QA 9/9 ACs pass (twice); spec-reviewer approved; a11y-perf-auditor no blockers (60 DS §10 contrast pairs recomputed). **Merge only once the PR's GitHub Actions run is green** |
-| All others (T1.3 to T5.5) | `[ ]` | |
+| T1.1 | `[x]` | Merged (PR #5). Static export, pnpm 12.29.0, Prettier, CI workflow with SHA-pinned actions |
+| T1.2 | `[x]` | Merged (PR #6). Tokens in `app/globals.css` from DS v1.5, Bodoni Moda + Figtree via `next/font` |
+| T1.3 | `[x]` | `content/*.ts` with exported types and ids for T1.4. QA PASS (38/38 PRD §2.1 rows, 218 brief cells exact + 18 judged, 0 invented strings, F8.2 mutation test); spec-reviewer APPROVE WITH NITS (all fixed). Also carries the Tailwind `@source` change (PRD §10, 15 Dec): CSS byte-identical to `main`. **Merge only once the PR's GitHub Actions run is green** |
+| T3.3 | `[~]` | 16 icons in `components/icons/`. Review fixes in progress: one subpath per path, Hand fingertips spread, Pin, drip, Phone pivot, comments. Then re-review, `[x]`, handoff on that branch |
+| All others | `[ ]` | |
 
 ## 2. Branches and git
 
 | Branch | Base | State |
 |---|---|---|
-| `main` | | `c778279`, T1.1 merged (PR #5), pushed |
-| `chore/t1.2-tokens` | `main` | `b62b192` spec, `26a8eba` DS v1.5, `c2dd0f9` tokens and fonts, `cf56dd4` review spec, `86a3f2e` DS follow-up, `bc120de` review fixes, then the tasks/handoff commit. **Not pushed** |
+| `main` | | `8993504`, T1.2 merged (PR #6), pushed |
+| `feat/t1.3-content` | `main` | `6fbe546` spec, `fd1d7ea` content, `a9259b4` review spec, `937b75c` content fixes, `c109605` Tailwind spec, `e5078d0` `@source`, then the final nits and this tasks/handoff commit. **Not pushed** |
+| `feat/t3.3-icons` | `main` | `4a77e11` spec, `e7b05c6` icons, `a14ff23` review spec, fixes pending. **Not pushed.** After T1.3 merges: merge `main` into it (conflicts expected in `docs/PRD.md` §10, `docs/tasks.md`, `docs/handoff.md`: keep both sides' entries), re-run CI and confirm the CSS equals `main` |
 
-Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the commands and PR text. Commit only when he asks in that session. `gh` is not installed.
+Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the commands and PR text. `gh` is not installed.
 
-**Worktrees:** builders work in `.claude/worktrees/` (gitignored and ESLint-ignored). The orchestrator's worktree `.claude/worktrees/t1.2-tokens` holds `chore/t1.2-tokens`; remove it (`git worktree remove .claude/worktrees/t1.2-tokens`) once the PR is merged. A stale, locked harness worktree `.claude/worktrees/agent-a22bfcb99d0682f91` still holds the local `chore/t1.1-config` branch (already merged); after restarting Claude Code run `git worktree remove --force --force .claude/worktrees/agent-a22bfcb99d0682f91 && git branch -D chore/t1.1-config worktree-agent-a22bfcb99d0682f91`.
+**Worktrees:** the orchestrator works in `.claude/worktrees/t1.3-content` and `.claude/worktrees/t3.3-icons`; remove each (`git worktree remove …`) once its PR is merged. **Stale folders that could not be deleted (15 Dec):** `.claude/worktrees/agent-a22bfcb99d0682f91` (holds the merged `chore/t1.1-config`), `agent-a4f631c86543c478a` (old T1.2 builder, unborn branch) and `agent-a97e0aa267851cf25` (only `node_modules`). `git worktree remove`, `rm -rf` and even `mv` hang in the kernel (`getattrlistbulk`) on directories inside their `node_modules`; Ctrl-C does not stop them, only `kill -9`. They are harmless (gitignored, not scanned by ESLint or Tailwind). After a Mac restart, from the repo root: `rm -rf .claude/worktrees/agent-a22bfcb99d0682f91 .claude/worktrees/agent-a4f631c86543c478a .claude/worktrees/agent-a97e0aa267851cf25 && git worktree prune && git branch -D chore/t1.1-config worktree-agent-a22bfcb99d0682f91 worktree-agent-a4f631c86543c478a`; if it still hangs, run Disk Utility First Aid.
 
-**Harness quirks (14 Dec):** `frontend-engineer` (and any agent with `isolation: worktree`) always runs in its own new worktree based on `main` and cannot run git in the orchestrator's worktree: tell it to edit files only, then copy its files over, review and commit. Start such agents with the orchestrator's working directory at the repo root; three starts failed with "Could not read the repository git config to neutralize filter drivers" (likely after the cwd had been inside a worktree, possibly a stale harness state; a session restart should clear it). With Goran's one-off permission (14 Dec) the orchestrator wrote the T1.2 review fixes in `globals.css` itself; this is not a standing exception. Chromium for browser checks: playwright-core in the npx cache (`~/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core`) with `executablePath` `~/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`.
+**Harness quirks:** agents with `isolation: worktree` get their own worktree from `main` and cannot use git in the orchestrator's worktree: tell them to edit files only, then copy their files over, review and commit. **A plan-only run leaves the worktree unchanged, so the harness deletes it when the agent stops;** resumed builders then work in a scratch clone or recreate the worktree (T1.3: `scratchpad/t13`; T3.3: `.claude/worktrees/agent-a87b3d984fbdbe95e`, detached). Start agents with the working directory at the repo root. Chromium for browser checks: playwright-core in the npx cache (`~/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core`) with `executablePath` `~/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`; the cached WebKit (2388) does not match that playwright-core (2336). The 5-hour usage limit stopped two checkers mid-run on 14 Dec; resume them with SendMessage after the reset.
 
-**Tooling:** locally pnpm 12.29.0 runs from the nvm Node (`export PATH="$HOME/.nvm/versions/node/v26.14.0/bin:$PATH"`); the old root-owned `/usr/local` corepack cannot run pnpm 12. Verify every branch with the CI sequence in a fresh clone: `pnpm install --frozen-lockfile`, `lint`, `typecheck`, `test`, `build`, `test -f out/index.html`.
+**Tooling:** locally pnpm 12.29.0 runs from the nvm Node (`export PATH="$HOME/.nvm/versions/node/v26.14.0/bin:$PATH"`). Verify every branch with the CI sequence in a fresh clone: `pnpm install --frozen-lockfile`, `lint`, `typecheck`, `test`, `build`, `test -f out/index.html`, plus `format:check`. **Never run pnpm through a symlinked `node_modules`** (it rewrote the clone's links in one QA run). QA's `grep.sh` uses `git ls-files`, so untracked files are skipped silently.
+
+**Reusable checks (scratchpad, not in the repo; port to Vitest in T1.4):** `scratchpad/checks/run-all.sh <repo>` (builder) and `scratchpad/qa-t13/run-qa.sh <repo>` (QA) for content; `scratchpad/icons/check.mjs` and `scratchpad/qa-t33/` for icons. The scratchpad is `/private/tmp/claude-501/s/387418674701/scratchpad/` and is cleared by a reboot: the lists of checks to port are in the QA reports summarised in §7.
 
 ## 3. Decisions from these sessions (all in PRD §10)
 
@@ -38,7 +43,12 @@ Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the 
 - 12 Dec: `prettier` approved as a dev dependency; `<html lang="en">` replaces `en-IE` (copy stays Irish/British English).
 - 12 Dec: T1.1 review: ESLint ignores `.claude/**` and `assets-src/**`; `.claude/worktrees/` gitignored; CI actions pinned to commit SHAs (checkout v7.0.1, pnpm/action-setup v6.1.1, setup-node v7.2.0) with `persist-credentials: false`; `format:check` stays out of CI until T1.2 leaves the tree formatted; no Dependabot in T1.1.
 - 13 Dec: T1.2 plan: DS v1.5 names three disabled roles (`disabled-fg`, `disabled-fg-outline`, `disabled-border`); "(not used)" plum roles live on `:root` only, `--contour` on plum only; Tailwind default colour, radius, shadow, text-size and ease themes removed; global `:focus-visible` ring in T1.2; create-next-app classes removed (incl. `antialiased`); metadata stays until T5.2; `/styleguide` comes in T5.1 and the AGENTS "appears on /styleguide right away" rule applies from T5.1 on.
-- 14 Dec: T1.2 review: Tailwind scans only `app`, `components`, `content`, `lib` (`source(none)` + `@source`; a new source folder must be added there); `[data-surface="plum"]` paints its own background and text; hand-written CSS reads roles with `--theme(--color-x inline)` or `--x`, **never `var(--color-x)`** (it would keep the light value inside plum, DS §1.4, §7.12); font tokens in `@theme inline`; inset, drop and text shadows also removed.
+- 14 Dec: T1.2 review: Tailwind source list (since 15 Dec only `app` and `components`, `components/icons` excluded, see below); `[data-surface="plum"]` paints its own background and text; hand-written CSS reads roles with `--theme(--color-x inline)` or `--x`, **never `var(--color-x)`** (it would keep the light value inside plum, DS §1.4, §7.12); font tokens in `@theme inline`; inset, drop and text shadows also removed.
+- 14 Dec: T1.3 plan: `lib/price.ts` (shared price formatter) is T1.4; no geo in `studio.ts`; `content/gallery.ts` moves to T3.1 (written by FE from DL's image list); `lib/links.ts` is T1.5; `fill` throws only on an unknown content id or a missing runtime key, token names may contain dots, brief §2 lists `{value}` `{nn}` `{ratio}` `{background}` `{cs.*}`; `SectionId` union with numbers 01 to 09 in `content/copy.ts`; shade names sentence case; times stay DS strings; portfolio `TODO(link)`.
+- 14 Dec: T3.3 plan: icons drop `vector-effect` (it breaks `pathLength` draw-on at every size but 48 px); size via unitless `--icon`, `stroke-width` = 60 / `--icon`; `animated` defaults true; icons fully drawn at rest with `data-part` hooks; new task T3.3b (Arrow, Close, Chevron); `PolishBottle` `tipped`; 3D component renamed `PolishBottleModel`; Play/Pause no micro-motion; no icon barrel; nail outlines shared with `NailHand` via `components/icons/nail-shapes.ts`.
+- 15 Dec: T1.3 review: T2.5 runs after T3.1; "Nails Studio" written literally in `content/copy.ts` strings (the footer badge `alt` still reads `studio.name`); French smile at 72% measured from the cuticle (`smileFromCuticle`, DS §3.3); `cs.results.rows` stays 11 entries (revisit in T5.5); T1.4 also delivers the time parser, the `tel:` link inside `faq.more` and the "·" separator helper; T1.5 leaves the portfolio link out while it is `TODO(link)`.
+- 15 Dec: Tailwind scans only `app` and `components`, with `@source not "../components/icons"`; `content/` and `lib/` are not scanned (their words became unused utilities). A `lib/` helper must not emit class names; markup with classes lives in `components/`. Icons carry no Tailwind classes; their motion CSS is hand-written on `data-icon` / `data-part` (Tech §3, §5).
+- 15 Dec: T3.3 review: every icon `<path>` is one continuous stroke (one subpath), so the per-path stagger gives the pen order; Hand fingertips spread for 32 px. T4.1 notes are in Tech §5.
 
 ## 4. The logo (T0.5), in one place
 
@@ -74,7 +84,7 @@ All are in DS §12 unless noted.
 - **T1.5 typography:** Tailwind's default `--font-sans`/`--font-mono` still exist, so `font-sans`/`font-mono` give non-DS stacks; decide in T1.5 whether to reset them. Revisit `antialiased` with real text.
 - **T4.1 motion:** add the `prefers-reduced-motion` override for the `--duration-*` tokens together with the component rules (DS §8.2).
 - **T5.1 styleguide:** Tailwind drops unused theme variables from the output, so the styleguide must reference every token (or use `@theme static`) to show them all (F11.1); demo `contour` inside a plum wrapper only.
-- **T1.3 content:** range prices as `{ min, max, unit }`, formatted by the shared price formatter, no "€" in data (DS §7.7). `faq.lash-time` relies on both Russian Volume sets being 120 min (brief §8 note). Footer badge `alt` uses `studio.name` (brief §4.12).
+- **T1.4 lib:** import types and ids from `content/` (all exported, `as const satisfies`); port the T1.3 QA checks to Vitest (list in QA's T1.3 report: PRD §2.1 parse, brief §5 both ways, tokens, selectors vs brief "Today", F8.2 mutation, `lash-time` guard, format regexes, hours, shades vs DS, hygiene, `measurements` keys) and the T3.3 icon checks (attributes, one subpath per path, parts and pivots, nails, `tipped`, source hygiene, no client import of `registry.ts`). `Duration` accepts "+10 min" as `${number} min` too, so selectors check the leading "+" at runtime. `faq.lash-time` relies on both Russian Volume sets being 120 min. Footer badge `alt` uses `studio.name` (brief §4.12).
 - **T1.5 layout:** header wordmark and footer badge at the render caps in §4 above; header layout per DS §7.16 (anchors from 768 px, 8 px padding and gaps, compact Call; nothing but the wordmark below 768 px, the bottom bar carries Call).
 - **Sections (P2):** see §5.
 - **Hero (brief §4.2, DS §9):** headline "Pick a *colour*, then ring us", two lines at every width 320 to 1440; desktop text inside the safe box x 50 to 94%, lead and links above frame y 70%, headline above y 82%; mobile hero Call compact without icon.
@@ -87,17 +97,17 @@ All are in DS §12 unless noted.
 
 ## 7. Open items and what waits on Goran
 
-- **Waiting on Goran:** push `chore/t1.2-tokens`, open the PR into `main`, wait for the green GitHub Actions run, merge with a merge commit.
-- **Open:** Goran's portfolio URL is `TODO(link)` (`studio.portfolioUrl`, `footer.portfolio`), needed before T1.3 or T5.2 at the latest.
-- **Decided (Goran, 12 Dec):** `lib/fill.ts` (P1) is part of T1.4. It reads content tokens from `content/` (T1.3), so if T1.3 and T1.4 run in parallel, its tests must not depend on T1.3's files landing first; settle this in the T1.4 plan.
+- **Waiting on Goran:** push `feat/t1.3-content`, open the PR into `main`, wait for the green GitHub Actions run, merge with a merge commit. Then T3.3's PR after its fix loop.
+- **Open:** Goran's portfolio URL is `TODO(link)` (`studio.portfolioUrl`, `footer.portfolio`); T1.5 leaves the link out until he supplies it, T5.2 at the latest.
+- **T1.4 plan points:** where `formatPrice` and the "·" helper live (`lib/price.ts`; split in `lib/`, markup in `components/`); how `fill` returns parts for the `tel:` link in `faq.more`; whether `fill` exposes the content selectors.
 - **Watch in T1.5:** the badge hand line is about 1 px at 156 px; check it on a real 1x screen in the footer.
 - **Possible later chores (not scheduled, ask Goran):** Dependabot for `github-actions` to keep the SHA pins current; `@types/node` is `^20` while Node is 26; `.nvmrc` is `26` (major only) while local is 26.14.0; `pnpm preview` could add `NO_UPDATE_CHECK=1` and `-l tcp://localhost:3000`; optional pnpm hardening (`minimumReleaseAge`). When `sharp` arrives (T3.1), allow only it in `pnpm-workspace.yaml` `allowBuilds` if pnpm reports an ignored build.
 - **Optional nit (spec-reviewer):** the DS v1.5 changelog line could split the 14 Dec items into their own "14 Dec addendum" sentence.
-- No unfixed review findings.
+- No unfixed review findings on T1.3. T3.3 findings are being fixed on its branch.
 
 ## 8. Next 3 steps
 
-1. **T1.3 + T1.4 (frontend-engineer) in parallel with T3.3 icons (motion-3d-engineer)**, playbook §4, each in its own worktree: content types and copy verbatim from brief §5 (T1.3); Vitest replacing the `test` placeholder, with `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (T1.4); the hand-drawn icon set (T3.3). Same review loop for each branch.
-   Before T1.3: Goran's portfolio URL (§7) or an agreed `TODO(link)`.
+1. **Merge T1.3, finish T3.3:** Goran merges `feat/t1.3-content`; then `main` is merged into `feat/t3.3-icons`, the T3.3 fixes are re-reviewed (QA, spec-reviewer, a11y-perf-auditor), and its PR follows.
+   **T1.4, frontend-engineer** (after T1.3 merges): Vitest replacing the `test` placeholder, `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts`, `lib/price.ts` and the helpers in tasks.md, with the ported checks (§6).
 2. **T1.5, frontend-engineer:** layout (header, footer with the fictional-brand note, mobile bottom bar, skip link) per §6 above.
 3. **Phase 2 sections from T2.1** (plans need Goran's ok from Phase 2 on), with the T2.1 performance checks in §6.
