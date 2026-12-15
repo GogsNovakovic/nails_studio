@@ -298,7 +298,7 @@ Header and footer as on the home page. Content on porcelain:
 8. Links, tabs, price row (fixed and range), bundle toggle, status label (open and closed), tag
 9. Swatch, shape buttons, finish picker (on a plum plate)
 10. Accordion
-11. Icons: all sixteen at 24, 32 and 48 px, each with a "Replay" button that re-runs its draw-on
+11. Icons: every icon in AGENTS "SVG icons" (nineteen after T3.3b, plus the tipped PolishBottle) at 20, 24, 32 and 48 px, each with a "Replay" button that re-runs its draw-on
 12. Motion tokens
 
 ### 4.16 `/case-study` (F14.1 to F14.3)

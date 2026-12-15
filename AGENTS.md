@@ -85,8 +85,8 @@ pnpm video        # encode hero video
 ## SVG icons
 
 - Draw them yourself, by hand. Do not copy from libraries.
-- `viewBox="0 0 48 48"`, `fill="none"`, `stroke="currentColor"`, `stroke-linecap="round"`, `stroke-linejoin="round"`. **No `vector-effect`:** with `pathLength="1"` it makes the draw-on wrong at every size but 48 px (measured, 14 Dec). The rendered size comes from the CSS variable `--icon` (px, default 24, set with e.g. `[--icon:32]`, never `size-*`), and `stroke-width` is `60 / --icon` in viewBox units, so the line is 1.25 px at every size.
-- As few paths as possible, elegant curves, optically balanced at 24, 32 and 48 px.
+- `viewBox="0 0 48 48"`, `fill="none"`, `stroke="currentColor"`, `stroke-linecap="round"`, `stroke-linejoin="round"`. **No `vector-effect`:** with `pathLength="1"` it makes the draw-on wrong at every size but 48 px (measured, 14 Dec). The rendered size comes from the CSS variable `--icon` (a unitless number of px, default 24, set with e.g. `[--icon:32]`, never `[--icon:32px]` and never `size-*`), and `stroke-width` is `60 / --icon` in viewBox units, so the line is 1.25 px at every size.
+- Every `<path>` is one continuous stroke (a single subpath), so the per-path draw-on and its stagger are correct; as few strokes as possible, elegant curves, optically balanced at 20, 24, 32 and 48 px.
 - Every icon accepts `className` and `animated?: boolean`.
 - **Interaction (required wherever there is a graphic):**
   - on entering the viewport: the line draws itself (`pathLength="1"`, `stroke-dashoffset` 1 → 0, `--duration-draw` 800 ms, `--ease-pen`, 80 ms stagger per path in document order, DS §8.1);

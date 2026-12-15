@@ -766,9 +766,9 @@ Scrim plum-950 at 96% opacity (composite measured as `#321D28`), image centred w
 ### 8.1 Icon spec (from AGENTS.md, restated)
 
 - `viewBox="0 0 48 48"`, `fill="none"`, `stroke="currentColor"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, no `vector-effect`; the line stays 1.25 px at every size through the `--icon` size variable (`stroke-width` = 60 / `--icon`, Tech §5; Goran, 14 Dec).
-- Drawn by hand, as few paths as possible, optically balanced at 24, 32 and 48 px. Every icon takes `className` and `animated?: boolean`.
+- Drawn by hand, every `<path>` one continuous stroke (one subpath), as few strokes as possible, optically balanced at 20, 24, 32 and 48 px. Every icon takes `className` and `animated?: boolean`.
 - Colour: `--color-fg` (ink-900 on light, cream-100 on plum), porcelain-50 inside a magenta button. Icons are never magenta on their own.
-- Draw-on: `pathLength="1"`, `stroke-dashoffset` 1 to 0, `--duration-draw`, `--ease-pen`, 80 ms stagger.
+- Draw-on: `pathLength="1"`, `stroke-dashoffset` 1 to 0, `--duration-draw`, `--ease-pen`, 80 ms stagger per path in document order.
 - Micro-motion on hover, focus-visible and tap: one meaningful motion per icon (lash blinks, bottle tilts and drips, brush strokes, clock hand moves, pin hops, phone rocks), `transform`, `opacity` or `stroke-dashoffset` only, at most 400 ms.
 - Set: Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines (Almond, Coffin, Square) for §7.9. Play and Pause have no micro-motion of their own (the swap and the pressed scale are the feedback). T3.3b adds Arrow, Close and Chevron.
 
