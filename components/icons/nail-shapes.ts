@@ -18,17 +18,12 @@
  * themselves never use `vector-effect` (Tech §5).
  * The Hand icon bakes scaled copies of `almond`: regenerate them if it changes.
  *
- * Ids are a literal union until T1.3's shape type lands (Goran, 14 Dec, G8); the
- * module that merges second adds `satisfies Record<ShapeId, string>`.
+ * Ids are `ShapeId` from `content/shades.ts`, so the shape buttons, the URL values and
+ * the outlines share one list (PRD §10, 14 Dec, point 8). Type-only import: no content
+ * code enters the icon modules.
  */
 
-export type NailShapeId = "almond" | "coffin" | "square";
-
-export const NAIL_SHAPE_IDS = [
-  "almond",
-  "coffin",
-  "square",
-] as const satisfies readonly NailShapeId[];
+import type { ShapeId } from "@/content/shades";
 
 export const NAIL_FRAME = {
   viewBox: "0 0 48 48",
@@ -50,11 +45,11 @@ export const NAIL_FILL_STYLE = { fill: "var(--nail-fill, none)" } as const;
 /** From the left wall (15, 37.5) round the cuticle to the right wall (33, 37.5). Shared verbatim. */
 export const NAIL_CUTICLE = "C15 41 19.1 43 24 43C28.9 43 33 41 33 37.5";
 
-export const NAIL_SHAPES: Record<NailShapeId, string> = {
+export const NAIL_SHAPES = {
   /** Tapered oval rising to a soft point. */
   almond: `M24 5C19 10.8 15 21 15 32V37.5${NAIL_CUTICLE}V32C33 21 29 10.8 24 5Z`,
   /** Sides taper to a flat, narrower tip with sharp corners. */
   coffin: `M24 7H19.6C18.2 16.4 15 27 15 37.5${NAIL_CUTICLE}C33 27 29.8 16.4 28.4 7Z`,
   /** Straight sides, flat tip, 1.5 unit corner softening. */
   square: `M24 9H16.5Q15 9 15 10.5V37.5${NAIL_CUTICLE}V10.5Q33 9 31.5 9Z`,
-};
+} as const satisfies Record<ShapeId, string>;

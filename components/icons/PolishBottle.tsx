@@ -5,7 +5,7 @@ import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
  * corners, short neck, tall cap, one glass highlight. Pen order: cap, then neck and body
  * in one stroke, then the highlight.
  * Micro-motion (T4.1): the bottle tilts on its base corner and drips. `drip` is hidden at
- * rest when upright and shown at rest when `tipped` (the 404, Goran, 14 Dec, G5). The
+ * rest when upright and shown at rest when `tipped` (the 404, PRD §10, 14 Dec, point 4). The
  * upright drop sits low and right, so it stays clear of the body at 24 px with the bottle
  * tilted up to 10° (0.42 px clear; 0.6 px at 8°).
  */

@@ -1,7 +1,7 @@
 import { IconBase, IconPath, type IconProps } from "./Icon";
 
 /**
- * Pause (hero video button). No micro-motion of its own (Goran, 14 Dec, G7).
+ * Pause (hero video button). No micro-motion of its own (PRD §10, 14 Dec, point 6).
  * Pen order: left bar, right bar.
  */
 export function Pause(props: IconProps) {

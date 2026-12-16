@@ -2,7 +2,7 @@ import { IconBase, IconPath, type IconProps } from "./Icon";
 
 /**
  * Play (hero video button). No micro-motion of its own: the Play/Pause swap and the
- * button's pressed scale are the feedback (Goran, 14 Dec, G7). Optically centred.
+ * button's pressed scale are the feedback (PRD §10, 14 Dec, point 6). Optically centred.
  */
 export function Play(props: IconProps) {
   return (
