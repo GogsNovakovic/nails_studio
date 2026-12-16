@@ -49,8 +49,8 @@ nails-studio/
 │  ├─ layout/              # Header, MobileActionBar, Footer
 │  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Testimonials, Visit
 │  ├─ shade/               # ShadeProvider, NailHand, ShadePicker, ShapePicker, FinishPicker, LookSummary
-│  ├─ three/               # PolishBottleScene, PolishBottle (procedural model)
-│  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square
+│  ├─ three/               # PolishBottleScene, PolishBottleModel (procedural model)
+│  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square (T3.3); Arrow, Close, Chevron (T3.3b); Icon.tsx base, nail-shapes.ts, registry.ts (styleguide and tests only); no index barrel
 │  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
 │  └─ ui/                  # Button, Container, Eyebrow, Tabs, Lightbox, PriceRow, Accordion, Swatch, MarbleBg
 ├─ content/
@@ -175,8 +175,13 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 
 ## 5. Interactive SVG icons
 
-- `viewBox="0 0 48 48"`, `stroke="currentColor"`, `stroke-width="1.25"`, `stroke-linecap="round"`, `fill="none"`, `vector-effect="non-scaling-stroke"`.
-- Draw on entry: `pathLength="1"` + `stroke-dasharray: 1; stroke-dashoffset: 1 → 0` via a class that `DrawOnView` adds.
+- `viewBox="0 0 48 48"`, `stroke="currentColor"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, `fill="none"`. No `vector-effect`: Chrome then measures the dash pattern in screen space, so `pathLength="1"` draw-on is only right at 48 px. Size is the CSS variable `--icon` (px, default 24); `width`/`height` are `calc(var(--icon) * 1px)` and `stroke-width` is `calc(60px / var(--icon))`, which keeps the line at 1.25 px at every size.
+- `--icon` is unitless (`[--icon:32]`); a unit breaks the `calc` and the icon loses its size.
+- Icons are imported by file path (no barrel), so a client component never pulls the whole set into its chunk. `components/icons/registry.ts` lists the set for `/styleguide` and tests only; it is never imported by a client component.
+- One subpath per `<path>`: with `pathLength="1"` the dash pattern restarts at every `M`, so several subpaths in one path would draw at once and the short ones would finish early. The per-path stagger gives the pen order.
+- Motion notes for T4.1: the hidden state is `stroke-dasharray: 1 2; stroke-dashoffset: 1.001` (with `1`/`1` round caps leave dots), applied only by the class `DrawOnView` adds after hydration and only under `prefers-reduced-motion: no-preference`, never keyed on `data-animated` (it is in the static HTML, so no-JS visitors would see empty icons); transforms inside the SVG are in viewBox units (a 3 px lift at 24 px is 6 units); the Lash blink stops at about `scaleY(0.15)`, not 0, so the lid line never vanishes. Lash, Wax and Hand are used at 32 px and up only (Hand's nails touch below 32 px); Sparkle beside "Your look" is 24 px. The PolishBottle tilt is at most 8° (10° ceiling), so the upright drop stays clear of the body at 24 px. `DrawOnView` removes its draw class once the draw-on ends, so the final frame is the rest render.
+- A T1.4 test guards that no `"use client"` file imports `components/icons/registry.ts` (it would add the whole set, about 2.7 KB gzip).
+- Draw on entry: `pathLength="1"`, `stroke-dashoffset` from the hidden state above to 0 via the class that `DrawOnView` adds and removes when the draw ends.
 - Hover / focus / tap micro-motions in hand-written CSS keyed on `data-icon` / `data-part` and the interactive parent's `:hover` / `:focus-visible` / `:active` (the parent carries Tailwind `group`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only. No Tailwind classes inside `components/icons`: Tailwind does not scan it (§3), so they would generate no CSS.
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
 
@@ -192,7 +197,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - `LookSummary` shows "Teal cat-eye · Almond · Gloss" in an `aria-live="polite"` region and a "Call to book this look" button (`tel:`).
 
 ### SVG hand (`NailHand`)
-- Hand-drawn hand in the style of the logo, thin line; each nail is its own `<path>` with `fill="var(--nail-color)"`.
+- Hand-drawn hand in the style of the logo, thin line; each nail is its own `<path>` with `fill="var(--nail-color)"`, placed from `components/icons/nail-shapes.ts`. NailHand may use `vector-effect="non-scaling-stroke"` to keep its 1.25 px line (DS §3.1) at every width: it has no `pathLength` draw-on, so the icon rule against `vector-effect` does not apply there.
 - Nail shape (almond / coffin / square) is three path variants per nail, swapped with a short crossfade.
 - Finishes as SVG `<defs>`, exact recipes in `docs/design-system.md` §3.3: gloss = shade fill + cream highlight stroke, chrome = multi-stop gradient from the shade's own highlight and shadow stops, cat-eye = shade fill + a light band that follows the pointer, French = `frenchBase` nail with the tip in the shade colour via `mask`.
 - Colour change: CSS variable `--nail-color` with `transition: fill 400ms` and, **at the same time**, a "brush stroke" (a mask that grows from cuticle to tip, 500 ms). They run in parallel so the colour lands within 500 ms (F10.1).
