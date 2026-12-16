@@ -4,6 +4,17 @@ import { priceCategories, priceItems } from "@/content/prices";
 
 import { formatPrice, formatPriceParts, parseDuration } from "./price";
 
+// Vitest's toThrow(errorInstance) checks the class and the exact message.
+// The `got …` part is written out literally, not rebuilt the way price.ts
+// builds it, so a change to how the bad value is printed also fails here.
+const priceError = (got: string) =>
+  new RangeError(
+    `Price must be a non-negative whole number of euros, got ${got}`,
+  );
+
+const durationError = (got: string) =>
+  new SyntaxError(`Duration must look like "45 min" or "+10 min", got ${got}`);
+
 describe("formatPrice", () => {
   test("a fixed price gets the euro sign and no decimals", () => {
     expect(formatPrice(25)).toBe("€25");
@@ -32,21 +43,21 @@ describe("formatPrice", () => {
   });
 
   test.each([
-    ["non-integer", 25.5],
-    ["negative", -1],
-    ["NaN", Number.NaN],
-    ["Infinity", Number.POSITIVE_INFINITY],
-  ])("throws on a %s fixed price", (_label, value) => {
-    expect(() => formatPrice(value)).toThrow(RangeError);
+    ["non-integer", 25.5, "25.5"],
+    ["negative", -1, "-1"],
+    ["NaN", Number.NaN, "NaN"],
+    ["Infinity", Number.POSITIVE_INFINITY, "Infinity"],
+  ])("throws on a %s fixed price", (_label, value, got) => {
+    expect(() => formatPrice(value)).toThrow(priceError(got));
   });
 
   test.each([
-    ["non-integer min", { min: 1.5, max: 5, unit: "per finger" }],
-    ["negative min", { min: -1, max: 5, unit: "per finger" }],
-    ["NaN max", { min: 1, max: Number.NaN, unit: "per finger" }],
-    ["non-integer max", { min: 1, max: 4.99, unit: "per finger" }],
-  ])("throws on a range with a %s", (_label, value) => {
-    expect(() => formatPrice(value)).toThrow(RangeError);
+    ["non-integer min", { min: 1.5, max: 5, unit: "per finger" }, "1.5"],
+    ["negative min", { min: -1, max: 5, unit: "per finger" }, "-1"],
+    ["NaN max", { min: 1, max: Number.NaN, unit: "per finger" }, "NaN"],
+    ["non-integer max", { min: 1, max: 4.99, unit: "per finger" }, "4.99"],
+  ])("throws on a range with a %s", (_label, value, got) => {
+    expect(() => formatPrice(value)).toThrow(priceError(got));
   });
 });
 
@@ -62,8 +73,8 @@ describe("formatPriceParts", () => {
   });
 
   test("throws like formatPrice", () => {
-    expect(() => formatPriceParts(-5)).toThrow(RangeError);
-    expect(() => formatPriceParts(Number.NaN)).toThrow(RangeError);
+    expect(() => formatPriceParts(-5)).toThrow(priceError("-5"));
+    expect(() => formatPriceParts(Number.NaN)).toThrow(priceError("NaN"));
   });
 });
 
@@ -96,23 +107,23 @@ describe("parseDuration", () => {
   });
 
   test.each([
-    "",
-    "45",
-    "45min",
-    "45  min",
-    " 45 min",
-    "45 min ",
-    "45 MIN",
-    "45 mins",
-    "0 min",
-    "05 min",
-    "-10 min",
-    "++10 min",
-    "+ 10 min",
-    "4.5 min",
-    "1e2 min",
-    "45 min\n",
-  ])("throws on %j", (text) => {
-    expect(() => parseDuration(text)).toThrow(SyntaxError);
+    ["", '""'],
+    ["45", '"45"'],
+    ["45min", '"45min"'],
+    ["45  min", '"45  min"'],
+    [" 45 min", '" 45 min"'],
+    ["45 min ", '"45 min "'],
+    ["45 MIN", '"45 MIN"'],
+    ["45 mins", '"45 mins"'],
+    ["0 min", '"0 min"'],
+    ["05 min", '"05 min"'],
+    ["-10 min", '"-10 min"'],
+    ["++10 min", '"++10 min"'],
+    ["+ 10 min", '"+ 10 min"'],
+    ["4.5 min", '"4.5 min"'],
+    ["1e2 min", '"1e2 min"'],
+    ["45 min\n", '"45 min\\n"'],
+  ])("throws on %j", (text, got) => {
+    expect(() => parseDuration(text)).toThrow(durationError(got));
   });
 });
