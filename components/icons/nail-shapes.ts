@@ -19,8 +19,8 @@
  * The Hand icon bakes scaled copies of `almond`: regenerate them if it changes.
  *
  * Ids are `ShapeId` from `content/shades.ts`, so the shape buttons, the URL values and
- * the outlines share one list (PRD §10, 14 Dec, point 8). Type-only import: no content
- * code enters the icon modules.
+ * the outlines share one list (PRD §10, 14 Dec, point 8; 16 Dec, point 4). Type-only
+ * import: no content code enters the icon modules.
  */
 
 import type { ShapeId } from "@/content/shades";
