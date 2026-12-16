@@ -9,7 +9,7 @@
     "preview": "serve out",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "echo \"No tests yet. Vitest arrives in T1.4.\"",
+    "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
@@ -29,6 +29,8 @@
     "prettier-plugin-tailwindcss": "0.8.1",
     "serve": "14.2.8",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   }
 }

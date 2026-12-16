@@ -27,7 +27,8 @@ There is no backend agent because there is no backend.
 | `docs/design-system.md`, `docs/design-brief.md`, `public/brand/` | design-lead |
 | `app/`, `components/layout`, `components/sections`, `components/shade`, `components/ui`, `content/`, `lib/` | frontend-engineer |
 | `components/icons`, `components/motion`, `components/three`, `scripts/build-lottie.mjs`, `public/lottie/` | motion-3d-engineer |
-| `e2e/`, `*.test.ts`, `playwright.config.ts` | qa-engineer |
+| `e2e/`, `tests/` (cross-cutting Vitest checks), `playwright.config.ts` | qa-engineer |
+| `lib/**/*.test.ts` | frontend-engineer writes them with the module; qa-engineer may extend them |
 | `public/_headers` | frontend-engineer, on security-compliance's findings |
 | `docs/PRD.md`, `docs/Tech.md`, `docs/tasks.md`, `AGENTS.md` | orchestrator only, after Goran approves the change |
 
@@ -127,4 +128,4 @@ my ok before any agent changes code.
 - **Model and effort:** every agent is pinned to `model: claude-opus-5-5` with `effort: high`; `motion-3d-engineer` runs at `effort: xhigh` because 3D, shaders and the Lottie generator need the deepest reasoning. Change `model:` or `effort:` in any agent file to trade cost for quality (`effort` accepts low, medium, high, xhigh, max). The main session's model and effort are set separately with `/model` in Claude Code.
 
 ## 7. Packages the agents may install without asking
-`lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`). Anything else: ask Goran.
+`lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`), `vite` (dev, pinned, Vitest's peer). Anything else: ask Goran.
