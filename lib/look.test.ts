@@ -168,6 +168,12 @@ describe("lookLabels", () => {
   test("throws on a value that is not in content", () => {
     expect(() =>
       lookLabels({ ...defaultLook, shade: "gold" } as unknown as Look),
-    ).toThrow();
+    ).toThrow(new Error('Unknown look value "gold"'));
+    expect(() =>
+      lookLabels({ ...defaultLook, shape: "round" } as unknown as Look),
+    ).toThrow(new Error('Unknown look value "round"'));
+    expect(() =>
+      lookLabels({ ...defaultLook, finish: "matte" } as unknown as Look),
+    ).toThrow(new Error('Unknown look value "matte"'));
   });
 });

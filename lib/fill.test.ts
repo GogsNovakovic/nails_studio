@@ -336,11 +336,19 @@ describe("services.meta per category equals brief §5.8 'Today'", () => {
 });
 
 describe("splitMeta (brief §2 item 5)", () => {
-  test("services.meta splits into price and time range", () => {
-    expect(
-      splitMeta(fill(withDerivedIds(copy.services.meta, "lashes"))),
-    ).toStrictEqual(["From €50", "90 min to 150 min"]);
-  });
+  test.each([
+    ["nails", ["From €15", "20 min to 90 min"]],
+    ["feet", ["From €15", "20 min to 75 min"]],
+    ["lashes", ["From €50", "90 min to 150 min"]],
+    ["waxing", ["From €10", "10 min to 45 min"]],
+  ] as const)(
+    "services.meta for %s splits into price and time range %j",
+    (categoryId, segments) => {
+      expect(
+        splitMeta(fill(withDerivedIds(copy.services.meta, categoryId))),
+      ).toStrictEqual(segments);
+    },
+  );
 
   test("visit.status.open and visit.status.closed split in two", () => {
     const open = visitStatus(new Date("2027-01-07T18:30:00Z"));

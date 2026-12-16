@@ -242,10 +242,11 @@ describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
       "components/ClientDirectAfterComment.tsx",
       "components/ClientDynamic.ts",
       "components/ClientIndirect.tsx",
+      "components/ClientRequire.ts",
     ]);
   });
 
-  test("fails on a direct, a transitive (@/ alias) and a dynamic import; passes a server import and a clean client", () => {
+  test("fails on a direct, a transitive (@/ alias), a dynamic and a require() import; passes a server import and a clean client", () => {
     expect(result.violations).toStrictEqual([
       [
         "components/ClientDirectAfterComment.tsx",
@@ -257,6 +258,7 @@ describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
         "components/helper.ts",
         "components/icons/registry.ts",
       ],
+      ["components/ClientRequire.ts", "components/icons/registry.ts"],
     ]);
   });
 

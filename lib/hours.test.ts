@@ -1,6 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { copy } from "@/content/copy";
+import type { HoursGroup } from "@/content/studio";
 
 import { fill } from "./fill";
 import { isOpenNow, nextOpening, visitStatus } from "./hours";
@@ -123,7 +124,15 @@ describe("isOpenNow", () => {
   });
 
   test("throws on an invalid date", () => {
-    expect(() => isOpenNow(new Date("not a date"))).toThrow(RangeError);
+    expect(() => isOpenNow(new Date("not a date"))).toThrow(
+      new RangeError("Invalid date"),
+    );
+    expect(() => nextOpening(new Date(Number.NaN))).toThrow(
+      new RangeError("Invalid date"),
+    );
+    expect(() => visitStatus(new Date("not a date"))).toThrow(
+      new RangeError("Invalid date"),
+    );
   });
 });
 
@@ -297,4 +306,109 @@ describe("visitStatus", () => {
       expect(openMinutes).toBe(50 * 60);
     },
   );
+});
+
+/**
+ * Content guards: each defensive throw, reached by mocking `content/` so the
+ * module under test is loaded fresh against broken data. The real content
+ * never reaches them (the tests above).
+ */
+describe("content guards (content mocked)", () => {
+  afterEach(() => {
+    vi.doUnmock("@/content/studio");
+    vi.doUnmock("@/content/copy");
+    vi.resetModules();
+  });
+
+  /** Loads `./hours` against `studio.hours` rewritten by `edit`. */
+  async function hoursWith(
+    edit: (hours: readonly HoursGroup[]) => readonly HoursGroup[],
+  ): Promise<typeof import("./hours")> {
+    vi.resetModules();
+    vi.doMock("@/content/studio", async (importOriginal) => {
+      const actual = await importOriginal<typeof import("@/content/studio")>();
+      return {
+        ...actual,
+        studio: { ...actual.studio, hours: edit(actual.studio.hours) },
+      };
+    });
+    return import("./hours");
+  }
+
+  test("hoursFor throws when a weekday has no studio.hours entry", async () => {
+    const hours = await hoursWith((groups) =>
+      groups.filter((group) => group.id !== "sun"),
+    );
+    // Sunday 3 Jan 2027, 14:00 Dublin.
+    const sunday = new Date("2027-01-03T14:00:00Z");
+    expect(() => hours.isOpenNow(sunday)).toThrow(
+      new Error("studio.hours has no entry for sunday"),
+    );
+    // Other days still work.
+    expect(hours.isOpenNow(new Date("2027-01-05T12:00:00Z")).open).toBe(true);
+  });
+
+  test("nextOpening throws when every day is closed", async () => {
+    const hours = await hoursWith((groups) =>
+      groups.map((group): HoursGroup => ({
+        id: group.id,
+        days: group.days,
+        closed: true,
+      })),
+    );
+    const tuesday = new Date("2027-01-05T12:00:00Z");
+    expect(hours.isOpenNow(tuesday)).toStrictEqual({ open: false });
+    expect(() => hours.nextOpening(tuesday)).toThrow(
+      new Error("studio.hours has no opening day"),
+    );
+    expect(() => hours.visitStatus(tuesday)).toThrow(
+      new Error("studio.hours has no opening day"),
+    );
+  });
+
+  test("toMinutes throws on a time that is not 24-hour HH:MM", async () => {
+    const hours = await hoursWith((groups) =>
+      // "9:00" is a valid `ClockTime` to the type checker, so only toMinutes catches it.
+      groups.map((group): HoursGroup =>
+        group.id === "monWed" && !group.closed
+          ? { ...group, open: "9:00" }
+          : group,
+      ),
+    );
+    expect(() => hours.isOpenNow(new Date("2027-01-05T12:00:00Z"))).toThrow(
+      new SyntaxError('Not a 24-hour time: "9:00"'),
+    );
+  });
+
+  test("visitStatus throws when copy has no name for the next opening day", async () => {
+    vi.resetModules();
+    vi.doMock("@/content/copy", async (importOriginal) => {
+      const actual = await importOriginal<typeof import("@/content/copy")>();
+      const dayNames = Object.fromEntries(
+        Object.entries(actual.copy.visit.status.dayNames).filter(
+          ([day]) => day !== "wednesday",
+        ),
+      );
+      return {
+        ...actual,
+        copy: {
+          ...actual.copy,
+          visit: {
+            ...actual.copy.visit,
+            status: { ...actual.copy.visit.status, dayNames },
+          },
+        },
+      };
+    });
+    const hours = await import("./hours");
+    // Tuesday 18:00: closed, next opening is Wednesday 10:00.
+    const tuesdayClose = new Date("2027-01-05T18:00:00Z");
+    expect(hours.nextOpening(tuesdayClose)).toStrictEqual({
+      day: "wednesday",
+      openTime: "10:00",
+    });
+    expect(() => hours.visitStatus(tuesdayClose)).toThrow(
+      new Error("copy.visit.status.dayNames has no name for wednesday"),
+    );
+  });
 });
