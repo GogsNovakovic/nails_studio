@@ -6,6 +6,7 @@ docs/
 public/
 out/
 .next/
+.vitest/
 assets-src/
 
 # Agent definitions and local Claude Code state

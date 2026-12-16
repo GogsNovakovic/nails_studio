@@ -64,14 +64,14 @@ nails-studio/
 │  ├─ case-study.ts        # case study text + measured numbers with dates
 │  └─ copy.ts              # all other English copy from design-brief.md, verbatim
 ├─ lib/
-│  ├─ hours.ts             # isOpenNow(), nextOpening() in Europe/Dublin
-│  ├─ bundle.ts            # getDiscount(selection) → a discount (offer id, value from content/offers.ts) or a hint; never 0 %
-│  ├─ look.ts              # parseLook(searchParams), serializeLook(look)
+│  ├─ hours.ts             # isOpenNow(now), nextOpening(now), visitStatus(now) → { key, runtime } for fill(copy.visit.status[key], runtime); Europe/Dublin from an injected `now`, no bank holidays
+│  ├─ bundle.ts            # getDiscount(selection) → a discount (offer id, value from content/offers.ts) or a hint; never 0 %; `line` and `hint` are the unfilled `offerCopy` templates, the component fills them
+│  ├─ look.ts              # parseLook(search), serializeLook(look), lookLabels(look) (the runtime map for `shadeStudio.summary`)
 │  ├─ links.ts             # tel: (T1.5)
 │  ├─ price.ts             # formatPrice(): €25, €1–5 per finger; formatPriceParts() for PriceRow; parseDuration() for "45 min" / "+10 min"; the shared price formatter (DS §7.7), used by fill and PriceRow (T1.4)
-│  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, {value}, {cs.*}, …) from a passed map; token names may contain dots; it throws when a content id is unknown or a runtime key is missing from the map. Derived ids ("From" price, shortest/longest time) come from exported, tested selector functions in the same file, applied before filling. `fillParts(text, runtime?, { keep })` returns the same result as segments, so a component can wrap a kept token (the `{phone}` in `faq.more`) in a link; `fill` and `fillParts` share one tokenizer. `splitMeta()` splits a filled " · " line into segments; the component renders the dot and the `sr-only` comma
+│  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, {value}, {cs.*}, …) from a passed map; token names may contain dots; it throws on an unknown token kind, an unknown content id, a missing runtime key, or a role id (`fromItem`, `shortestItem`, `longestItem`) left unreplaced. Derived ids ("From" price, shortest/longest time) come from exported, tested selector functions in the same file (`standaloneItems`, `fromItem`, `shortestItem`, `longestItem` take a category's items), applied before filling by `withDerivedIds(text, categoryId)`. `fillParts(text, runtime?, { keep })` returns the same result as segments, so a component can wrap a kept token (the `{phone}` in `faq.more`) in a link; `fill` and `fillParts` share one tokenizer. `splitMeta()` splits a filled " · " line into segments; the component renders the dot and the `sr-only` comma
 │  └─ schema.ts            # NailSalon + FAQPage JSON-LD from content/
-├─ tests/                  # cross-cutting Vitest checks: content vs PRD/DS/brief, icons, client imports (QA, T1.4); lib tests sit next to their module as lib/*.test.ts
+├─ tests/                  # cross-cutting Vitest checks: content vs PRD/DS/brief, icons, client imports (QA, T1.4), with fixtures in tests/fixtures/; lib tests sit next to their module as lib/*.test.ts
 ├─ public/
 │  ├─ images/              # optimised output of the images script
 │  ├─ _headers             # Cloudflare security and cache headers
@@ -181,7 +181,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - Icons are imported by file path (no barrel), so a client component never pulls the whole set into its chunk. `components/icons/registry.ts` lists the set for `/styleguide` and tests only; it is never imported by a client component.
 - One subpath per `<path>`: with `pathLength="1"` the dash pattern restarts at every `M`, so several subpaths in one path would draw at once and the short ones would finish early. The per-path stagger gives the pen order.
 - Motion notes for T4.1: the hidden state is `stroke-dasharray: 1 2; stroke-dashoffset: 1.001` (with `1`/`1` round caps leave dots), applied only by the class `DrawOnView` adds after hydration and only under `prefers-reduced-motion: no-preference`, never keyed on `data-animated` (it is in the static HTML, so no-JS visitors would see empty icons); transforms inside the SVG are in viewBox units (a 3 px lift at 24 px is 6 units); the Lash blink stops at about `scaleY(0.15)`, not 0, so the lid line never vanishes. Lash, Wax and Hand are used at 32 px and up only (Hand's nails touch below 32 px); Sparkle beside "Your look" is 24 px. The PolishBottle tilt is at most 8° (10° ceiling), so the upright drop stays clear of the body at 24 px. `DrawOnView` removes its draw class once the draw-on ends, so the final frame is the rest render.
-- A T1.4 test guards that no `"use client"` file imports `components/icons/registry.ts` (it would add the whole set, about 2.7 KB gzip).
+- A T1.4 test guards that no `"use client"` file imports `components/icons/registry.ts` (it would add the whole set, about 2.7 KB gzip). It follows imports transitively, and type-only imports, `import()` and `require()` count too.
 - Draw on entry: `pathLength="1"`, `stroke-dashoffset` from the hidden state above to 0 via the class that `DrawOnView` adds and removes when the draw ends.
 - Hover / focus / tap micro-motions in hand-written CSS keyed on `data-icon` / `data-part` and the interactive parent's `:hover` / `:focus-visible` / `:active` (the parent carries Tailwind `group`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only. No Tailwind classes inside `components/icons`: Tailwind does not scan it (§3), so they would generate no CSS.
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
@@ -272,7 +272,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 }
 ```
 
-`typecheck` runs `next typegen` first because `next-env.d.ts` and the route types (`LayoutProps`) are generated and gitignored, so a fresh CI checkout has neither. `test` is `vitest run` from T1.4 (`vitest.config.mts`, node environment, tests in `lib/**/*.test.ts` and `tests/**/*.test.ts`, `TZ` set to a far-off zone so any local-time code fails). `e2e`, `images`, `lottie` and `video` arrive with the tasks that need them (QA, T3.1, T3.4).
+`typecheck` runs `next typegen` first because `next-env.d.ts` and the route types (`LayoutProps`) are generated and gitignored, so a fresh CI checkout has neither. `test` is `vitest run` from T1.4 (`vitest.config.mts`, node environment, tests in `lib/**/*.test.ts` and `tests/**/*.test.ts`, `TZ` set to a far-off zone so any local-time code fails). Vitest's `/.vitest/` output folder is gitignored and Prettier-ignored. `e2e`, `images`, `lottie` and `video` arrive with the tasks that need them (QA, T3.1, T3.4).
 
 ## 10. Git, CI, deploy
 

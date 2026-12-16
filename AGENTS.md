@@ -40,7 +40,7 @@ pnpm build        # static export to out/
 pnpm preview      # serve out/
 pnpm lint
 pnpm typecheck
-pnpm test         # Vitest (lib/), from T1.4
+pnpm test         # Vitest (lib/, tests/), from T1.4
 pnpm format       # Prettier, write
 pnpm format:check # Prettier, check only
 pnpm images       # optimise images from assets-src/
@@ -48,7 +48,7 @@ pnpm lottie       # regenerate public/lottie/polish-trail.json
 pnpm video        # encode hero video
 ```
 
-`pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` must pass before every commit.
+`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` must pass before every commit.
 
 ## Structure: what goes where
 
