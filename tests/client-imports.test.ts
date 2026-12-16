@@ -1,0 +1,266 @@
+/**
+ * Registry import guard (Tech §5, PRD §10 16 Dec D8f, tasks T1.4).
+ *
+ * `components/icons/registry.ts` imports the whole icon set, so no client
+ * module may reach it. A client module is a file whose directive prologue holds
+ * "use client"; everything it imports, directly or transitively, through
+ * relative or "@/" specifiers (static, `export … from`, `import()`,
+ * `require()`, `import type`) ends up on the client side. Packages are not
+ * followed. The walker reads the file system, never git.
+ *
+ * Type-only imports are counted too: Tech §5 says the registry "is never
+ * imported by a client component", without an exception for types.
+ */
+
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import ts from "typescript";
+import { describe, expect, test } from "vitest";
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const FIXTURE = join(REPO, "tests", "fixtures", "client-imports");
+const REGISTRY = join("components", "icons", "registry.ts");
+
+const SOURCE_EXTENSIONS = [
+  ".ts",
+  ".tsx",
+  ".mts",
+  ".cts",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+];
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".next",
+  "out",
+  ".claude",
+  "assets-src",
+  ".git",
+]);
+
+/** Every source file under `root`, skipping build output, agent worktrees and `skip` (paths relative to root). */
+function listSources(root: string, skip: readonly string[] = []): string[] {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      const rel = relative(root, full);
+      if (skip.some((s) => rel === s || rel.startsWith(s + sep))) continue;
+      if (entry.isDirectory()) {
+        if (!SKIP_DIRS.has(entry.name)) walk(full);
+      } else if (SOURCE_EXTENSIONS.includes(extname(entry.name))) {
+        files.push(full);
+      }
+    }
+  };
+  walk(root);
+  return files.sort();
+}
+
+type Parsed = { isClient: boolean; specifiers: string[] };
+
+function parseSource(file: string): Parsed {
+  const text = readFileSync(file, "utf8");
+  const ext = extname(file);
+  const kind =
+    ext === ".tsx"
+      ? ts.ScriptKind.TSX
+      : ext === ".jsx"
+        ? ts.ScriptKind.JSX
+        : [".js", ".mjs", ".cjs"].includes(ext)
+          ? ts.ScriptKind.JS
+          : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    kind,
+  );
+
+  // Directive prologue: leading string-literal expression statements.
+  let isClient = false;
+  for (const statement of sf.statements) {
+    if (
+      !ts.isExpressionStatement(statement) ||
+      !ts.isStringLiteral(statement.expression)
+    ) {
+      break;
+    }
+    if (statement.expression.text === "use client") isClient = true;
+  }
+
+  const specifiers: string[] = [];
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier !== undefined &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      specifiers.push(node.moduleSpecifier.text);
+    } else if (
+      ts.isImportEqualsDeclaration(node) &&
+      ts.isExternalModuleReference(node.moduleReference) &&
+      ts.isStringLiteral(node.moduleReference.expression)
+    ) {
+      specifiers.push(node.moduleReference.expression.text);
+    } else if (
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) &&
+          node.expression.text === "require")) &&
+      node.arguments.length > 0 &&
+      ts.isStringLiteralLike(node.arguments[0])
+    ) {
+      specifiers.push(node.arguments[0].text);
+    } else if (
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteral(node.argument.literal)
+    ) {
+      specifiers.push(node.argument.literal.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return { isClient, specifiers };
+}
+
+/** Resolves a relative or "@/" specifier to a file; `null` for packages, `undefined` if not found. */
+function resolveSpecifier(
+  specifier: string,
+  from: string,
+  root: string,
+): string | null | undefined {
+  let base: string;
+  if (specifier.startsWith("./") || specifier.startsWith("../")) {
+    base = resolve(dirname(from), specifier);
+  } else if (specifier.startsWith("@/")) {
+    base = join(root, specifier.slice(2));
+  } else {
+    return null;
+  }
+  const candidates = [
+    base,
+    ...SOURCE_EXTENSIONS.map((ext) => base + ext),
+    ...SOURCE_EXTENSIONS.map((ext) => join(base, "index" + ext)),
+  ];
+  return candidates.find((c) => existsSync(c) && statSync(c).isFile());
+}
+
+type Scan = {
+  clientFiles: string[];
+  /** One entry per client file that reaches the registry: the import chain, relative paths. */
+  violations: string[][];
+  unresolved: string[];
+};
+
+function scan(root: string, skip: readonly string[] = []): Scan {
+  const target = join(root, REGISTRY);
+  const cache = new Map<string, Parsed>();
+  const parsed = (file: string) => {
+    let p = cache.get(file);
+    if (p === undefined) {
+      p = parseSource(file);
+      cache.set(file, p);
+    }
+    return p;
+  };
+  const rel = (file: string) => relative(root, file).split(sep).join("/");
+  const unresolved = new Set<string>();
+
+  const sources = listSources(root, skip);
+  for (const file of sources) {
+    for (const spec of parsed(file).specifiers) {
+      if (resolveSpecifier(spec, file, root) === undefined) {
+        unresolved.add(`${rel(file)}: ${spec}`);
+      }
+    }
+  }
+
+  const clientFiles = sources.filter((file) => parsed(file).isClient);
+  const violations: string[][] = [];
+  for (const start of clientFiles) {
+    const parent = new Map<string, string | null>([[start, null]]);
+    const queue = [start];
+    let hit: string | undefined;
+    while (queue.length > 0 && hit === undefined) {
+      const file = queue.shift()!;
+      if (!SOURCE_EXTENSIONS.includes(extname(file))) continue;
+      for (const spec of parsed(file).specifiers) {
+        const next = resolveSpecifier(spec, file, root);
+        if (next == null || parent.has(next)) continue;
+        parent.set(next, file);
+        if (next === target) {
+          hit = next;
+          break;
+        }
+        queue.push(next);
+      }
+    }
+    if (hit !== undefined) {
+      const chain: string[] = [];
+      for (let f: string | null = hit; f !== null; f = parent.get(f)!) {
+        chain.unshift(rel(f));
+      }
+      violations.push(chain);
+    }
+  }
+  return {
+    clientFiles: clientFiles.map(rel),
+    violations,
+    unresolved: [...unresolved].sort(),
+  };
+}
+
+describe("no client module imports components/icons/registry.ts (Tech §5, D8f)", () => {
+  test("the registry exists where the guard looks for it", () => {
+    // A rename would make the guard pass vacuously.
+    expect(existsSync(join(REPO, REGISTRY))).toBe(true);
+  });
+
+  test("every relative and @/ import in the repo resolves, so no path is skipped", () => {
+    expect(scan(REPO, ["tests/fixtures"]).unresolved).toStrictEqual([]);
+  });
+
+  test("no 'use client' file reaches the registry, directly or transitively", () => {
+    const { violations } = scan(REPO, ["tests/fixtures"]);
+    expect(violations.map((chain) => chain.join(" -> "))).toStrictEqual([]);
+  });
+});
+
+describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
+  const result = scan(FIXTURE);
+
+  test("finds the client files, including one with a comment before the directive", () => {
+    expect(result.clientFiles).toStrictEqual([
+      "components/ClientClean.tsx",
+      "components/ClientDirectAfterComment.tsx",
+      "components/ClientDynamic.ts",
+      "components/ClientIndirect.tsx",
+    ]);
+  });
+
+  test("fails on a direct, a transitive (@/ alias) and a dynamic import; passes a server import and a clean client", () => {
+    expect(result.violations).toStrictEqual([
+      [
+        "components/ClientDirectAfterComment.tsx",
+        "components/icons/registry.ts",
+      ],
+      ["components/ClientDynamic.ts", "components/icons/registry.ts"],
+      [
+        "components/ClientIndirect.tsx",
+        "components/helper.ts",
+        "components/icons/registry.ts",
+      ],
+    ]);
+  });
+
+  test("fixture imports all resolve", () => {
+    expect(result.unresolved).toStrictEqual([]);
+  });
+});
