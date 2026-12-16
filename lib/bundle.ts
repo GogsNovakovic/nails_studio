@@ -39,7 +39,10 @@ const resultKeyByOffer = {
   "all-three": "allThree",
 } as const satisfies Record<OfferId, ResultKey>;
 
-const bundleCategories: readonly BundleCategory[] = ["nails", "feet", "lashes"];
+/** Every category that appears in an offer, so the list follows `content/offers.ts`. */
+const bundleCategories: ReadonlySet<BundleCategory> = new Set(
+  offers.flatMap((offer) => offer.categories),
+);
 
 /** Hint for a selection that matches no offer, keyed by nails/feet/lashes flags. */
 function hintKey(selected: ReadonlySet<BundleCategory>): HintKey {
@@ -65,7 +68,7 @@ function hintKey(selected: ReadonlySet<BundleCategory>): HintKey {
 export function getDiscount(selection: Iterable<BundleCategory>): BundleResult {
   const selected = new Set<BundleCategory>();
   for (const category of selection) {
-    if (!bundleCategories.includes(category)) {
+    if (!bundleCategories.has(category)) {
       throw new TypeError(`Not a bundle category: ${String(category)}`);
     }
     selected.add(category);
