@@ -69,7 +69,7 @@ pnpm video        # encode hero video
 5. **Prices and data only from `content/`** (PRD §2). Never change prices.
 6. **The fictional-brand note** stays in the footer, and `noindex` stays until Goran says otherwise.
 7. **No em dashes (—)** in site copy. Use a comma or a full stop.
-8. **No new packages without asking.** Read `package.json` first, then ask Goran. Already approved in the spec: `lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`).
+8. **No new packages without asking.** Read `package.json` first, then ask Goran. Already approved in the spec: `lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`), `vite` (dev, pinned, Vitest's peer).
 9. **Images:** Goran's own, Unsplash / Pexels (licence allows commercial use) or AI-generated only. Record every third-party or AI asset in `docs/image-credits.md` (URL, author, licence). Never images from Google or real salons.
 10. **Never pure `#000` or `#fff`.** Use tokens from `globals.css`.
 

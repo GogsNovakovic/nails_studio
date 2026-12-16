@@ -65,12 +65,13 @@ nails-studio/
 │  └─ copy.ts              # all other English copy from design-brief.md, verbatim
 ├─ lib/
 │  ├─ hours.ts             # isOpenNow(), nextOpening() in Europe/Dublin
-│  ├─ bundle.ts            # getDiscount(selection) → 0 | 10 | 15 + hint
+│  ├─ bundle.ts            # getDiscount(selection) → a discount (offer id, value from content/offers.ts) or a hint; never 0 %
 │  ├─ look.ts              # parseLook(searchParams), serializeLook(look)
 │  ├─ links.ts             # tel: (T1.5)
-│  ├─ price.ts             # formatPrice(): €25, €1–5 per finger; the shared price formatter (DS §7.7), used by fill and PriceRow (T1.4)
-│  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, {value}, {cs.*}, …) from a passed map; token names may contain dots; it throws when a content id is unknown or a runtime key is missing from the map. Derived ids ("From" price, shortest/longest time) come from tested selector functions in the same file, applied before filling
+│  ├─ price.ts             # formatPrice(): €25, €1–5 per finger; formatPriceParts() for PriceRow; parseDuration() for "45 min" / "+10 min"; the shared price formatter (DS §7.7), used by fill and PriceRow (T1.4)
+│  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, {value}, {cs.*}, …) from a passed map; token names may contain dots; it throws when a content id is unknown or a runtime key is missing from the map. Derived ids ("From" price, shortest/longest time) come from exported, tested selector functions in the same file, applied before filling. `fillParts(text, runtime?, { keep })` returns the same result as segments, so a component can wrap a kept token (the `{phone}` in `faq.more`) in a link; `fill` and `fillParts` share one tokenizer. `splitMeta()` splits a filled " · " line into segments; the component renders the dot and the `sr-only` comma
 │  └─ schema.ts            # NailSalon + FAQPage JSON-LD from content/
+├─ tests/                  # cross-cutting Vitest checks: content vs PRD/DS/brief, icons, client imports (QA, T1.4); lib tests sit next to their module as lib/*.test.ts
 ├─ public/
 │  ├─ images/              # optimised output of the images script
 │  ├─ _headers             # Cloudflare security and cache headers
@@ -271,12 +272,12 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 }
 ```
 
-`typecheck` runs `next typegen` first because `next-env.d.ts` and the route types (`LayoutProps`) are generated and gitignored, so a fresh CI checkout has neither. Until T1.4 adds Vitest, `test` is a placeholder that exits 0; T1.4 replaces it with `vitest run`. `e2e`, `images`, `lottie` and `video` arrive with the tasks that need them (QA, T3.1, T3.4).
+`typecheck` runs `next typegen` first because `next-env.d.ts` and the route types (`LayoutProps`) are generated and gitignored, so a fresh CI checkout has neither. `test` is `vitest run` from T1.4 (`vitest.config.mts`, node environment, tests in `lib/**/*.test.ts` and `tests/**/*.test.ts`, `TZ` set to a far-off zone so any local-time code fails). `e2e`, `images`, `lottie` and `video` arrive with the tasks that need them (QA, T3.1, T3.4).
 
 ## 10. Git, CI, deploy
 
 - `main` is always deployable; work on `feat/*` branches, PR into `main`, Conventional Commits.
-- CI (`.github/workflows/ci.yml`, on pull requests and pushes to `main`): `pnpm install --frozen-lockfile` → `lint` → `typecheck` → `test` → `build` → check that `out/index.html` exists. Node version from `.nvmrc`, pnpm version from `packageManager` in `package.json`. Actions are pinned to full commit SHAs with the version in a comment, and checkout runs with `persist-credentials: false`. `format:check` is not a CI step yet; add it once T1.2 leaves the tree formatted.
+- CI (`.github/workflows/ci.yml`, on pull requests and pushes to `main`): `pnpm install --frozen-lockfile` → `format:check` → `lint` → `typecheck` → `test` → `build` → check that `out/index.html` exists. Node version from `.nvmrc`, pnpm version from `packageManager` in `package.json`. Actions are pinned to full commit SHAs with the version in a comment, and checkout runs with `persist-credentials: false`. `format:check` joined CI in T1.4.
 - ESLint ignores `.claude/**` (agent definitions and worktrees) and `assets-src/**` (gitignored sources) in `eslint.config.mjs`; `.claude/worktrees/` is gitignored.
 - Cloudflare: connect the GitHub repo, build command `pnpm build`, output `out/`. Preview deployment for every PR. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in production only.
 
