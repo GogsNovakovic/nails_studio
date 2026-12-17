@@ -253,21 +253,31 @@
   --opacity-marble: 0.04;
 }
 
-/* §5.1 Breakpoint-dependent sizes (Tech §3): md = 48rem, lg = 64rem. */
+/*
+ * §5.1 Breakpoint-dependent sizes (Tech §3): md = 48rem, lg = 64rem.
+ * --outer-margin is the §5.2 outer margin (20, 40, 96 px), the one source for
+ * the content container and the skip link. With viewport-fit=cover, the left
+ * and right edges never sit inside a safe-area inset (§5.2 "Safe areas").
+ */
 :root {
   --header-h: 3.5rem;
   --bottombar-h: calc(4rem + env(safe-area-inset-bottom));
+  --outer-margin: 1.25rem;
+  --outer-left: max(var(--outer-margin), env(safe-area-inset-left));
+  --outer-right: max(var(--outer-margin), env(safe-area-inset-right));
 }
 
 @media (width >= 48rem) {
   :root {
     --bottombar-h: 0px;
+    --outer-margin: 2.5rem;
   }
 }
 
 @media (width >= 64rem) {
   :root {
     --header-h: 4.5rem;
+    --outer-margin: 6rem;
   }
 }
 
@@ -278,12 +288,13 @@
  */
 @layer base {
   /*
-   * F1.3, WCAG 2.4.11: focus scrolling stops above the fixed bottom bar, so a
-   * focused footer link is never left behind it. Bottom only: the top offset
-   * for anchors is the sections' scroll-margin-top (DS §5.1), and a top
-   * scroll-padding would add to it.
+   * F1.3, WCAG 2.4.11 (DS §5.1): focus scrolling and anchor jumps stop below
+   * the sticky header and above the fixed bottom bar, so a focused element is
+   * never left under either. Sections (T2.x) add scroll-margin-top: 16px on
+   * top of this, so anchors land at --header-h + 16 px.
    */
   html {
+    scroll-padding-top: var(--header-h);
     scroll-padding-bottom: var(--bottombar-h);
   }
 

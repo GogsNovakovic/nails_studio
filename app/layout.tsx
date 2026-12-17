@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ButtonLink
           href="#main"
           variant="secondary"
-          className="fixed top-2 left-5 z-50 bg-page not-focus:sr-only md:left-10 lg:left-24"
+          className="fixed top-2 left-(--outer-left) z-50 bg-page not-focus:sr-only"
         >
           {copy.global.skipLink}
         </ButtonLink>
