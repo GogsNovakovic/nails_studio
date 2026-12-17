@@ -2,6 +2,7 @@
 
 > Status: **v1.6, approved by Goran, 17 Dec 2026.** Owner: design-lead. Date: 17 Dec 2026.
 > v1.6 changelog (T1.5 plan, Goran, 17 Dec): `--color-rule-strong` (blush-300) for the bottom bar's top rule (§1.1, §1.3, §6, §7.17, §10.3); bottom-bar padding on `body`, not `main` (§5.1). No colour, contrast or budget changes.
+> v1.6 addendum (T1.5 review, Goran, PRD §10, 17 Dec): `html` carries `scroll-padding-top: var(--header-h)` and `scroll-padding-bottom: var(--bottombar-h)`, so sections use `scroll-margin-top: 16px` and anchors still land at `--header-h` + 16 px (§5.1); outer margins respect the left and right safe-area insets (§5.2). No colour, contrast or budget changes.
 > v1.5 addendum (Goran, PRD §10, 14 Dec, T3.3): §8.1 drops `vector-effect` from the icon attributes (the `--icon` size variable keeps the line at 1.25 px), Play and Pause have no micro-motion of their own, T3.3b adds Arrow, Close and Chevron.
 > 15 Dec addendum (Goran, PRD §10, T1.3 review): §3.3 French smile at 72% of nail length is measured from the cuticle.
 > 15 and 16 Dec addendum (Goran, PRD §10, T3.3 review): §8.1 every icon `<path>` is one continuous stroke and icons are balanced from 20 px; Hand, Lash and Wax are used at 32 px and up.
@@ -470,8 +471,8 @@ Breakpoint-dependent sizes live in `:root` with media queries, not in `@theme` (
 
 | Custom property | Value | Use |
 |---|---|---|
-| `--header-h` | `3.5rem` (56 px) below 1024 px, `4.5rem` (72 px) from 1024 px | Header height; `scroll-margin-top` on sections = `--header-h` + 16 px; top edge of the Lottie layer |
-| `--bottombar-h` | `calc(4rem + env(safe-area-inset-bottom))` below 768 px, `0px` from 768 px | Bottom bar height; `padding-bottom` on `body` (not `main`, so the bar never covers the footer, which sits after `main`); bottom edge of the Lottie layer |
+| `--header-h` | `3.5rem` (56 px) below 1024 px, `4.5rem` (72 px) from 1024 px | Header height; `scroll-padding-top` on `html`, so focus and anchors stop below the sticky header (WCAG 2.4.11), and sections add `scroll-margin-top: 16px`, so an anchor lands at `--header-h` + 16 px; top edge of the Lottie layer |
+| `--bottombar-h` | `calc(4rem + env(safe-area-inset-bottom))` below 768 px, `0px` from 768 px | Bottom bar height; `padding-bottom` on `body` (not `main`, so the bar never covers the footer, which sits after `main`); `scroll-padding-bottom` on `html`, so a focused element never stops behind the bar (WCAG 2.4.11); bottom edge of the Lottie layer |
 
 ### 5.2 Grid
 
@@ -483,6 +484,8 @@ Breakpoint-dependent sizes live in `:root` with media queries, not in `@theme` (
 | 1440 and up | 12 | 24 | auto | **1200 px**, centred | 72 px lane ending 24 px before the content's left edge |
 
 Tailwind: `--container-content: 75rem`. Breakpoints are the Tailwind defaults (`md` 48rem, `lg` 64rem, `xl` 80rem); no custom breakpoints.
+
+Safe areas: the viewport has `viewport-fit=cover` (PRD §10, 17 Dec, D16), so every outer margin is `max(<margin>, env(safe-area-inset-left))` on the left and `max(<margin>, env(safe-area-inset-right))` on the right (the content container and the skip link). A landscape notch or cutout then never covers content. The insets are 0 in portrait and on desktop, so the table above holds there unchanged.
 
 Layout grammar:
 - **Desktop menu margin:** section number, eyebrow and H2 in columns 1 to 4; content in columns 5 to 12. Exceptions (hero, Offers band, gallery) are set in the brief.

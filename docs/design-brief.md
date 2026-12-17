@@ -74,7 +74,7 @@ Neighbour check (mobile): card over poster → icon index → tab row + leader r
 
 ## 4. Layout, section by section
 
-Grid, columns and margins are DS §5.2 (12 columns, 1200 px content at 1440; 8 columns at 768 to 1023; 4 columns with a 28 px hanging number column below 768). Section padding is `--spacing-section` (DS §5.1). Heading block = number (Meta), eyebrow rule and label (Eyebrow, DS §6), H2, optional intro (Lead or Body). `scroll-margin-top` on every section is `--header-h` + 16 px (F1.1).
+Grid, columns and margins are DS §5.2 (12 columns, 1200 px content at 1440; 8 columns at 768 to 1023; 4 columns with a 28 px hanging number column below 768). Section padding is `--spacing-section` (DS §5.1). Heading block = number (Meta), eyebrow rule and label (Eyebrow, DS §6), H2, optional intro (Lead or Body). An anchor lands `--header-h` + 16 px below the top (F1.1): `html` has `scroll-padding-top: var(--header-h)` and every section `scroll-margin-top: 16px` (DS §5.1).
 
 All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wrap: pretty`, so a two-line heading does not leave one word alone (measured: without balance, "Every price, every / minute" would orphan at 375 px).
 
