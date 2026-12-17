@@ -458,6 +458,14 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(all.some((el) => el.attrs.role === "main")).toBe(false);
     });
 
+    test("#top links target body, so the next Tab after them is the skip link", () => {
+      // Without an element, "#top" still scrolls up but leaves the sequential
+      // focus start where it was; body#top moves it before the skip link.
+      expect(all.some((el) => el.attrs.href === "#top")).toBe(true);
+      const targets = all.filter((el) => el.attrs.id === "top");
+      expect(targets.map((el) => el.tag)).toStrictEqual(["body"]);
+    });
+
     test("one header and one footer, both outside main (banner, contentinfo)", () => {
       const main = byTag(body, "main")[0];
       expect(byTag(body, "header")).toHaveLength(1);
