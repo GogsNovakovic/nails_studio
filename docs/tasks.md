@@ -23,13 +23,13 @@
 - [x] **T1.2** [FE] Tokens in `globals.css` from design-system.md, fonts via `next/font` · *F11.1*
 - [x] **T1.3** [FE] `content/*.ts` with types: studio, prices (with durations), offers, shades, faq, testimonials, case-study, copy · *F3.1, F8.1, F8.2*
 - [x] **T1.4** [FE] Vitest + `lib/bundle.ts`, `lib/hours.ts`, `lib/look.ts`, `lib/fill.ts` (copy tokens, P1, Tech §2), `lib/price.ts` (shared price formatter, DS §7.7) with tests; also a tested time parser for the `"45 min"` / `"+10 min"` strings (add-ons start with "+"), a way to put the `tel:` link inside the filled `faq.more` sentence, and a tested helper that splits the "·" separators of `services.meta`, `visit.status.*` and `shadeStudio.summary` per brief §2 item 5 (dot `aria-hidden`, hidden comma; the markup with classes lives in `components/`, because `lib/` is not scanned by Tailwind); a test that no `"use client"` file imports `components/icons/registry.ts` (Tech §5) · *F4.4, F6.4, F10.8*
-- [ ] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link, `lib/links.ts` (`tel:`); the portfolio link is left out while `studio.portfolioUrl` is `TODO(link)` · *F1.3, F2.1, N3*
+- [x] **T1.5** [FE] Layout: header, footer (concept note, Design system / Case study / portfolio links), mobile bottom bar, skip link, `lib/links.ts` (`tel:`); the portfolio link is left out while `studio.portfolioUrl` is `TODO(link)` · *F1.3, F2.1, N3*
 
 ## Phase 2: Sections (static, no animation)
 
-- [ ] **T2.1** [FE] Hero with poster `<picture>` (video comes in T4.2) · *F2.2, F12.4*
+- [ ] **T2.1** [FE] Hero with poster `<picture>` (video comes in T4.2); explicit preload for the LCP poster, since React does not preload an `<img>` inside `<picture>` (PRD §10, 17 Dec, R4) · *F2.2, F12.4*
 - [ ] **T2.2** [FE] Services with icons (static) · *F3.3*
-- [ ] **T2.3** [FE] Prices with ARIA tabs and durations · *F3.1–F3.4*
+- [ ] **T2.3** [FE] Prices with ARIA tabs and durations; DS v1.7 secondary hover and pressed roles land first (PRD §10, 17 Dec, R5) · *F3.1–F3.4*
 - [ ] **T2.4** [FE] Offers / Build your bundle · *F4.1–F4.5*
 - [ ] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images) · *F5.1–F5.4*
 - [ ] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet) · *F10.1–F10.4, F10.7–F10.9*
@@ -37,8 +37,8 @@
 - [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
 - [ ] **T2.9** [FE] Testimonials
 - [ ] **T2.10** [FE] Visit: hours, Open now, SVG map · *F6.1–F6.3*
-- [ ] **T2.11** [FE] 404 · *F9.1*
-- [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll · *F1.1, F1.2, F1.4*
+- [ ] **T2.11** [FE] 404, with the bottom bar below 768 px (D22) and the footer with the fictional-brand note (AGENTS rule 6); no route ships without the note (PRD §10, 17 Dec, R7), so the built-HTML checks for the note, `noindex` and `tel:` run over every `out/**/*.html` · *F9.1*
+- [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); JS scrolling must apply `scroll-padding-top` (`--header-h` + 8 px) plus the 8 px `scroll-margin-top` itself · *F1.1, F1.2, F1.4*
 
 ## Phase 3: Assets
 

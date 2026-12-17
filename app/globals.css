@@ -10,7 +10,7 @@
 @source not "../components/icons";
 
 /*
- * Design tokens, copied 1:1 from docs/design-system.md v1.5
+ * Design tokens, copied 1:1 from docs/design-system.md v1.6
  * (§1 colour, §4.1 fonts, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
  * That document wins over anything here. Components never use a hex value.
  */
@@ -25,6 +25,8 @@
   --text-shadow-*: initial;
   --text-*: initial;
   --ease-*: initial;
+  /* Font families: only --font-display and --font-body (below) exist (PRD §10, 17 Dec, D1). */
+  --font-*: initial;
 
   /* §1.1 Light palette */
   --color-porcelain-50: #faf6f3;
@@ -174,6 +176,7 @@
   --border-strong: var(--color-ink-900);
   --hairline: var(--color-blush-200);
   --leader: var(--color-blush-300);
+  --rule-strong: var(--color-blush-300);
   --focus: var(--color-magenta-600);
   --focus-media: var(--color-ink-900);
   --open: var(--color-sage-700);
@@ -222,6 +225,7 @@
   --color-contour: var(--contour);
   --color-hairline: var(--hairline);
   --color-leader: var(--leader);
+  --color-rule-strong: var(--rule-strong);
   --color-focus: var(--focus);
   --color-focus-media: var(--focus-media);
   --color-open: var(--open);
@@ -249,21 +253,31 @@
   --opacity-marble: 0.04;
 }
 
-/* §5.1 Breakpoint-dependent sizes (Tech §3): md = 48rem, lg = 64rem. */
+/*
+ * §5.1 Breakpoint-dependent sizes (Tech §3): md = 48rem, lg = 64rem.
+ * --outer-margin is the §5.2 outer margin (20, 40, 96 px), the one source for
+ * the content container and the skip link. With viewport-fit=cover, the left
+ * and right edges never sit inside a safe-area inset (§5.2 "Safe areas").
+ */
 :root {
   --header-h: 3.5rem;
   --bottombar-h: calc(4rem + env(safe-area-inset-bottom));
+  --outer-margin: 1.25rem;
+  --outer-left: max(var(--outer-margin), env(safe-area-inset-left));
+  --outer-right: max(var(--outer-margin), env(safe-area-inset-right));
 }
 
 @media (width >= 48rem) {
   :root {
     --bottombar-h: 0px;
+    --outer-margin: 2.5rem;
   }
 }
 
 @media (width >= 64rem) {
   :root {
     --header-h: 4.5rem;
+    --outer-margin: 6rem;
   }
 }
 
@@ -273,6 +287,19 @@
  * once on :root and keep the light value inside [data-surface="plum"].
  */
 @layer base {
+  /*
+   * F1.3, WCAG 2.4.11 (DS §5.1): focus scrolling and anchor jumps stop below
+   * the sticky header and above the fixed bottom bar, so a focused element is
+   * never left under either. The extra 8 px keeps the 5 px focus ring
+   * (3 px offset + 2 px width) clear of both, because Chrome stops a focused
+   * element flush with the scroll-padding edge. Sections (T2.x) add
+   * scroll-margin-top: 8px, so anchors land at --header-h + 16 px.
+   */
+  html {
+    scroll-padding-top: calc(var(--header-h) + 8px);
+    scroll-padding-bottom: calc(var(--bottombar-h) + 8px);
+  }
+
   body {
     background-color: --theme(--color-page inline);
     color: --theme(--color-fg inline);
@@ -290,7 +317,7 @@
     color: var(--color-ink-900);
   }
 
-  /* §7.12 Focus ring. The bottom-bar inset exception arrives with T1.5. */
+  /* §7.12 Focus ring. The bottom bar draws it inset (-outline-offset-4) in MobileActionBar. */
   :focus-visible {
     outline: 2px solid --theme(--color-focus inline);
     outline-offset: 3px;

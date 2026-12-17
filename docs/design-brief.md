@@ -3,6 +3,7 @@
 > Status: **v1.1, approved by Goran, 11 Dec 2026.** Owner: design-lead. v1.1 applies the spec-reviewer findings and Goran's decisions of 11 Dec (PRD §10). Copy is final and ships verbatim into `content/`.
 > 12 Dec 2026 (T0.5 picks, Goran, PRD §10; DS v1.4): the header shows the "Nails Studio" signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, no mark; the footer shows the logo badge at 156 px. Updated §3 (header row), §4.1, §4.5 (allowance labels), §4.11 (allowance label), §4.12 (footer logo; the 375 line keeps the 1,200 px² allowance and notes the measured badge). No copy changed; no total changed.
 > 14 Dec 2026 (T1.3, Goran, PRD §10): §2 token table lists `{value}`, `{nn}`, `{ratio}`, `{background}` and `{cs.*}`, and `fill` throws only on an unknown content id or a missing runtime key. No copy changed.
+> 17 Dec 2026 (T1.5 plan, Goran; DS v1.6): §4.12 the footer's extra bottom padding on mobile comes from the bottom-bar padding on `body`, not `main`. No copy changed.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 
@@ -73,7 +74,7 @@ Neighbour check (mobile): card over poster → icon index → tab row + leader r
 
 ## 4. Layout, section by section
 
-Grid, columns and margins are DS §5.2 (12 columns, 1200 px content at 1440; 8 columns at 768 to 1023; 4 columns with a 28 px hanging number column below 768). Section padding is `--spacing-section` (DS §5.1). Heading block = number (Meta), eyebrow rule and label (Eyebrow, DS §6), H2, optional intro (Lead or Body). `scroll-margin-top` on every section is `--header-h` + 16 px (F1.1).
+Grid, columns and margins are DS §5.2 (12 columns, 1200 px content at 1440; 8 columns at 768 to 1023; 4 columns with a 28 px hanging number column below 768). Section padding is `--spacing-section` (DS §5.1). Heading block = number (Meta), eyebrow rule and label (Eyebrow, DS §6), H2, optional intro (Lead or Body). An anchor lands `--header-h` + 16 px below the top (F1.1): `html` has `scroll-padding-top: calc(var(--header-h) + 8px)` and every section `scroll-margin-top: 8px` (DS §5.1).
 
 All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wrap: pretty`, so a two-line heading does not leave one word alone (measured: without balance, "Every price, every / minute" would orphan at 375 px).
 
@@ -277,7 +278,7 @@ The map is an inline SVG, not a photo, and shows no street grid, so the fictiona
 ### 4.12 Footer (PRD §6 item 12)
 
 **Desktop.** Marble watermark. Three columns: (1) the logo badge, `public/brand/logo.svg`, at 156 × 156 px (DS §2, §12; its `alt` is `studio.name`). 156 px is the chosen size; up to 159 px stays under 1,200 px²; (2) address and phone link; (3) links: Design system, Case study, Goran's portfolio, Back to top. Under them, full width, a hairline and the concept note (Small, stone-500 on marble 5.64:1), then the copyright line.
-**Mobile.** One column in the same order, the badge at the same 156 × 156 px; extra bottom padding comes from `main`'s bottom-bar padding.
+**Mobile.** One column in the same order, the badge at the same 156 × 156 px; extra bottom padding comes from the bottom-bar padding on `body` (`padding-bottom: var(--bottombar-h)`, DS §5.1), not on `main`, so the bar never covers the last footer line.
 Magenta at 375, DS §2 basis (area above the bar): four links in Small with underlines (measured 452.7 + 340.1 + 494.8 + 344.0 px²), phone link 444.2, logo badge ≤ 1,200 (allowance; measured at 156 px: 1,149.5 geometric upper bound, 1,023.4 occlusion-aware), Lottie ≤ 700 = about 3,976 px², **1.76%**.
 
 ### 4.13 Mobile bottom bar (DS §7.17, F1.3)

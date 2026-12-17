@@ -57,3 +57,8 @@ jobs:
 
       - name: Check static export
         run: test -f out/index.html
+
+      - name: Built HTML checks
+        run: pnpm exec vitest run tests/built-html.test.ts
+        env:
+          BUILT_HTML: required
