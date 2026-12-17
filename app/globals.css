@@ -10,7 +10,7 @@
 @source not "../components/icons";
 
 /*
- * Design tokens, copied 1:1 from docs/design-system.md v1.5
+ * Design tokens, copied 1:1 from docs/design-system.md v1.6
  * (§1 colour, §4.1 fonts, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
  * That document wins over anything here. Components never use a hex value.
  */
@@ -25,6 +25,8 @@
   --text-shadow-*: initial;
   --text-*: initial;
   --ease-*: initial;
+  /* Font families: only --font-display and --font-body (below) exist (PRD §10, 17 Dec, D1). */
+  --font-*: initial;
 
   /* §1.1 Light palette */
   --color-porcelain-50: #faf6f3;
@@ -174,6 +176,7 @@
   --border-strong: var(--color-ink-900);
   --hairline: var(--color-blush-200);
   --leader: var(--color-blush-300);
+  --rule-strong: var(--color-blush-300);
   --focus: var(--color-magenta-600);
   --focus-media: var(--color-ink-900);
   --open: var(--color-sage-700);
@@ -222,6 +225,7 @@
   --color-contour: var(--contour);
   --color-hairline: var(--hairline);
   --color-leader: var(--leader);
+  --color-rule-strong: var(--rule-strong);
   --color-focus: var(--focus);
   --color-focus-media: var(--focus-media);
   --color-open: var(--open);
@@ -273,6 +277,16 @@
  * once on :root and keep the light value inside [data-surface="plum"].
  */
 @layer base {
+  /*
+   * F1.3, WCAG 2.4.11: focus scrolling stops above the fixed bottom bar, so a
+   * focused footer link is never left behind it. Bottom only: the top offset
+   * for anchors is the sections' scroll-margin-top (DS §5.1), and a top
+   * scroll-padding would add to it.
+   */
+  html {
+    scroll-padding-bottom: var(--bottombar-h);
+  }
+
   body {
     background-color: --theme(--color-page inline);
     color: --theme(--color-fg inline);
@@ -290,7 +304,7 @@
     color: var(--color-ink-900);
   }
 
-  /* §7.12 Focus ring. The bottom-bar inset exception arrives with T1.5. */
+  /* §7.12 Focus ring. The bottom bar draws it inset (-outline-offset-4) in MobileActionBar. */
   :focus-visible {
     outline: 2px solid --theme(--color-focus inline);
     outline-offset: 3px;
