@@ -38,7 +38,7 @@
 - [ ] **T2.9** [FE] Testimonials
 - [ ] **T2.10** [FE] Visit: hours, Open now, SVG map · *F6.1–F6.3*
 - [ ] **T2.11** [FE] 404, with the bottom bar below 768 px (D22) and the footer with the fictional-brand note (AGENTS rule 6); no route ships without the note (PRD §10, 17 Dec, R7), so the built-HTML checks for the note, `noindex` and `tel:` run over every `out/**/*.html` · *F9.1*
-- [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); JS scrolling must apply `scroll-padding-top` plus the 16 px `scroll-margin-top` itself · *F1.1, F1.2, F1.4*
+- [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); JS scrolling must apply `scroll-padding-top` (`--header-h` + 8 px) plus the 8 px `scroll-margin-top` itself · *F1.1, F1.2, F1.4*
 
 ## Phase 3: Assets
 
