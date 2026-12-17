@@ -25,6 +25,8 @@ describe("telHref (F2.1)", () => {
 });
 
 describe("portfolioHref (D10)", () => {
+  // Deliberate tripwire: fails once Goran supplies the URL, so the footer
+  // link and this test are revisited together (D10).
   test("is null for the current content value (not an https URL yet)", () => {
     expect(portfolioHref()).toBeNull();
     expect(portfolioHref(studio.portfolioUrl)).toBeNull();
@@ -37,8 +39,17 @@ describe("portfolioHref (D10)", () => {
     );
   });
 
+  test("trims surrounding whitespace before parsing", () => {
+    expect(portfolioHref(" https://example.com ")).toBe("https://example.com");
+    expect(portfolioHref("\thttps://example.com/work/\n")).toBe(
+      "https://example.com/work/",
+    );
+  });
+
   test.each([
     ["an empty string", ""],
+    ["only whitespace", "   "],
+    ["https with no host", "https://"],
     ["a placeholder", "TODO(link)"],
     ["a relative path", "/portfolio"],
     ["a protocol-relative URL", "//example.com"],

@@ -14,7 +14,12 @@ type ContainerProps = {
 export function Container({ className, children }: ContainerProps) {
   return (
     <div
-      className={`mx-auto box-content max-w-content px-5 md:px-10 lg:px-24${className ? ` ${className}` : ""}`}
+      className={[
+        "mx-auto box-content max-w-content px-5 md:px-10 lg:px-24",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       {children}
     </div>

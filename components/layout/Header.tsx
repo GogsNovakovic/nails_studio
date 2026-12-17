@@ -22,13 +22,17 @@ type HeaderProps = {
  * Below 768 px only the wordmark shows; the bottom bar carries Call (DS §2).
  */
 // next/image's getImageProps renders the same <img> as <Image> without its
-// client component, so the logo adds no client JS (D11; plan item 6).
+// client component, so the logo adds no client JS (D11; plan item 6). The
+// <img> repeats `alt` because jsx-a11y cannot see it inside the spread.
 const wordmark = getImageProps({
   src: "/brand/logo-wordmark.svg",
   width: 219,
   height: 46,
   alt: copy.header.logoLabel,
   loading: "eager",
+  // React 19 preloads every non-lazy <img> during server rendering unless its
+  // fetch priority is low; D11 wants the wordmark eager but not preloaded.
+  fetchPriority: "low",
 }).props;
 
 export function Header({ onHome = true }: HeaderProps) {
@@ -39,7 +43,7 @@ export function Header({ onHome = true }: HeaderProps) {
       className="sticky top-0 z-40 h-(--header-h) border-b border-hairline bg-page data-[scrolled=true]:shadow-card"
     >
       <Container className="flex h-full items-center justify-between">
-        <a href="#top" className="flex h-11 shrink-0 items-center">
+        <a href="#top" className="flex min-h-11 shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element -- getImageProps output, see above */}
           <img
             {...wordmark}

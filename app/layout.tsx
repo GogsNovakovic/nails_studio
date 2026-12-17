@@ -41,7 +41,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bodoni.variable} ${figtree.variable}`}>
-      <body className="pb-(--bottombar-h)">
+      <body id="top" className="pb-(--bottombar-h)">
         <ButtonLink
           href="#main"
           variant="secondary"

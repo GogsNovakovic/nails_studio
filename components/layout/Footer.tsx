@@ -16,7 +16,7 @@ import { portfolioHref, telHref } from "@/lib/links";
  * - Design system and Case study ship now and 404 until T5.1 and T5.5 (D12);
  *   the portfolio link shows only once `portfolioHref()` is not null (D10).
  * - The fictional-brand note always renders (AGENTS hard rule 6).
- * - `{year}` is filled during the static build, so it is fixed at build time.
+ * - `{year}` is filled during the build, so it is fixed at build time.
  * - `data-marble`: hook for the marble watermark (T3.1 / T2.7, D9).
  */
 
@@ -24,7 +24,8 @@ const LINK =
   "inline-flex min-h-11 items-center text-accent underline decoration-1 underline-offset-4 hover:text-accent-hover active:text-accent-pressed";
 
 // next/image's getImageProps renders the same <img> as <Image> without its
-// client component, so the badge adds no client JS (D11; plan item 6).
+// client component, so the badge adds no client JS (D11; plan item 6). The
+// <img> repeats `alt` because jsx-a11y cannot see it inside the spread.
 const badge = getImageProps({
   src: "/brand/logo.svg",
   width: 156,
@@ -49,7 +50,7 @@ export function Footer() {
           <address className="not-italic md:col-span-4">
             <span className="block">{studio.addressLines[0]}</span>
             <span className="block">{studio.addressLines[1]}</span>
-            <a href={telHref()} className={`${LINK} tabular-nums`}>
+            <a href={telHref()} className={`${LINK} lining-nums tabular-nums`}>
               {studio.phoneDisplay}
             </a>
           </address>

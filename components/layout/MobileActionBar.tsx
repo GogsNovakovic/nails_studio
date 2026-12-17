@@ -16,12 +16,12 @@ type MobileActionBarProps = {
  * A Server Component: three plain links that never hide. It comes last in the
  * DOM, so it is last in the tab order (D14). `body` carries
  * `padding-bottom: var(--bottombar-h)`, so the bar never covers content.
- * The cells touch the screen edges, so the focus ring is drawn inset
+ * The cells touch the screen edges, so the focus outline is drawn inset
  * (DS §7.12): accent on the light cells, on-accent on the Call cell.
  */
 
 const CELL =
-  "flex h-full flex-col items-center justify-center gap-1 text-meta uppercase tabular-nums focus-visible:-outline-offset-4";
+  "flex h-full flex-col items-center justify-center gap-1 text-meta uppercase tabular-nums lining-nums focus-visible:-outline-offset-4";
 
 export function MobileActionBar({ onHome = true }: MobileActionBarProps) {
   const { call, prices, hours } = copy.bottomBar;
@@ -31,7 +31,7 @@ export function MobileActionBar({ onHome = true }: MobileActionBarProps) {
       data-bottombar=""
       className="fixed inset-x-0 bottom-0 z-40 h-(--bottombar-h) border-t border-rule-strong bg-page pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid h-16 grid-cols-3">
+      <ul className="grid h-full grid-cols-3">
         <li>
           <a
             href={telHref()}

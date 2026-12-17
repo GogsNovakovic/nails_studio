@@ -11,8 +11,9 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
  * - icon: an optional 20 px icon left of the label, 8 px gap; pass it sized,
  *   for example `<Phone className="[--icon:20]" />`.
  *
- * Focus uses the global ring (DS §7.12). Hover applies under `(hover: hover)`
- * only (Tailwind 4 default). No transition: motion is T4.1.
+ * Focus uses the global outline (DS §7.12). Hover applies under
+ * `(hover: hover)` only (Tailwind 4 default). No easing or duration yet:
+ * motion is T4.1.
  */
 
 type ButtonLinkProps = Omit<ComponentPropsWithoutRef<"a">, "className"> & {
@@ -52,7 +53,9 @@ export function ButtonLink({
       {...rest}
       href={href}
       data-button={variant}
-      className={`${BASE} ${SIZES[size]} ${VARIANTS[variant]}${className ? ` ${className}` : ""}`}
+      className={[BASE, SIZES[size], VARIANTS[variant], className]
+        .filter(Boolean)
+        .join(" ")}
     >
       {icon}
       <span>{children}</span>

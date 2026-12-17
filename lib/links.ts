@@ -22,14 +22,15 @@ export function telHref(): `tel:${typeof studio.phoneE164}` {
 export function portfolioHref(
   url: string = studio.portfolioUrl,
 ): string | null {
+  const trimmed = url.trim();
   let parsed: URL;
   try {
-    parsed = new URL(url);
+    // For https, the parser throws on an empty host, so no host check is needed.
+    parsed = new URL(trimmed);
   } catch {
     return null;
   }
-  if (parsed.protocol !== "https:" || parsed.hostname === "") return null;
-  return url;
+  return parsed.protocol === "https:" ? trimmed : null;
 }
 
 /**
