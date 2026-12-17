@@ -46,7 +46,7 @@ nails-studio/
 │  ├─ robots.ts
 │  └─ opengraph-image.png
 ├─ components/
-│  ├─ layout/              # Header, MobileActionBar, Footer
+│  ├─ layout/              # Header, MobileActionBar, Footer (T1.5; each page composes them, the root layout keeps only html, body, fonts, metadata and the skip link)
 │  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Testimonials, Visit
 │  ├─ shade/               # ShadeProvider, NailHand, ShadePicker, ShapePicker, FinishPicker, LookSummary
 │  ├─ three/               # PolishBottleScene, PolishBottleModel (procedural model)
@@ -67,7 +67,7 @@ nails-studio/
 │  ├─ hours.ts             # isOpenNow(now), nextOpening(now), visitStatus(now) → { key, runtime } for fill(copy.visit.status[key], runtime); Europe/Dublin from an injected `now`, no bank holidays
 │  ├─ bundle.ts            # getDiscount(selection) → a discount (offer id, value from content/offers.ts) or a hint; never 0 %; `line` and `hint` are the unfilled `offerCopy` templates, the component fills them
 │  ├─ look.ts              # parseLook(search), serializeLook(look), lookLabels(look) (the runtime map for `shadeStudio.summary`)
-│  ├─ links.ts             # tel: (T1.5)
+│  ├─ links.ts             # telHref(), portfolioHref() (null until studio.portfolioUrl is an absolute https URL), sectionHref() (T1.5)
 │  ├─ price.ts             # formatPrice(): €25, €1–5 per finger; formatPriceParts() for PriceRow; parseDuration() for "45 min" / "+10 min"; the shared price formatter (DS §7.7), used by fill and PriceRow (T1.4)
 │  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, {value}, {cs.*}, …) from a passed map; token names may contain dots; it throws on an unknown token kind, an unknown content id, a missing runtime key, or a role id (`fromItem`, `shortestItem`, `longestItem`) left unreplaced. Derived ids ("From" price, shortest/longest time) come from exported, tested selector functions in the same file (`standaloneItems`, `fromItem`, `shortestItem`, `longestItem` take a category's items), applied before filling by `withDerivedIds(text, categoryId)`. `fillParts(text, runtime?, { keep })` returns the same result as segments, so a component can wrap a kept token (the `{phone}` in `faq.more`) in a link; `fill` and `fillParts` share one tokenizer. `splitMeta()` splits a filled " · " line into segments; the component renders the dot and the `sr-only` comma
 │  └─ schema.ts            # NailSalon + FAQPage JSON-LD from content/
@@ -100,7 +100,7 @@ nails-studio/
 ### Server vs client components
 Everything is a Server Component by default. `"use client"` only for:
 
-- `Header` (active nav item), `MobileActionBar`
+- `Header` (active nav item, from T2.12; a Server Component until then). `MobileActionBar` stays a Server Component: three plain links that never hide (PRD §10, 17 Dec)
 - `Hero` video controller (source choice, pause/play)
 - `Tabs` (Prices), `Offers` calculator, `Lightbox`
 - `VisitStatus` (Open now)

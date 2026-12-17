@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.5, approved by Goran, 14 Dec 2026.** Owner: design-lead. Date: 14 Dec 2026.
+> Status: **v1.6, approved by Goran, 17 Dec 2026.** Owner: design-lead. Date: 17 Dec 2026.
+> v1.6 changelog (T1.5 plan, Goran, 17 Dec): `--color-rule-strong` (blush-300) for the bottom bar's top rule (§1.1, §1.3, §6, §7.17, §10.3); bottom-bar padding on `body`, not `main` (§5.1). No colour, contrast or budget changes.
 > v1.5 addendum (Goran, PRD §10, 14 Dec, T3.3): §8.1 drops `vector-effect` from the icon attributes (the `--icon` size variable keeps the line at 1.25 px), Play and Pause have no micro-motion of their own, T3.3b adds Arrow, Close and Chevron.
 > 15 Dec addendum (Goran, PRD §10, T1.3 review): §3.3 French smile at 72% of nail length is measured from the cuticle.
 > 15 and 16 Dec addendum (Goran, PRD §10, T3.3 review): §8.1 every icon `<path>` is one continuous stroke and icons are balanced from 20 px; Hand, Lash and Wax are used at 32 px and up.
@@ -33,7 +34,7 @@ Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text
 | `--color-porcelain-50` | `#FAF6F3` | Page background, label on magenta | The "paper" |
 | `--color-blush-100` | `#F3E9E5` | Surface: cards, hover fill of secondary buttons; gloss lines on the logo badge nails | Paper blush |
 | `--color-blush-200` | `#EBD5D2` | Offers band, hairlines, pressed fill, `::selection`; the two pale swooshes in the logo badge | Dry blush |
-| `--color-blush-300` | `#DDB9B7` | Dot leaders, bottom bar top rule | Decorative only |
+| `--color-blush-300` | `#DDB9B7` | Dot leaders (`--color-leader`), bottom bar top rule (`--color-rule-strong`) | Decorative only |
 | `--color-cap-400` | `#E8A9B3` | Bottle cap blush: 3D cap, Lottie motifs; in the logo: the lotus, the bottle cap and the polish swoosh of the badge, and the favicon lotus | Decorative only, never behind text |
 | `--color-stone-300` | `#CDC3C3` | Disabled borders | Decorative only |
 | `--color-stone-400` | `#968A8C` | Disabled secondary label | Inactive components only (exempt) |
@@ -81,6 +82,7 @@ Components use the semantic names, never the palette names. The plum section swa
 | `--color-contour` | (not used) | plum-400 | Swatch contour ring |
 | `--color-hairline` | blush-200 | plum-700 | Decorative rules |
 | `--color-leader` | blush-300 | (not used) | Price dot leaders |
+| `--color-rule-strong` | blush-300 | (not used) | Bottom bar top rule (decorative; the bar never sits on plum) |
 | `--color-focus` | magenta-600 | rose-300 | Focus ring |
 | `--color-focus-media` | ink-900 | (not used) | Focus ring over the hero video |
 | `--color-open` | sage-700 | (not used) | Open-now dot |
@@ -469,7 +471,7 @@ Breakpoint-dependent sizes live in `:root` with media queries, not in `@theme` (
 | Custom property | Value | Use |
 |---|---|---|
 | `--header-h` | `3.5rem` (56 px) below 1024 px, `4.5rem` (72 px) from 1024 px | Header height; `scroll-margin-top` on sections = `--header-h` + 16 px; top edge of the Lottie layer |
-| `--bottombar-h` | `calc(4rem + env(safe-area-inset-bottom))` below 768 px, `0px` from 768 px | Bottom bar height; `padding-bottom` on `main`; bottom edge of the Lottie layer |
+| `--bottombar-h` | `calc(4rem + env(safe-area-inset-bottom))` below 768 px, `0px` from 768 px | Bottom bar height; `padding-bottom` on `body` (not `main`, so the bar never covers the footer, which sits after `main`); bottom edge of the Lottie layer |
 
 ### 5.2 Grid
 
@@ -531,6 +533,7 @@ Nothing else is rounded. No pills, no 12 to 40 px card radii.
 
 **Rules and borders** (CSS widths, not theme tokens)
 - Hairline: 1 px, `--color-hairline`. Decorative only (between FAQ items, under tab lists, eyebrow rule, plate inset frame).
+- Bottom bar top rule: 1 px, `--color-rule-strong`. Decorative only (§7.17).
 - Component boundary: 1 px, `--color-border-strong` (secondary buttons, icon buttons on light).
 - Indicator: 2 px, `--color-accent` (active tab, active nav, selected finish, bundle toggle).
 - Focus ring: 2 px (§7.12).
@@ -753,7 +756,7 @@ What the header holds at each width (Goran, 11 Dec, PRD §10):
 
 ### 7.17 Mobile bottom bar (below 768 px only)
 
-- Height 64 px plus `env(safe-area-inset-bottom)`; porcelain-50 background, 1 px blush-300 top rule, no shadow.
+- Height 64 px plus `env(safe-area-inset-bottom)`; porcelain-50 background, 1 px top rule in `--color-rule-strong` (blush-300, decorative), no shadow.
 - Three equal cells, each an icon (24 px) over a label in Meta style: **Call** (magenta-600 fill, porcelain-50 icon and label, 6.61:1), **Prices** and **Hours** (ink-900 on porcelain, 15.01:1).
 - Pressed: Call cell magenta-800; other cells blush-100. Focus ring inset (§7.12). The phone icon rocks on press (≤ 400 ms).
 
@@ -893,6 +896,7 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Each polish swatch | shade card or niche, see §3.4 | every shade ≥ 3:1 against panel or ring, and against niche or rim | pass |
 | Ink-900 focus ring | hero video, worst pixel in any text zone | 3.37:1 | pass |
 | Dot leader (blush-300) | porcelain-50 | 1.67:1 | decorative, `aria-hidden` |
+| Bottom bar top rule (`--color-rule-strong`, blush-300) | porcelain-50 | 1.67:1 | decorative |
 | Hairlines (blush-200) | porcelain-50 | 1.30:1 | decorative |
 | Marble vein, stone-500 at 5% (`#F3EEEC`) | porcelain-50 | 1.07:1 | decorative texture |
 | Niche (plum-800) / hairline (plum-700) | plum-950 | 1.32 / 1.63:1 | decorative |
