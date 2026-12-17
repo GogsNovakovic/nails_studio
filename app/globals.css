@@ -290,12 +290,14 @@
   /*
    * F1.3, WCAG 2.4.11 (DS §5.1): focus scrolling and anchor jumps stop below
    * the sticky header and above the fixed bottom bar, so a focused element is
-   * never left under either. Sections (T2.x) add scroll-margin-top: 16px on
-   * top of this, so anchors land at --header-h + 16 px.
+   * never left under either. The extra 8 px keeps the 5 px focus ring
+   * (3 px offset + 2 px width) clear of both, because Chrome stops a focused
+   * element flush with the scroll-padding edge. Sections (T2.x) add
+   * scroll-margin-top: 8px, so anchors land at --header-h + 16 px.
    */
   html {
-    scroll-padding-top: var(--header-h);
-    scroll-padding-bottom: var(--bottombar-h);
+    scroll-padding-top: calc(var(--header-h) + 8px);
+    scroll-padding-bottom: calc(var(--bottombar-h) + 8px);
   }
 
   body {
