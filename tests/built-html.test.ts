@@ -8,9 +8,10 @@
  * their names, the bar last in the tab order (D14), the logos (D11), the
  * portfolio link rule (D10), the hero (T2.1: one h1 with its one `<em>`, the
  * poster `<picture>`, the two complementary poster preloads, its two links,
- * no video or button yet, DOM order h1, lead, CTA row), that every class in
- * the HTML has CSS behind it (Tailwind source scan) and the copy hygiene of
- * the rendered text.
+ * no video or button yet, DOM order h1, lead, CTA row), the fonts (the
+ * italic Bodoni shares the roman's family and is not preloaded, V2), that
+ * every class in the HTML has CSS behind it (Tailwind source scan) and the
+ * copy hygiene of the rendered text.
  * Copy, labels and the phone number come from `content/` and `lib/`, never typed.
  *
  * Missing or stale `out/`: the suite is skipped, and its title says why. CI
@@ -799,6 +800,131 @@ describe.skipIf(SKIP)(TITLE, () => {
       // h1, lead and the CTA row are siblings, in this order.
       const card = h1.parent!;
       expect(kidEls(card)).toStrictEqual([h1, lead[0], row]);
+    });
+  });
+
+  describe("fonts: the italic reaches <em> and is not preloaded (PRD §10, 19 Dec, V2)", () => {
+    // The roman and the italic Bodoni are two next/font calls. <em> gets the
+    // real italic only because both emit @font-face under the same family;
+    // if each call got its own family, <em> would fall back to a synthetic
+    // oblique without any error. Read from the built CSS, no hashes typed.
+    type Face = { family: string; style: string; srcs: string[] };
+
+    let css: { href: string; text: string }[];
+    let faces: Face[];
+
+    /** One family name, unquoted, whitespace collapsed, ASCII lower case. */
+    const familyName = (raw: string) =>
+      raw
+        .trim()
+        .replace(/^(['"])(.*)\1$/, "$2")
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+
+    /** First family of every definition of a custom property in the CSS. */
+    const firstFamilies = (prop: string) =>
+      css.flatMap(({ text }) =>
+        [
+          ...text.matchAll(
+            new RegExp(`(?<![\\w-])${prop}\\s*:\\s*([^;}]+)`, "g"),
+          ),
+        ].map((m) => familyName(m[1].split(",")[0])),
+      );
+
+    /** The one first family a custom property names (all definitions agree). */
+    const familyOf = (prop: string) => {
+      const families = [...new Set(firstFamilies(prop))];
+      expect(families, `${prop} in the linked CSS`).toHaveLength(1);
+      return families[0];
+    };
+
+    /** Absolute path of a url() or href, resolved against its stylesheet. */
+    const resolveUrl = (url: string, base: string) =>
+      new URL(url, `https://site.invalid${base}`).pathname;
+
+    const fontPreloads = () =>
+      all.filter(
+        (el) =>
+          el.tag === "link" &&
+          el.attrs.rel === "preload" &&
+          el.attrs.as === "font",
+      );
+
+    const preloadedPaths = () =>
+      fontPreloads().map((el) => resolveUrl(el.attrs.href ?? "", "/"));
+
+    const facesOf = (family: string, style: string) =>
+      faces.filter((f) => f.family === family && f.style === style);
+
+    beforeAll(() => {
+      css = all
+        .filter((el) => el.tag === "link" && el.attrs.rel === "stylesheet")
+        .map((el) => el.attrs.href)
+        .map((href) => ({
+          href,
+          text: readFileSync(join(REPO, "out", href), "utf8").replace(
+            /\/\*[\s\S]*?\*\//g,
+            "",
+          ),
+        }));
+      faces = css.flatMap(({ href, text }) =>
+        [...text.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => {
+          const decl = (name: string) =>
+            new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`).exec(m[1])?.[1];
+          const srcs = [
+            ...(decl("src") ?? "").matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g),
+          ].map((u) => resolveUrl(u[2], href));
+          return {
+            family: familyName(decl("font-family") ?? ""),
+            // font-style defaults to normal when the descriptor is absent.
+            style: (decl("font-style") ?? "normal").trim().toLowerCase(),
+            srcs,
+          };
+        }),
+      );
+    });
+
+    test("the --font-bodoni family has an italic and a normal @font-face", () => {
+      expect(css.length).toBeGreaterThan(0);
+      const bodoni = familyOf("--font-bodoni");
+      expect(bodoni).not.toBe("");
+      expect(facesOf(bodoni, "italic").length).toBeGreaterThan(0);
+      expect(facesOf(bodoni, "normal").length).toBeGreaterThan(0);
+      // Every face has a woff2 to load, or the mapping below proves nothing.
+      for (const face of facesOf(bodoni, "italic")) {
+        expect(face.srcs.some((src) => src.endsWith(".woff2"))).toBe(true);
+      }
+    });
+
+    test("exactly two font preloads, roman Bodoni and Figtree, none for the italic", () => {
+      const head = byTag(doc, "head")[0];
+      for (const link of fontPreloads()) {
+        expect(inside(link, head)).toBe(true);
+      }
+      const preloaded = preloadedPaths();
+      expect(preloaded).toHaveLength(2);
+
+      const bodoni = familyOf("--font-bodoni");
+      const italicSrcs = new Set(
+        facesOf(bodoni, "italic").flatMap((f) => f.srcs),
+      );
+      expect(italicSrcs.size).toBeGreaterThan(0);
+      expect(preloaded.filter((path) => italicSrcs.has(path))).toStrictEqual(
+        [],
+      );
+
+      const romanSrcs = new Set(
+        facesOf(bodoni, "normal").flatMap((f) => f.srcs),
+      );
+      const figtreeSrcs = new Set(
+        facesOf(familyOf("--font-figtree"), "normal").flatMap((f) => f.srcs),
+      );
+      expect(preloaded.filter((path) => romanSrcs.has(path))).toHaveLength(1);
+      expect(preloaded.filter((path) => figtreeSrcs.has(path))).toHaveLength(1);
+      // Each preload is a real file in the export.
+      for (const path of preloaded) {
+        expect(existsSync(join(REPO, "out", path))).toBe(true);
+      }
     });
   });
 
