@@ -27,7 +27,7 @@
 
 ## Phase 2: Sections (static, no animation)
 
-- [~] **T2.1** [FE] Hero with poster `<picture>` (video comes in T4.2); explicit preload for the LCP poster, since React does not preload an `<img>` inside `<picture>` (PRD §10, 17 Dec, R4) · *F2.2, F12.4*
+- [x] **T2.1** [FE] Hero with poster `<picture>` (video comes in T4.2); explicit preload for the LCP poster, since React does not preload an `<img>` inside `<picture>` (PRD §10, 17 Dec, R4) · *F2.2, F12.4*
 - [ ] **T2.2** [FE] Services with icons (static); also adds the leader Arrow to the hero's desktop "See prices" link, which T2.1 shipped without (PRD §10, 19 Dec, H1); needs T3.3b · *F3.3*
 - [ ] **T2.3** [FE] Prices with ARIA tabs and durations; DS v1.7 secondary hover and pressed roles land first (PRD §10, 17 Dec, R5) · *F3.1–F3.4*
 - [ ] **T2.4** [FE] Offers / Build your bundle · *F4.1–F4.5*
@@ -59,7 +59,7 @@
 
 - [ ] **T5.1** [FE] `/styleguide` · *F11.1–F11.3*
 - [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex, favicon from `public/brand/logo-mark.svg` (T0.5) replacing the default `app/favicon.ico` · *N4*
-- [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7 · *N1–N7*
+- [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7; Safari / iOS check that the hero poster preloads (`imagesrcset`, `media`) work and only one poster downloads (PRD §10, 19 Dec, V1) · *N1–N7*
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
 - [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
 - [ ] **T5.4** [FE] Deploy to Cloudflare, verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*
