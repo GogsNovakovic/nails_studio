@@ -1,0 +1,168 @@
+import { getImageProps } from "next/image";
+import { Fragment } from "react";
+import { preload } from "react-dom";
+
+import { Phone } from "@/components/icons/Phone";
+import { ButtonLink } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { ItalicText } from "@/components/ui/ItalicText";
+import { copy } from "@/content/copy";
+import { sectionHref, telHref } from "@/lib/links";
+
+/**
+ * Hero (PRD §6 item 2; F2.2, F12.4; brief §4.2; DS §2, §7.1, §7.4, §9;
+ * Tech §7; PRD §10, 19 Dec, H1 to H8).
+ *
+ * A Server Component: the poster `<picture>` is in the static HTML and is the
+ * LCP element. T4.2 adds the video and the pause/play button as a client
+ * island inside `[data-hero-media]`, next to the `<picture>`; until then
+ * there is no video and no button (nothing moves, so nothing to pause).
+ *
+ * Two layouts, one DOM:
+ * - Desktop (1024 px and up, landscape): the poster fills the hero, height
+ *   max(100svh - header, 640px); the text sits on it in columns 7 to 12 with
+ *   its top at 16% of the hero height, all ink (safe box, DS §9).
+ * - Below 1024 px or in portrait: the poster on top (16:9 from 768 px, the
+ *   clamp box below), and a porcelain menu card overlapping it.
+ *
+ * DOM order is headline, lead, CTA row (H6); below 768 px the CTA row is
+ * shown above the lead, so the Call stays above the bottom bar (P6).
+ * The "See prices" leader arrow comes after T3.3b (H1).
+ */
+
+/** Same query on the `<source>` and its preload; the desktop preload is its exact complement (H2). */
+const MOBILE_MEDIA = "(orientation: portrait) and (width < 48rem)";
+const DESKTOP_MEDIA = "(orientation: landscape), (width >= 48rem)";
+
+// getImageProps renders next/image's <img> props without its client
+// component; with images.unoptimized the URLs stay as given (JPG until T3.1, H3).
+const shared = {
+  alt: copy.hero.posterAlt,
+  loading: "eager",
+  fetchPriority: "high",
+} as const;
+const mobilePoster = getImageProps({
+  ...shared,
+  src: "/video/hero-mobile-poster.jpg",
+  width: 720,
+  height: 1280,
+}).props;
+const desktopPoster = getImageProps({
+  ...shared,
+  src: "/video/hero-desktop-poster.jpg",
+  width: 1920,
+  height: 1080,
+}).props;
+
+// Desktop (1024 px and up, landscape) overrides, kept in one place.
+const ON_VIDEO_FOCUS = "lg:landscape:focus-visible:outline-focus-media";
+
+export function Hero() {
+  // React 19 does not preload an <img> inside <picture> (PRD §10, 17 Dec, R4).
+  // imageSrcSet, not href: a high-priority image preload with only href is
+  // sent as an HTTP Link header, which a static export never serves (19 Dec).
+  preload(mobilePoster.src, {
+    as: "image",
+    imageSrcSet: mobilePoster.src,
+    media: MOBILE_MEDIA,
+    fetchPriority: "high",
+  });
+  preload(desktopPoster.src, {
+    as: "image",
+    imageSrcSet: desktopPoster.src,
+    media: DESKTOP_MEDIA,
+    fetchPriority: "high",
+  });
+
+  const { headline } = copy.hero;
+  const italicLine = headline.lines.findIndex((line) =>
+    line.includes(headline.italic),
+  );
+  if (italicLine === -1) {
+    throw new Error(`Hero: "${headline.italic}" is in no headline line`);
+  }
+
+  return (
+    <section
+      data-hero=""
+      aria-labelledby="hero-title"
+      className="relative scroll-mt-2 text-fg lg:landscape:h-[max(calc(100svh_-_var(--header-h)),640px)]"
+    >
+      <div
+        data-hero-media=""
+        className="relative h-[clamp(180px,calc(100svh_-_270px),300px)] overflow-hidden md:aspect-video md:h-auto lg:landscape:absolute lg:landscape:inset-0 lg:landscape:aspect-auto lg:landscape:h-full"
+      >
+        <picture>
+          <source
+            media={MOBILE_MEDIA}
+            srcSet={mobilePoster.src}
+            width={mobilePoster.width}
+            height={mobilePoster.height}
+          />
+          {/* <img> inside <picture> is allowed by @next/next/no-img-element. */}
+          <img
+            {...desktopPoster}
+            alt={copy.hero.posterAlt}
+            data-hero-poster=""
+            className="size-full object-cover max-md:portrait:object-(--hero-poster-mobile-position)"
+          />
+        </picture>
+      </div>
+
+      <div
+        data-hero-copy=""
+        className="relative lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:top-(--hero-copy-top)"
+      >
+        <Container className="grid grid-cols-4 gap-x-gutter md:grid-cols-8 lg:grid-cols-12">
+          <div className="col-span-full -mt-8 flex flex-col rounded-xs bg-page p-5 shadow-card md:col-span-6 md:col-start-3 md:-mt-16 md:p-8 lg:col-span-8 lg:col-start-5 lg:landscape:col-span-6 lg:landscape:col-start-7 lg:landscape:mt-0 lg:landscape:bg-transparent lg:landscape:p-0 lg:landscape:shadow-none">
+            <h1
+              id="hero-title"
+              className="font-display text-display text-balance"
+            >
+              {headline.lines.map((line, index) => (
+                <Fragment key={line}>
+                  {index > 0 ? " " : null}
+                  <span className="block whitespace-nowrap">
+                    {index === italicLine ? (
+                      <ItalicText text={line} italic={headline.italic} />
+                    ) : (
+                      line
+                    )}
+                  </span>
+                </Fragment>
+              ))}
+            </h1>
+
+            <p className="mt-5 max-w-[46ch] text-lead text-pretty max-md:order-2 md:mt-6">
+              {copy.hero.lead}
+            </p>
+
+            <div
+              data-hero-cta=""
+              className="mt-4 flex flex-wrap items-center gap-x-6 max-md:order-1 md:mt-8 lg:landscape:h-12"
+            >
+              <ButtonLink
+                href={telHref()}
+                size="compact"
+                icon={<Phone className="hidden [--icon:20] md:block" />}
+                className={["md:h-12 md:px-6", ON_VIDEO_FOCUS].join(" ")}
+              >
+                {copy.hero.call}
+              </ButtonLink>
+              <a
+                href={sectionHref("prices", { onHome: true })}
+                className={[
+                  "inline-flex min-h-11 items-center rounded-xs text-button text-accent underline decoration-1 underline-offset-4 hover:text-accent-hover active:text-accent-pressed",
+                  "lg:landscape:text-fg lg:landscape:hover:text-fg lg:landscape:active:text-fg lg:landscape:active:opacity-80",
+                  ON_VIDEO_FOCUS,
+                ].join(" ")}
+              >
+                {copy.hero.seePrices}
+              </a>
+            </div>
+          </div>
+        </Container>
+      </div>
+    </section>
+  );
+}
