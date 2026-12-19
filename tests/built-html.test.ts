@@ -6,8 +6,11 @@
  * footer (PRD §6 item 12, AGENTS hard rule 6), `noindex` (D8),
  * `viewport-fit=cover` (D16), the skip link and `main` (D7), the landmarks and
  * their names, the bar last in the tab order (D14), the logos (D11), the
- * portfolio link rule (D10), that every class in the HTML has CSS behind it
- * (Tailwind source scan) and the copy hygiene of the rendered text.
+ * portfolio link rule (D10), the hero (T2.1: one h1 with its one `<em>`, the
+ * poster `<picture>`, the two complementary poster preloads, its two links,
+ * no video or button yet, DOM order h1, lead, CTA row), that every class in
+ * the HTML has CSS behind it (Tailwind source scan) and the copy hygiene of
+ * the rendered text.
  * Copy, labels and the phone number come from `content/` and `lib/`, never typed.
  *
  * Missing or stale `out/`: the suite is skipped, and its title says why. CI
@@ -557,6 +560,245 @@ describe.skipIf(SKIP)(TITLE, () => {
         expect(img.attrs.height).toMatch(/^\d+$/);
         expect((img.attrs.alt ?? "").trim()).not.toBe("");
       }
+    });
+  });
+
+  describe("T2.1 hero (F2.2, F12.4; brief §4.2; Tech §7; PRD §10, 19 Dec, H1 to H8)", () => {
+    // Poster sources and their media queries are spec values (Tech §7, H2),
+    // not copy; the text and labels come from content/ and lib/.
+    const MOBILE_POSTER = "/video/hero-mobile-poster.jpg";
+    const DESKTOP_POSTER = "/video/hero-desktop-poster.jpg";
+    const MOBILE_MEDIA = "(orientation: portrait) and (width < 48rem)";
+
+    let main: El;
+    let hero: El;
+    let h1: El;
+
+    const kidEls = (el: El) =>
+      el.kids.filter((kid): kid is El => kid.kind === "el");
+
+    /** `<link rel=preload as=image>` that point at a hero poster in any form. */
+    const posterPreloads = () =>
+      all.filter(
+        (el) =>
+          el.tag === "link" &&
+          el.attrs.rel === "preload" &&
+          /hero-[\w-]*poster/.test(
+            `${el.attrs.href ?? ""} ${el.attrs.imagesrcset ?? ""}`,
+          ),
+      );
+
+    /**
+     * Evaluates the small media-query grammar the hero uses (comma = or,
+     * "and", orientation, width ranges in rem or px) at one viewport size.
+     * Anything else throws, so an unexpected query fails loudly.
+     */
+    function matches(query: string, width: number, height: number): boolean {
+      const toPx = (value: string) => {
+        const m = /^([\d.]+)(rem|px)$/.exec(value.trim());
+        if (m === null) throw new Error(`unknown length "${value}"`);
+        return Number(m[1]) * (m[2] === "rem" ? 16 : 1);
+      };
+      const feature = (text: string): boolean => {
+        const f = /^\(\s*(.+?)\s*\)$/.exec(text.trim());
+        if (f === null) throw new Error(`unknown media feature "${text}"`);
+        const body = f[1];
+        const orientation = /^orientation:\s*(portrait|landscape)$/.exec(body);
+        if (orientation !== null) {
+          const portrait = height >= width;
+          return orientation[1] === "portrait" ? portrait : !portrait;
+        }
+        const range = /^width\s*(<|<=|>|>=)\s*(\S+)$/.exec(body);
+        if (range !== null) {
+          const px = toPx(range[2]);
+          return {
+            "<": width < px,
+            "<=": width <= px,
+            ">": width > px,
+            ">=": width >= px,
+          }[range[1] as "<" | "<=" | ">" | ">="];
+        }
+        const minmax = /^(min|max)-width:\s*(\S+)$/.exec(body);
+        if (minmax !== null) {
+          const px = toPx(minmax[2]);
+          return minmax[1] === "min" ? width >= px : width <= px;
+        }
+        throw new Error(`unknown media feature "${text}"`);
+      };
+      return query
+        .split(",")
+        .some((part) => part.split(/\s+and\s+/).every(feature));
+    }
+
+    beforeAll(() => {
+      main = byTag(body, "main")[0];
+      hero = kidEls(main)[0];
+      h1 = byTag(body, "h1")[0];
+    });
+
+    test("the hero is main's first child, a section labelled by #hero-title", () => {
+      expect(hero.tag).toBe("section");
+      expect(hero.attrs["aria-labelledby"]).toBe("hero-title");
+      const titled = all.filter((el) => el.attrs.id === "hero-title");
+      expect(titled).toHaveLength(1);
+      expect(titled[0]).toBe(h1);
+      expect(inside(h1, hero)).toBe(true);
+    });
+
+    test("one h1 on the page; its text is the two content lines", () => {
+      expect(byTag(doc, "h1")).toHaveLength(1);
+      const { lines } = copy.hero.headline;
+      expect(textOf(h1)).toBe(lines.join(" "));
+      // Stored as two lines (brief §4.2): one element per line, in order.
+      expect(kidEls(h1).map(textOf)).toStrictEqual([...lines]);
+    });
+
+    test("exactly one <em> in the h1, equal to headline.italic, in its line", () => {
+      const { lines, italic } = copy.hero.headline;
+      const ems = byTag(h1, "em");
+      expect(ems).toHaveLength(1);
+      expect(textOf(ems[0])).toBe(italic);
+      const line = kidEls(h1).find((el) => inside(ems[0], el))!;
+      expect(textOf(line)).toBe(lines.find((l) => l.includes(italic)));
+      expect(byTag(hero, "em")).toHaveLength(1);
+    });
+
+    test("one <picture>: mobile <source>, then the desktop <img> (Tech §7, H2)", () => {
+      const pictures = byTag(hero, "picture");
+      expect(pictures).toHaveLength(1);
+      const kids = kidEls(pictures[0]);
+      expect(kids.map((el) => el.tag)).toStrictEqual(["source", "img"]);
+      const [source, img] = kids;
+      expect(source.attrs).toMatchObject({
+        media: MOBILE_MEDIA,
+        srcset: MOBILE_POSTER,
+        width: "720",
+        height: "1280",
+      });
+      expect(img.attrs).toMatchObject({
+        src: DESKTOP_POSTER,
+        alt: copy.hero.posterAlt,
+        width: "1920",
+        height: "1080",
+        loading: "eager",
+        fetchpriority: "high",
+      });
+      expect("srcset" in img.attrs).toBe(false);
+      expect(byTag(hero, "img")).toStrictEqual([img]);
+      for (const src of [MOBILE_POSTER, DESKTOP_POSTER]) {
+        expect(existsSync(join(REPO, "public", src))).toBe(true);
+        expect(existsSync(join(REPO, "out", src))).toBe(true);
+      }
+    });
+
+    test("two poster preloads in head, imagesrcset, high priority, media of the <source> (R4, H2)", () => {
+      const head = byTag(doc, "head")[0];
+      const preloads = posterPreloads();
+      expect(preloads).toHaveLength(2);
+      for (const link of preloads) {
+        expect(inside(link, head)).toBe(true);
+        expect(link.attrs.as).toBe("image");
+        expect(link.attrs.fetchpriority).toBe("high");
+        // An href-only high-priority preload becomes an HTTP Link header,
+        // which a static export never serves (PRD §10, 19 Dec).
+        expect("href" in link.attrs).toBe(false);
+        expect((link.attrs.media ?? "").trim()).not.toBe("");
+      }
+      const source = byTag(hero, "source")[0];
+      const img = byTag(hero, "img")[0];
+      const mobile = preloads.filter(
+        (l) => l.attrs.imagesrcset === source.attrs.srcset,
+      );
+      const desktop = preloads.filter(
+        (l) => l.attrs.imagesrcset === img.attrs.src,
+      );
+      expect(mobile).toHaveLength(1);
+      expect(desktop).toHaveLength(1);
+      expect(mobile[0].attrs.media).toBe(source.attrs.media);
+    });
+
+    test("the two preload media are complementary: exactly one matches at any size", () => {
+      const preloads = posterPreloads();
+      const source = byTag(hero, "source")[0];
+      const mobile = preloads.find(
+        (l) => l.attrs.imagesrcset === source.attrs.srcset,
+      )!;
+      const desktop = preloads.find((l) => l !== mobile)!;
+      const widths = [
+        280, 320, 375, 667, 700, 767, 767.5, 767.98, 767.99, 768, 768.01, 800,
+        1023, 1024, 1366, 1440, 1920,
+      ];
+      const heights = [320, 375, 460, 667, 767.5, 768, 900, 1024, 1366];
+      const misses: string[] = [];
+      for (const w of widths) {
+        for (const h of [...heights, w]) {
+          const m = matches(mobile.attrs.media, w, h);
+          const d = matches(desktop.attrs.media, w, h);
+          if (m === d) misses.push(`${w}x${h}: mobile ${m}, desktop ${d}`);
+          // The <img> shows the mobile poster exactly when the <source> matches.
+          if (m !== matches(source.attrs.media, w, h)) {
+            misses.push(`${w}x${h}: preload and <source> disagree`);
+          }
+        }
+      }
+      expect(misses).toStrictEqual([]);
+    });
+
+    test("no other image preload: nothing for the poster without media", () => {
+      const imagePreloads = all.filter(
+        (el) =>
+          el.tag === "link" &&
+          el.attrs.rel === "preload" &&
+          el.attrs.as === "image",
+      );
+      expect(imagePreloads).toStrictEqual(posterPreloads());
+      const posterHrefs = all.filter(
+        (el) =>
+          el.tag === "link" && /hero-[\w-]*poster/.test(el.attrs.href ?? ""),
+      );
+      expect(posterHrefs.map((el) => el.attrs.href)).toStrictEqual([]);
+    });
+
+    test("two links: Call to telHref() and See prices to #prices, labels from content", () => {
+      const links = elements(hero)
+        .filter((el) => el.tag === "a")
+        .map((a) => [textOf(a), a.attrs.href]);
+      expect(links).toStrictEqual([
+        [copy.hero.call, telHref()],
+        [copy.hero.seePrices, sectionHref("prices", { onHome: true })],
+      ]);
+      expect(elements(hero).filter(isFocusable)).toHaveLength(2);
+      // The Call's phone icon is decorative, so its name stays the label.
+      for (const svg of byTag(hero, "svg")) {
+        expect(svg.attrs["aria-hidden"]).toBe("true");
+      }
+    });
+
+    test("no <video>, <button>, iframe or id=top in the hero (video is T4.2)", () => {
+      const banned = elements(hero).filter(
+        (el) =>
+          ["video", "button", "iframe", "audio"].includes(el.tag) ||
+          el.attrs.id === "top",
+      );
+      expect(banned.map((el) => el.tag)).toStrictEqual([]);
+      expect(hero.attrs.id).toBeUndefined();
+    });
+
+    test("DOM order is h1, lead, CTA row (H6)", () => {
+      const lead = elements(hero).filter(
+        (el) => el.tag === "p" && textOf(el) === copy.hero.lead,
+      );
+      expect(lead).toHaveLength(1);
+      const call = elements(hero).find(
+        (el) => el.tag === "a" && el.attrs.href === telHref(),
+      )!;
+      const row = call.parent!;
+      expect(
+        kidEls(row).every((el) => el.tag === "a" || el.tag === "svg"),
+      ).toBe(true);
+      // h1, lead and the CTA row are siblings, in this order.
+      const card = h1.parent!;
+      expect(kidEls(card)).toStrictEqual([h1, lead[0], row]);
     });
   });
 
