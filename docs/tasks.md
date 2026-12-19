@@ -51,7 +51,7 @@
 ## Phase 4: Motion and 3D (only once everything static is done)
 
 - [ ] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions · *N3 (reduced motion)*
-- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.4%, y 25.3 to 44.0%) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4) · *F12.1–F12.3*
+- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.5%, y 6.7 to 26.5% at the `50% 14%` crop, brief §4.2) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4) · *F12.1–F12.3*
 - [ ] **T4.3** [MO] ScrollLottie · *F7.1–F7.4*
 - [ ] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback · *F10.1, F10.3, F10.5, F10.6, F10.10*
 
