@@ -42,7 +42,7 @@
 
 ## Phase 3: Assets
 
-- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md`; then `content/gallery.ts` (src, size, alt, labels from brief §5.7) written by FE from DL's image list · *F5.4, N6*
+- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md`; then `content/gallery.ts` (src, size, alt, labels from brief §5.7) written by FE from DL's image list; when the hero posters get AVIF/WebP sources, FE updates the hero preloads to match (`type` on the preload, or preload only the chosen format) so no poster downloads twice (PRD §10, 19 Dec, H3, V1) · *F5.4, N6*
 - [x] **T3.2** Hero video (Dreamina), desktop 16:9 and mobile 9:16, seamless loop, WebM + MP4 in `public/video/` · *N2*
 - [x] **T3.3** [MO] Custom SVG icon set · *AGENTS: SVG icons*
 - [ ] **T3.3b** [MO] Icons Arrow (Services rows, "See prices" leader), Close and Chevron (lightbox), same spec as T3.3 · *AGENTS: SVG icons*
@@ -51,7 +51,7 @@
 ## Phase 4: Motion and 3D (only once everything static is done)
 
 - [ ] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions · *N3 (reduced motion)*
-- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip · *F12.1–F12.3*
+- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.4%, y 25.3 to 44.0%) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4) · *F12.1–F12.3*
 - [ ] **T4.3** [MO] ScrollLottie · *F7.1–F7.4*
 - [ ] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback · *F10.1, F10.3, F10.5, F10.6, F10.10*
 
