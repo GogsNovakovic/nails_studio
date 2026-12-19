@@ -4,6 +4,7 @@
 > 12 Dec 2026 (T0.5 picks, Goran, PRD §10; DS v1.4): the header shows the "Nails Studio" signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, no mark; the footer shows the logo badge at 156 px. Updated §3 (header row), §4.1, §4.5 (allowance labels), §4.11 (allowance label), §4.12 (footer logo; the 375 line keeps the 1,200 px² allowance and notes the measured badge). No copy changed; no total changed.
 > 14 Dec 2026 (T1.3, Goran, PRD §10): §2 token table lists `{value}`, `{nn}`, `{ratio}`, `{background}` and `{cs.*}`, and `fill` throws only on an unknown content id or a missing runtime key. No copy changed.
 > 17 Dec 2026 (T1.5 plan, Goran; DS v1.6): §4.12 the footer's extra bottom padding on mobile comes from the bottom-bar padding on `body`, not `main`. No copy changed.
+> 19 Dec 2026 (T2.1 plan, Goran, PRD §10, H1, H2, H7, H8): §3 the hero has no id, `#top` is on `body` (§4.1 and §4.12 say so too); §4.2 the desktop "See prices" ships without its leader arrow until T2.2, the mobile poster query is `(orientation: portrait) and (width < 48rem)`, the menu card from 768 px (and portrait at 1024 px and up) uses headline, 24 px, lead, 32 px, CTA row with 32 px padding, and landscape phones below 768 px use the mobile poster box with the desktop poster and the mobile card. T2.1 review (V4): the landscape-phone crop is `object-position: 50% 14%`, not centred, so the bottle cap stays in view; its pause/play zone is measured at 5.06:1 over the poster. No copy changed.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 
@@ -49,12 +50,12 @@
 
 ## 3. Section skeletons (no two neighbours alike)
 
-PRD §6 order. Section numbers and ids are fixed here; the nav uses Services, Prices, Offers, Shade studio, Visit (DS §7.16).
+PRD §6 order. Section numbers and ids are fixed here; the nav uses Services, Prices, Offers, Shade studio, Visit (DS §7.16). The hero has no id: `#top` is on `body` (PRD §10, 17 Dec, T1.5), so the header logo and the footer's Back to top both target `body#top`.
 
 | No. | Section (id) | Desktop skeleton (1440) | Mobile skeleton (375) |
 |---|---|---|---|
 | | Header | Solid bar: signature wordmark, five anchors, compact Call | Signature wordmark only (DS §7.16) |
-| | Hero (`#top`) | **Full-bleed video, text block in columns 7 to 12** | **Poster on top, porcelain menu card overlapping it** |
+| | Hero (no id; `#top` is on `body`) | **Full-bleed video, text block in columns 7 to 12** | **Poster on top, porcelain menu card overlapping it** |
 | 01 | Services (`#services`) | **Contents index:** heading row, then four full-width ruled rows (number, icon, serif name, line, meta, arrow) | Hanging-number index rows, icon + name + meta + arrow |
 | 02 | Prices (`#prices`) | **Sticky menu margin:** heading pinned in columns 1 to 4, tabbed price list in 5 to 12 | Scrolling serif tab row over stacked leader rows |
 | 03 | Offers (`#offers`) | **Full-bleed blush band, three panes:** heading, toggles, giant numeral | Band; toggles as a vertical list; numeral under them |
@@ -80,7 +81,7 @@ All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wr
 
 ### 4.1 Header (DS §7.16)
 
-- **Logo at every width:** the "Nails Studio" signature wordmark, `public/brand/logo-wordmark.svg` ("Nails" magenta-600, "Studio" stone-500), with no ring, badge or mark. It links to `#top`; accessible name `header.logoLabel`. Never taller than 46 px from 1024 px or 27 px below (DS §12).
+- **Logo at every width:** the "Nails Studio" signature wordmark, `public/brand/logo-wordmark.svg` ("Nails" magenta-600, "Studio" stone-500), with no ring, badge or mark. It links to `#top` (on `body`, not the hero); accessible name `header.logoLabel`. Never taller than 46 px from 1024 px or 27 px below (DS §12).
 - **Desktop (1024 and up):** 72 px, wordmark at 219 × 46 left, five anchors and the compact Call with the phone icon right, flush with the content edge. Shadow appears once scrolled. Magenta 815 px² (DS §2).
 - **768 to 1023:** 56 px, wordmark at 129 × 27, five anchors, compact Call. Fit measured in DS §7.16: 59.8 px before the nav.
 - **Mobile:** 56 px, wordmark at 129 × 27 only. No Call here; the bottom bar carries it. Magenta 281 px², inside the 300 px² allowance (DS §2).
@@ -91,6 +92,7 @@ All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wr
 **Desktop (1024 and up, landscape).**
 - Height: `max(100svh − var(--header-h), 640px)`. The video is full bleed under the solid header, `object-fit: cover`.
 - Text block in columns 7 to 12, top edge at **16% of the hero height**, all ink-900: headline (Display), 24 px, lead (Lead, max 46ch), 32 px, CTA row: standard primary "Call to book" with phone icon, 24 px gap, ink "See prices" link with the drawn leader arrow (DS §7.4). No eyebrow, no hairline, no section number.
+- T2.1 ships the desktop "See prices" without its leader arrow; the arrow is added in T2.2, once T3.3b delivers the Arrow icon, with no temporary inline arrow in between (PRD §10, 19 Dec, H1). DS §7.4 is unchanged.
 - Pause/play icon button on media (DS §7.5), **24 px from the right edge of the viewport and 24 px from the bottom of the hero**.
 - The headline is stored as two lines and each line is `white-space: nowrap`, so its break is the same at every width (measured below, it always fits).
 
@@ -130,7 +132,7 @@ The 640 px floor is why the hero has a minimum height: without it, a 1024 × 700
 
 **Pause/play position, measured** (ring zone = 44 px button + 5 px, over the poster and all 12 frames, ink-900 focus ring, needs 3:1): 1024 × 768 frame x 85.5 to 89.8%, y 89.5 to 97.3%, worst `#BA959D`, **6.05:1**; 1280 × 720 **4.97:1**; 1366 × 768 **4.99:1**; 1392 × 800 4.99:1; 1440 × 900 6.05:1; 1920 × 1080 5.99:1; both short-window cases 4.99 to 6.05:1.
 
-**768 to 1023, and portrait at 1024 and up.** Desktop poster (the mobile source is only below 768 px, Tech §7) full width at 16:9, no text on it. The porcelain menu card with `--shadow-card` overlaps the poster's bottom edge by 64 px and sits in columns 3 to 8 of 8 (right-aligned, so the bottle on the left of the frame stays clear); padding 32 px, text 446 px at 768. Standard Call with icon (DS §2, 768 budget), magenta "See prices" link. Portrait at 1024 and up: card in columns 5 to 12. Pause/play in the poster's top-right corner, 16 px from the top, its right edge on the content edge (40 px in): frame zone x 88 to 97%, y 0 to 16% measured worst `#AA7C86`, **4.56:1** for the ink ring.
+**768 to 1023, and portrait at 1024 and up.** Desktop poster (the mobile source is only `(orientation: portrait) and (width < 48rem)`, Tech §7, PRD §10, 19 Dec, H2) full width at 16:9, no text on it. The porcelain menu card with `--shadow-card` overlaps the poster's bottom edge by 64 px and sits in columns 3 to 8 of 8 (right-aligned, so the bottle on the left of the frame stays clear); padding 32 px, text 446 px at 768. Inside the card, the desktop spacing: headline, 24 px, lead, 32 px, CTA row (H8). Standard Call with icon (DS §2, 768 budget), magenta "See prices" link. Portrait at 1024 and up: card in columns 5 to 12, with the same 32 px padding and the same 24 px and 32 px gaps. Pause/play in the poster's top-right corner, 16 px from the top, its right edge on the content edge (40 px in): frame zone x 88 to 97%, y 0 to 16% measured worst `#AA7C86`, **4.56:1** for the ink ring.
 
 **Mobile (below 768).**
 - Poster box: full width, height **`clamp(180px, calc(100svh − 270px), 300px)`**, `object-fit: cover`, `object-position: 50% 8%`, so at 300 px it shows the frame from the cap (about y 5%) to just above the bottle base. Pause/play top right, 32 px from the right edge and 16 px from the poster top (DS §9 item 7).
@@ -145,6 +147,18 @@ The 640 px floor is why the hero has a minimum height: without it, a 1024 × 700
 | Very short windows (100svh under 450) | | 180 (floor) | | | the Call may sit under the bar; the bar's own Call is then the visible one, as below 768 px everywhere |
 
   The v1.0 formula, `clamp(240px, calc(100svh − 367px), 300px)` with the lead above the Call, put the Call at 529 px on a real phone with a 548 px small viewport, behind the bar. The new formula is **applied in Tech §7**.
+- **Landscape phones (below 768 px, landscape):** the mobile layout with the desktop poster (H7). The poster box is the mobile one, full width, `clamp(180px, calc(100svh − 270px), 300px)`, `object-fit: cover`, but with the desktop poster (the mobile source is portrait only) at **`object-position: 50% 14%`**, because at the 180 px floor the box shows only 42 to 56% of the frame height, and 14% is the value that keeps both the cap (top edge at frame y 116 of 1080) and the drop (bottom at y 432) in view above the card's 32 px overlap at every width from 568 to 767 px (PRD §10, 19 Dec, H7, V4). The menu card, its order (headline, CTA row, lead), its 20 px padding and 32 px overlap, the compact Call and the pause/play position are the mobile ones above.
+  - Arithmetic. A landscape phone always has 100svh under 450, so the box is at its 180 px floor. For a box W × 180: cover scale W / 1920 (the box is always wider than 16:9, so nothing is cropped sideways and the x value has no effect), drawn height D = 1080 × W / 1920, hidden D − 180, of which 14% is above the box. Measured in Chromium:
+
+| Viewport | D | Hidden | Frame y shown (of 1080) | Frame y above the card | Cap top below box top | Drop bottom above card |
+|---|---|---|---|---|---|---|
+| 568 × 320 | 319.5 | 139.5 | 66 to 675 | 66 to 566 | 14.8 px | 39.7 px |
+| 667 × 375 | 375.2 | 195.2 | 79 to 597 | 79 to 505 | 13.0 px | 25.3 px |
+| 740 × 360 | 416.3 | 236.3 | 86 to 553 | 86 to 470 | 11.6 px | 14.6 px |
+| 767 wide | 431.4 | 251.4 | 88 to 539 | 88 to 459 | 11.1 px | 10.6 px |
+
+  Worked example, 667 × 375: scale 0.3474, D = 375.2, hidden 195.2, 0.14 × 195.2 = 27.3 px above the box, so the box shows frame y 27.3 / 0.3474 = 79 to (27.3 + 180) / 0.3474 = 597. Centred (50% 50%) it showed y 281 to 799, which cut the cap off. The widest box, 767 px, sets the limits: below 10% the drop slips under the card, above 18% the cap's top edge is cut, and 14% sits midway. The bottle shoulder shows at 568 and 667 px.
+  - Pause/play ring zone (44 px button plus 5 px, 32 px from the right edge, 16 px below the poster top) over the desktop poster at this crop, against the ink focus ring: frame x 85.7 to 96.5%, y 6.7 to 26.5% (y 9.6 to 26.5% at the 180 px floor). Worst pixel at the floor `#B4878C`, **5.21:1** (568 × 320 to 767 wide, 5.21 to 5.28:1); in taller landscape windows with a 230 to 300 px box, worst `#B0858D`, **5.06:1**. Measured at 1x (and at 3x from 568 to 740 px); the card never reaches the zone. The 12 desktop video frames in this zone are measured in T4.2 (PRD §10, 19 Dec, V4).
 - Magenta budget for this screen is DS §2: 6,486 px² = 2.87% of the area above the bottom bar at 375 × 667 (the v1.3 basis). Same labels, same sizes. For information, outside the basis: on a real phone with toolbars the area above the bar is 375 × 484 and the same elements are 3.57% of it.
 
 ### 4.3 Services, 01 (F3.3)
@@ -277,7 +291,7 @@ The map is an inline SVG, not a photo, and shows no street grid, so the fictiona
 
 ### 4.12 Footer (PRD §6 item 12)
 
-**Desktop.** Marble watermark. Three columns: (1) the logo badge, `public/brand/logo.svg`, at 156 × 156 px (DS §2, §12; its `alt` is `studio.name`). 156 px is the chosen size; up to 159 px stays under 1,200 px²; (2) address and phone link; (3) links: Design system, Case study, Goran's portfolio, Back to top. Under them, full width, a hairline and the concept note (Small, stone-500 on marble 5.64:1), then the copyright line.
+**Desktop.** Marble watermark. Three columns: (1) the logo badge, `public/brand/logo.svg`, at 156 × 156 px (DS §2, §12; its `alt` is `studio.name`). 156 px is the chosen size; up to 159 px stays under 1,200 px²; (2) address and phone link; (3) links: Design system, Case study, Goran's portfolio, Back to top (to `#top`, on `body`). Under them, full width, a hairline and the concept note (Small, stone-500 on marble 5.64:1), then the copyright line.
 **Mobile.** One column in the same order, the badge at the same 156 × 156 px; extra bottom padding comes from the bottom-bar padding on `body` (`padding-bottom: var(--bottombar-h)`, DS §5.1), not on `main`, so the bar never covers the last footer line.
 Magenta at 375, DS §2 basis (area above the bar): four links in Small with underlines (measured 452.7 + 340.1 + 494.8 + 344.0 px²), phone link 444.2, logo badge ≤ 1,200 (allowance; measured at 156 px: 1,149.5 geometric upper bound, 1,023.4 occlusion-aware), Lottie ≤ 700 = about 3,976 px², **1.76%**.
 

@@ -2,6 +2,7 @@
 
 > Status: **v1.6, approved by Goran, 17 Dec 2026.** Owner: design-lead. Date: 17 Dec 2026.
 > v1.6 changelog (T1.5 plan, Goran, 17 Dec): `--color-rule-strong` (blush-300) for the bottom bar's top rule (§1.1, §1.3, §6, §7.17, §10.3); bottom-bar padding on `body`, not `main` (§5.1). No colour, contrast or budget changes.
+> v1.6 addendum (T2.1 plan, Goran, PRD §10, 19 Dec): §5.2 notes that the column gutter follows the fluid `--spacing-gutter` token (about 19 px at 768 and 21 px at 1024, 24 px only from 1440), so the grid table's 24 px is the cap. No colour, contrast or budget changes.
 > v1.6 addendum (T1.5 review, Goran, PRD §10, 17 Dec): `html` carries `scroll-padding-top: calc(var(--header-h) + 8px)` and `scroll-padding-bottom: calc(var(--bottombar-h) + 8px)`, so a focus ring (5 px) is never drawn under the header or the bar, and sections use `scroll-margin-top: 8px`, so anchors still land at `--header-h` + 16 px (§5.1); outer margins respect the left and right safe-area insets through `--outer-margin`, `--outer-left` and `--outer-right` (§1.4, §5.1, §5.2). No colour, contrast or budget changes.
 > v1.5 addendum (Goran, PRD §10, 14 Dec, T3.3): §8.1 drops `vector-effect` from the icon attributes (the `--icon` size variable keeps the line at 1.25 px), Play and Pause have no micro-motion of their own, T3.3b adds Arrow, Close and Chevron.
 > 15 Dec addendum (Goran, PRD §10, T1.3 review): §3.3 French smile at 72% of nail length is measured from the cuticle.
@@ -484,6 +485,8 @@ Breakpoint-dependent sizes live in `:root` with media queries, not in `@theme` (
 | 768 to 1023 | 8 | 24 | 40 px each side | 688 to 943 px | Same as mobile, line 10 px in from the right edge |
 | 1024 to 1439 | 12 | 24 | 96 px each side | 832 to 1200 px (capped from 1392 px) | 72 px lane flush with the left viewport edge, 24 px clear of content |
 | 1440 and up | 12 | 24 | auto | **1200 px**, centred | 72 px lane ending 24 px before the content's left edge |
+
+Gutter: the column gutter is the fluid `--spacing-gutter` token (§5.1, `clamp(1rem, 0.8239rem + 0.7512vw, 1.5rem)` in `app/globals.css`), not a fixed 24 px. The table gives the cap: computed, it is 16 px up to 375 px, about 18.9 px at 767, **about 19 px (18.95) at 768**, **about 21 px (20.87) at 1024**, 22.8 px at 1280, and reaches 24 px only at 1440. Widths elsewhere in this file and the brief that assume a 24 px gutter are therefore slightly conservative: columns 7 to 12 at 1024 are 405.6 px, not 404 (§4.5), and the hero menu card's text at 768 is 447.3 px, not 446 (brief §4.2). The line-count and safe-box results do not change.
 
 Tailwind: `--container-content: 75rem`. Breakpoints are the Tailwind defaults (`md` 48rem, `lg` 64rem, `xl` 80rem); no custom breakpoints.
 

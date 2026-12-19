@@ -27,8 +27,8 @@
 
 ## Phase 2: Sections (static, no animation)
 
-- [ ] **T2.1** [FE] Hero with poster `<picture>` (video comes in T4.2); explicit preload for the LCP poster, since React does not preload an `<img>` inside `<picture>` (PRD §10, 17 Dec, R4) · *F2.2, F12.4*
-- [ ] **T2.2** [FE] Services with icons (static) · *F3.3*
+- [x] **T2.1** [FE] Hero with poster `<picture>` (video comes in T4.2); explicit preload for the LCP poster, since React does not preload an `<img>` inside `<picture>` (PRD §10, 17 Dec, R4) · *F2.2, F12.4*
+- [ ] **T2.2** [FE] Services with icons (static); also adds the leader Arrow to the hero's desktop "See prices" link, which T2.1 shipped without (PRD §10, 19 Dec, H1); needs T3.3b · *F3.3*
 - [ ] **T2.3** [FE] Prices with ARIA tabs and durations; DS v1.7 secondary hover and pressed roles land first (PRD §10, 17 Dec, R5) · *F3.1–F3.4*
 - [ ] **T2.4** [FE] Offers / Build your bundle · *F4.1–F4.5*
 - [ ] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images) · *F5.1–F5.4*
@@ -42,7 +42,7 @@
 
 ## Phase 3: Assets
 
-- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md`; then `content/gallery.ts` (src, size, alt, labels from brief §5.7) written by FE from DL's image list · *F5.4, N6*
+- [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md`; then `content/gallery.ts` (src, size, alt, labels from brief §5.7) written by FE from DL's image list; when the hero posters get AVIF/WebP sources, FE updates the hero preloads to match (`type` on the preload, or preload only the chosen format) so no poster downloads twice (PRD §10, 19 Dec, H3, V1) · *F5.4, N6*
 - [x] **T3.2** Hero video (Dreamina), desktop 16:9 and mobile 9:16, seamless loop, WebM + MP4 in `public/video/` · *N2*
 - [x] **T3.3** [MO] Custom SVG icon set · *AGENTS: SVG icons*
 - [ ] **T3.3b** [MO] Icons Arrow (Services rows, "See prices" leader), Close and Chevron (lightbox), same spec as T3.3 · *AGENTS: SVG icons*
@@ -51,7 +51,7 @@
 ## Phase 4: Motion and 3D (only once everything static is done)
 
 - [ ] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions · *N3 (reduced motion)*
-- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip · *F12.1–F12.3*
+- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.5%, y 6.7 to 26.5% at the `50% 14%` crop, brief §4.2) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4) · *F12.1–F12.3*
 - [ ] **T4.3** [MO] ScrollLottie · *F7.1–F7.4*
 - [ ] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback · *F10.1, F10.3, F10.5, F10.6, F10.10*
 
@@ -59,7 +59,7 @@
 
 - [ ] **T5.1** [FE] `/styleguide` · *F11.1–F11.3*
 - [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex, favicon from `public/brand/logo-mark.svg` (T0.5) replacing the default `app/favicon.ico` · *N4*
-- [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7 · *N1–N7*
+- [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7; Safari / iOS check that the hero poster preloads (`imagesrcset`, `media`) work and only one poster downloads (PRD §10, 19 Dec, V1) · *N1–N7*
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
 - [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
 - [ ] **T5.4** [FE] Deploy to Cloudflare, verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*

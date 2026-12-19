@@ -1,15 +1,18 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
+import { Hero } from "@/components/sections/Hero";
 
-// Sections arrive in T2.x, in PRD §6 order. The bar comes last in the DOM and
-// tab order (D14). <main> has no tabindex: the skip link moves the sequential
-// focus start there (D7).
+// Sections arrive in T2.x, in PRD §6 order, from the Hero (T2.1). The bar
+// comes last in the DOM and tab order (D14). <main> has no tabindex: the skip
+// link moves the sequential focus start there (D7).
 export default function Home() {
   return (
     <>
       <Header />
-      <main id="main" />
+      <main id="main">
+        <Hero />
+      </main>
       <Footer />
       <MobileActionBar />
     </>

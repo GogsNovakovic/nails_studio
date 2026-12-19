@@ -915,7 +915,7 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
     ).toStrictEqual([]);
   });
 
-  test("no 'NN min' or 'NN%' in code outside content/ (the parser's error message excepted)", () => {
+  test("no 'NN min' or 'NN%' in code outside content/ (the parser's error message and the hero's layout percentages excepted, by exact line)", () => {
     expect(
       hits(NON_CONTENT_CODE, /\b\d+ ?(min|mins|minutes)\b/, {
         allow: [
@@ -923,7 +923,17 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
         ],
       }),
     ).toStrictEqual([]);
-    expect(hits(NON_CONTENT_CODE, /\d+ ?%/)).toStrictEqual([]);
+    // Layout percentages in the hero (poster crops, text top 16%) are
+    // allowed by exact line: F8.1 is about content numbers, not layout
+    // (PRD §10, 19 Dec, V3).
+    expect(
+      hits(NON_CONTENT_CODE, /\d+ ?%/, {
+        allow: [
+          'components/sections/Hero.tsx: className="size-full object-cover max-md:portrait:object-[50%_8%] max-md:landscape:object-[50%_14%]"',
+          'components/sections/Hero.tsx: className="relative lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:top-[16%]"',
+        ],
+      }),
+    ).toStrictEqual([]);
   });
 
   test("no content sentence is typed into app/, components/ or lib/", () => {

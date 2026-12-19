@@ -11,8 +11,21 @@ const bodoni = Bodoni_Moda({
   variable: "--font-bodoni",
   subsets: ["latin"],
   axes: ["opsz"],
-  style: ["normal", "italic"],
+  style: ["normal"],
   display: "swap",
+});
+
+// The italic (the one italic word, DS §4.2) has its own call so it is not
+// preloaded (PRD §10, 19 Dec, V2: LCP better without it, CLS unchanged). Both
+// calls register the family "Bodoni Moda", so <em> picks up this face through
+// --font-display; the variable class keeps its font CSS in the page.
+const bodoniItalic = Bodoni_Moda({
+  variable: "--font-bodoni-italic",
+  subsets: ["latin"],
+  axes: ["opsz"],
+  style: ["italic"],
+  display: "swap",
+  preload: false,
 });
 
 const figtree = Figtree({
@@ -40,7 +53,10 @@ export const viewport: Viewport = {
 // padding keeps the last footer line above the bottom bar (F1.3, D13).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bodoni.variable} ${figtree.variable}`}>
+    <html
+      lang="en"
+      className={`${bodoni.variable} ${bodoniItalic.variable} ${figtree.variable}`}
+    >
       <body id="top" className="pb-(--bottombar-h)">
         <ButtonLink
           href="#main"
