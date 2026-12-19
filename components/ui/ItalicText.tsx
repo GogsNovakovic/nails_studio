@@ -5,7 +5,7 @@
  * word as a separate field, so no component splits strings by hand.
  *
  * Throws when the word is not in the text, so a copy edit that drops it fails
- * the static build instead of shipping a heading without its accent.
+ * the build instead of shipping a heading without its accent.
  */
 export function ItalicText({ text, italic }: { text: string; italic: string }) {
   const at = italic === "" ? -1 : text.indexOf(italic);

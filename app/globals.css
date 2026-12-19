@@ -267,18 +267,6 @@
   --outer-right: max(var(--outer-margin), env(safe-area-inset-right));
 }
 
-/*
- * Hero layout values (brief §4.2, T2.1). Kept here because F8.1 keeps
- * percentages out of component code (tests/content.test.ts).
- * --hero-copy-top: desktop text block top, as a share of the hero height.
- * --hero-poster-mobile-position: crop of the 9:16 mobile poster, from the cap
- * to just above the bottle base at 300 px.
- */
-:root {
-  --hero-copy-top: 16%;
-  --hero-poster-mobile-position: 50% 8%;
-}
-
 @media (width >= 48rem) {
   :root {
     --bottombar-h: 0px;

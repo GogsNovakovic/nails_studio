@@ -13,7 +13,7 @@ import { sectionHref, telHref } from "@/lib/links";
  * Hero (PRD §6 item 2; F2.2, F12.4; brief §4.2; DS §2, §7.1, §7.4, §9;
  * Tech §7; PRD §10, 19 Dec, H1 to H8).
  *
- * A Server Component: the poster `<picture>` is in the static HTML and is the
+ * A Server Component: the poster `<picture>` is in the prerendered HTML and is the
  * LCP element. T4.2 adds the video and the pause/play button as a client
  * island inside `[data-hero-media]`, next to the `<picture>`; until then
  * there is no video and no button (nothing moves, so nothing to pause).
@@ -59,8 +59,9 @@ const ON_VIDEO_FOCUS = "lg:landscape:focus-visible:outline-focus-media";
 
 export function Hero() {
   // React 19 does not preload an <img> inside <picture> (PRD §10, 17 Dec, R4).
-  // imageSrcSet, not href: a high-priority image preload with only href is
-  // sent as an HTTP Link header, which a static export never serves (19 Dec).
+  // imageSrcSet mirrors the <source srcSet>; a browser without imagesrcset
+  // support skips the preload, where with href one that ignores media would
+  // fetch both posters (PRD §10, 19 Dec, V1).
   preload(mobilePoster.src, {
     as: "image",
     imageSrcSet: mobilePoster.src,
@@ -104,14 +105,14 @@ export function Hero() {
             {...desktopPoster}
             alt={copy.hero.posterAlt}
             data-hero-poster=""
-            className="size-full object-cover max-md:portrait:object-(--hero-poster-mobile-position)"
+            className="size-full object-cover max-md:portrait:object-[50%_8%] max-md:landscape:object-[50%_14%]"
           />
         </picture>
       </div>
 
       <div
         data-hero-copy=""
-        className="relative lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:top-(--hero-copy-top)"
+        className="relative lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:top-[16%]"
       >
         <Container className="grid grid-cols-4 gap-x-gutter md:grid-cols-8 lg:grid-cols-12">
           <div className="col-span-full -mt-8 flex flex-col rounded-xs bg-page p-5 shadow-card md:col-span-6 md:col-start-3 md:-mt-16 md:p-8 lg:col-span-8 lg:col-start-5 lg:landscape:col-span-6 lg:landscape:col-start-7 lg:landscape:mt-0 lg:landscape:bg-transparent lg:landscape:p-0 lg:landscape:shadow-none">
