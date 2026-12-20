@@ -28,8 +28,10 @@ import { fileURLToPath } from "node:url";
 
 import { beforeAll, describe, expect, test } from "vitest";
 
-import { copy } from "@/content/copy";
+import { copy, sections } from "@/content/copy";
+import { priceCategories, type CategoryId } from "@/content/prices";
 import { studio } from "@/content/studio";
+import { fill, withDerivedIds } from "@/lib/fill";
 import { portfolioHref, sectionHref, telHref } from "@/lib/links";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -800,6 +802,340 @@ describe.skipIf(SKIP)(TITLE, () => {
       // h1, lead and the CTA row are siblings, in this order.
       const card = h1.parent!;
       expect(kidEls(card)).toStrictEqual([h1, lead[0], row]);
+    });
+
+    test("See prices carries data-hero-see-prices and ends in the aria-hidden Arrow (T2.2; H1, B, G5)", () => {
+      const tagged = all.filter((el) => "data-hero-see-prices" in el.attrs);
+      expect(tagged).toHaveLength(1);
+      const link = tagged[0];
+      expect(link.tag).toBe("a");
+      expect(inside(link, hero)).toBe(true);
+      expect(link.attrs.href).toBe(sectionHref("prices", { onHome: true }));
+      // The name is still the content label: the arrow adds no text.
+      expect(textOf(link)).toBe(copy.hero.seePrices);
+      const kids = kidEls(link);
+      const last = kids[kids.length - 1];
+      expect(last.tag).toBe("svg");
+      expect(last.attrs["data-icon"]).toBe("arrow");
+      expect(last.attrs["aria-hidden"]).toBe("true");
+      // One arrow, after the text, and nothing after it.
+      expect(byTag(link, "svg")).toStrictEqual([last]);
+      expect(link.kids[link.kids.length - 1]).toBe(last);
+      // The 8 px gap (G5) is the link's gap-2; the arrow shows on the desktop
+      // layout only, the menu card keeps the bare link (brief §4.2).
+      expect((link.attrs.class ?? "").split(/\s+/)).toContain("gap-2");
+      expect((last.attrs.class ?? "").split(/\s+/)).toStrictEqual([
+        "hidden",
+        "lg:landscape:block",
+      ]);
+    });
+
+    test("the Call keeps its single phone icon: the only arrow in the hero is See prices'", () => {
+      const arrows = elements(hero).filter(
+        (el) => el.tag === "svg" && el.attrs["data-icon"] === "arrow",
+      );
+      expect(arrows).toHaveLength(1);
+      expect(arrows[0].parent!.attrs["data-hero-see-prices"]).toBe("");
+      const call = elements(hero).find(
+        (el) => el.tag === "a" && el.attrs.href === telHref(),
+      )!;
+      expect(
+        byTag(call, "svg").map((svg) => svg.attrs["data-icon"]),
+      ).toStrictEqual(["phone"]);
+    });
+  });
+
+  describe("T2.2 Services (F3.3 markup half, G2; brief §2 item 5, §4.3, §5.8; PRD §10, 20 Dec, G1 to G6)", () => {
+    // Icon per category is brief §4.3 ("Nails → PolishBottle, …"); the
+    // data-icon names are the registry names from T3.3.
+    const ICON: Record<CategoryId, string> = {
+      nails: "polish-bottle",
+      feet: "foot",
+      lashes: "lash",
+      waxing: "wax",
+    };
+    const PRICES = sectionHref("prices", { onHome: true });
+
+    let main: El;
+    let services: El;
+    let list: El;
+    let rows: El[];
+
+    const kidEls = (el: El) =>
+      el.kids.filter((kid): kid is El => kid.kind === "el");
+    const classes = (el: El) => (el.attrs.class ?? "").split(/\s+/);
+    const byId = (id: string) => {
+      const found = all.filter((el) => el.attrs.id === id);
+      expect(found, `exactly one element with id "${id}"`).toHaveLength(1);
+      return found[0];
+    };
+    const hiddenFromAt = (el: El, root: El) =>
+      [el, ...ancestors(el)]
+        .slice(0, [el, ...ancestors(el)].indexOf(root) + 1)
+        .some((a) => a.attrs["aria-hidden"] === "true");
+
+    /** Text a screen reader gets from `el`: aria-hidden subtrees dropped. */
+    function spokenText(el: El): string {
+      const parts: string[] = [];
+      const walk = (node: Node) => {
+        if (node.kind === "text") {
+          if (!node.raw) parts.push(node.text);
+          return;
+        }
+        if (node.attrs["aria-hidden"] === "true") return;
+        if (node.tag === "script" || node.tag === "style") return;
+        for (const kid of node.kids) walk(kid);
+      };
+      walk(el);
+      return parts.join("").replace(/\s+/g, " ").trim();
+    }
+
+    const filledMeta = (id: CategoryId) =>
+      fill(withDerivedIds(copy.services.meta, id));
+
+    beforeAll(() => {
+      main = byTag(body, "main")[0];
+      services = byId("services");
+      const lists = byTag(services, "ul");
+      expect(lists).toHaveLength(1);
+      list = lists[0];
+      rows = kidEls(list).flatMap((li) => kidEls(li));
+    });
+
+    test("main holds the hero, then section#services labelled by its h2", () => {
+      const kids = kidEls(main);
+      expect(kids[0].attrs["aria-labelledby"]).toBe("hero-title");
+      expect(kids[1]).toBe(services);
+      expect(services.tag).toBe("section");
+      const title = byId(services.attrs["aria-labelledby"]);
+      expect(title.tag).toBe("h2");
+      expect(inside(title, services)).toBe(true);
+      expect(textOf(title)).toBe(copy.services.heading.text);
+    });
+
+    test("headings: one h1, then the Services h2 with its one <em>; no h3 to h6 in Services (G6)", () => {
+      expect(byTag(doc, "h1")).toHaveLength(1);
+      const h2s = byTag(body, "h2");
+      // Every h2 so far is a section title; today Services' is the only one.
+      expect(h2s.map((h) => h.attrs.id)).toStrictEqual(["services-title"]);
+      const headings = elements(main).filter((el) => /^h[1-6]$/.test(el.tag));
+      expect(headings.map((h) => h.tag)).toStrictEqual(["h1", "h2"]);
+      const ems = byTag(h2s[0], "em");
+      expect(ems).toHaveLength(1);
+      expect(textOf(ems[0])).toBe(copy.services.heading.italic);
+      expect(
+        elements(services)
+          .filter((el) => /^h[1-6]$/.test(el.tag))
+          .map((el) => el.tag),
+      ).toStrictEqual(["h2"]);
+    });
+
+    test("the eyebrow: section number 01 (aria-hidden), then the label services.eyebrow", () => {
+      const number = sections.find((s) => s.id === "services")!.number;
+      expect(number).toBe("01");
+      const h2 = byId("services-title");
+      // The eyebrow line comes before the h2 inside the heading block.
+      const flat = elements(services);
+      const before = flat.slice(0, flat.indexOf(h2));
+      const numberEls = before.filter(
+        (el) => el.kids.length === 1 && textOf(el) === number,
+      );
+      expect(numberEls).toHaveLength(1);
+      expect(numberEls[0].attrs["aria-hidden"]).toBe("true");
+      const eyebrow = numberEls[0].parent!;
+      expect(spokenText(eyebrow)).toBe(copy.services.eyebrow);
+      const label = kidEls(eyebrow).filter(
+        (el) => textOf(el) === copy.services.eyebrow,
+      );
+      expect(label).toHaveLength(1);
+      expect(label[0].attrs["aria-hidden"]).toBeUndefined();
+      expect(kidEls(eyebrow).indexOf(numberEls[0])).toBeLessThan(
+        kidEls(eyebrow).indexOf(label[0]),
+      );
+      // Intro (Lead) follows the h2.
+      const intro = flat
+        .slice(flat.indexOf(h2))
+        .filter((el) => el.tag === "p" && textOf(el) === copy.services.intro);
+      expect(intro).toHaveLength(1);
+    });
+
+    test("F3.3 markup: one <ul>, four li > a in priceCategories order, href #prices, data-prices-tab (G1, G2)", () => {
+      expect(kidEls(list).map((el) => el.tag)).toStrictEqual(
+        priceCategories.map(() => "li"),
+      );
+      for (const li of kidEls(list)) {
+        expect(kidEls(li).map((el) => el.tag)).toStrictEqual(["a"]);
+      }
+      expect(rows.map((a) => a.attrs["data-prices-tab"])).toStrictEqual(
+        priceCategories.map((c) => c.id),
+      );
+      expect(priceCategories.map((c) => c.id)).toStrictEqual([
+        "nails",
+        "feet",
+        "lashes",
+        "waxing",
+      ]);
+      for (const a of rows) expect(a.attrs.href).toBe(PRICES);
+      // Only these four rows are focusable in Services.
+      expect(elements(services).filter(isFocusable)).toStrictEqual(rows);
+    });
+
+    test("only the four Services rows carry data-prices-tab: header and bar Prices do not (G1)", () => {
+      const tagged = all.filter((el) => "data-prices-tab" in el.attrs);
+      expect(tagged).toStrictEqual(rows);
+      const pricesLinks = all.filter(
+        (el) => el.tag === "a" && el.attrs.href === PRICES,
+      );
+      const headerPrices = pricesLinks.filter((a) => inside(a, header));
+      const barPrices = pricesLinks.filter((a) => inside(a, bar));
+      expect(headerPrices).toHaveLength(1);
+      expect(barPrices).toHaveLength(1);
+      for (const a of [...headerPrices, ...barPrices]) {
+        expect("data-prices-tab" in a.attrs).toBe(false);
+      }
+    });
+
+    test.each(priceCategories.map((c, i) => [c.id, i] as const))(
+      "row %s: aria-labelledby is the name plus the sr-only suffix (brief §4.3)",
+      (id, i) => {
+        const a = rows[i];
+        const ids = a.attrs["aria-labelledby"].split(/\s+/);
+        expect(ids).toHaveLength(2);
+        const [name, suffix] = ids.map(byId);
+        for (const el of [name, suffix]) expect(inside(el, a)).toBe(true);
+        expect(textOf(name)).toBe(copy.services[id].name);
+        expect(textOf(suffix)).toBe(copy.services.rowSuffix);
+        expect(classes(suffix)).toContain("sr-only");
+        expect(classes(name)).not.toContain("sr-only");
+        expect(hiddenFromAt(name, a)).toBe(false);
+        expect(hiddenFromAt(suffix, a)).toBe(false);
+        // Accessible name "Nails prices": the visible name starts it.
+        expect(`${textOf(name)} ${textOf(suffix)}`).toBe(
+          `${copy.services[id].name} ${copy.services.rowSuffix}`,
+        );
+        // The name is a span in H3 style, not a heading (G6).
+        expect(name.tag).toBe("span");
+        expect(
+          [name, ...ancestors(name)].some((el) => /^h[1-6]$/.test(el.tag)),
+        ).toBe(false);
+      },
+    );
+
+    test.each(priceCategories.map((c, i) => [c.id, i] as const))(
+      "row %s: aria-describedby is the line, then the meta read with commas (brief §2 item 5)",
+      (id, i) => {
+        const a = rows[i];
+        const ids = a.attrs["aria-describedby"].split(/\s+/);
+        expect(ids).toHaveLength(2);
+        const [line, meta] = ids.map(byId);
+        for (const el of [line, meta]) {
+          expect(inside(el, a)).toBe(true);
+          expect(hiddenFromAt(el, a)).toBe(false);
+        }
+        expect(textOf(line)).toBe(copy.services[id].line);
+
+        const filled = filledMeta(id);
+        // Shown as filled, read with ", " where the dots are.
+        expect(textOf(meta)).toBe(filled.replace(/ · /g, " ·, "));
+        expect(spokenText(meta)).toBe(filled.replace(/ · /g, ", "));
+        expect(spokenText(meta)).not.toContain("·");
+
+        // Every "·" sits in an aria-hidden span directly followed by an
+        // sr-only comma span.
+        const textNodes: Text[] = [];
+        const walk = (node: Node) => {
+          if (node.kind === "text") textNodes.push(node);
+          else node.kids.forEach(walk);
+        };
+        walk(meta);
+        const dots = textNodes.filter((t) => t.text.includes("·"));
+        expect(dots).toHaveLength(filled.split(" · ").length - 1);
+        expect(dots.length).toBeGreaterThan(0);
+        for (const dot of dots) {
+          const span = dot.parent;
+          expect(span.tag).toBe("span");
+          expect(span.attrs["aria-hidden"]).toBe("true");
+          expect(textOf(span)).toBe("·");
+          const sibs = span.parent!.kids;
+          const next = sibs[sibs.indexOf(span) + 1];
+          expect(next.kind).toBe("el");
+          const comma = next as El;
+          expect(comma.tag).toBe("span");
+          expect(classes(comma)).toContain("sr-only");
+          expect(textOf(comma)).toBe(",");
+        }
+      },
+    );
+
+    test("the meta shows the derived 'From' of each category (F8.2, brief §4.3)", () => {
+      // The page text equals what lib/fill derives from content/prices.ts
+      // today; the brief §5.8 "Today" values are pinned in content.test.ts.
+      for (const [i, c] of priceCategories.entries()) {
+        const meta = byId(rows[i].attrs["aria-describedby"].split(/\s+/)[1]);
+        expect(spokenText(meta)).toBe(filledMeta(c.id).replace(/ · /g, ", "));
+        expect(spokenText(meta)).toMatch(/^From €\d+, \d+ min to \d+ min$/);
+      }
+    });
+
+    test("row numbers: fill(services.number, {nn}) 01 to 04, aria-hidden (G3)", () => {
+      for (const [i, a] of rows.entries()) {
+        const nn = String(i + 1).padStart(2, "0");
+        const want = fill(copy.services.number, { nn });
+        const numbers = elements(a).filter(
+          (el) => el.kids.length === 1 && textOf(el) === want,
+        );
+        expect(numbers, `row ${i + 1}`).toHaveLength(1);
+        expect(numbers[0].attrs["aria-hidden"]).toBe("true");
+        // Shown from 768 px only.
+        expect(classes(numbers[0])).toEqual(
+          expect.arrayContaining(["hidden", "md:block"]),
+        );
+        // Not part of the spoken text of the row.
+        expect(spokenText(a)).not.toContain(want);
+      }
+      expect(textOf(services)).toContain(
+        fill(copy.services.number, { nn: "04" }),
+      );
+    });
+
+    test("every svg in Services is aria-hidden; icon per row, the arrow last (brief §4.3)", () => {
+      const svgs = byTag(services, "svg");
+      expect(svgs.length).toBe(rows.length * 2);
+      for (const svg of svgs) expect(svg.attrs["aria-hidden"]).toBe("true");
+      for (const [i, a] of rows.entries()) {
+        const id = priceCategories[i].id;
+        const icons = byTag(a, "svg").map((svg) => svg.attrs["data-icon"]);
+        expect(icons).toStrictEqual([ICON[id], "arrow"]);
+        // The arrow is the link's last child element.
+        const kids = kidEls(a);
+        expect(kids[kids.length - 1].tag).toBe("svg");
+        expect(kids[kids.length - 1].attrs["data-icon"]).toBe("arrow");
+      }
+    });
+
+    test("the spoken row text has no icon text, no number: name, suffix, line, meta", () => {
+      for (const [i, a] of rows.entries()) {
+        const id = priceCategories[i].id;
+        expect(spokenText(a)).toBe(
+          [
+            copy.services[id].name,
+            copy.services.rowSuffix,
+            copy.services[id].line,
+            filledMeta(id).replace(/ · /g, ", "),
+          ].join(""),
+        );
+      }
+    });
+
+    test("no <button>, <h3> or 'group' class in Services (G6; T4.1 uses data hooks)", () => {
+      const banned = elements(services).filter(
+        (el) => el.tag === "button" || el.tag === "h3",
+      );
+      expect(banned.map((el) => el.tag)).toStrictEqual([]);
+      const grouped = elements(services).filter((el) =>
+        classes(el).some((c) => c === "group" || c.startsWith("group/")),
+      );
+      expect(grouped.map((el) => el.attrs.class)).toStrictEqual([]);
     });
   });
 

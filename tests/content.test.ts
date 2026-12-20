@@ -781,6 +781,51 @@ describe("F8.2: editing content/prices.ts (or offers.ts) updates every filled st
       "From €20 · 20 min to 90 min",
     );
   });
+
+  test("the rendered Services rows follow a price edit with no other change (T2.2, brief §4.3)", async () => {
+    /** Each row's meta text as rendered by the Services component. */
+    async function renderedMeta(): Promise<string[]> {
+      const { Services } = await import("@/components/sections/Services");
+      const { createElement } = await import("react");
+      const { renderToStaticMarkup } = await import("react-dom/server");
+      const html = renderToStaticMarkup(createElement(Services));
+      return ["nails", "feet", "lashes", "waxing"].map((id) => {
+        const m = new RegExp(
+          `<span id="services-${id}-meta"[^>]*>([\\s\\S]*?)</span></span>`,
+        ).exec(html);
+        expect(m, `meta span of ${id}`).not.toBeNull();
+        // Text a reader sees: tags and React's text separators dropped.
+        return m![1]
+          .replace(/<!-- -->/g, "")
+          .replace(/<[^>]+>/g, "")
+          .replace(/&#x27;/g, "'")
+          .replace(/\s+/g, " ")
+          .trim();
+      });
+    }
+
+    vi.resetModules();
+    const before = await renderedMeta();
+    expect(before).toStrictEqual([
+      "From €15 ·, 20 min to 90 min",
+      "From €15 ·, 20 min to 75 min",
+      "From €50 ·, 90 min to 150 min",
+      "From €10 ·, 10 min to 45 min",
+    ]);
+
+    await mockPrices([
+      { id: "nails.removal", price: 25 },
+      { id: "lashes.classic", time: "95 min" },
+    ]);
+    vi.resetModules();
+    const after = await renderedMeta();
+    expect(after).toStrictEqual([
+      "From €20 ·, 20 min to 90 min",
+      before[1],
+      "From €50 ·, 95 min to 150 min",
+      before[3],
+    ]);
+  });
 });
 
 /* ------------------------------------------------------------------------ */
@@ -934,6 +979,31 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
         ],
       }),
     ).toStrictEqual([]);
+  });
+
+  test("Services.tsx and its ui parts type no €, minutes, % or service copy (T2.2)", () => {
+    const files = [
+      "components/sections/Services.tsx",
+      "components/ui/Eyebrow.tsx",
+      "components/ui/SectionHeading.tsx",
+      "components/ui/MetaLine.tsx",
+    ];
+    for (const file of files) expect(NON_CONTENT_CODE).toContain(file);
+    // Code only (comments stripped); `minmax()` is CSS, not a duration.
+    expect(
+      hits(files, /€|%|\bmins?\b|\bminutes?\b|\d+ ?min/, { allow: [] }),
+    ).toStrictEqual([]);
+    const services = code("components/sections/Services.tsx");
+    // Names, lines and the row number come from content: none typed.
+    for (const value of [
+      ...priceCategories.map((c) => copy.services[c.id].name),
+      ...priceCategories.map((c) => copy.services[c.id].line),
+      "No.",
+    ]) {
+      expect(services, value).not.toContain(value);
+    }
+    // The "From" is derived, never a literal price (brief §4.3).
+    expect(services).toContain("withDerivedIds(services.meta, id)");
   });
 
   test("no content sentence is typed into app/, components/ or lib/", () => {
@@ -1146,6 +1216,11 @@ const JUDGED: Record<string, { brief: string; content: string }> = {
     brief:
       'prices (visually hidden; with the name it gives the link\'s accessible name, "Nails prices", via `aria-labelledby`; description and meta are its `aria-describedby`)',
     content: "prices",
+  },
+  "services.number": {
+    brief:
+      "No. {nn} (`{nn}` is the row's two-digit position, 01 to 04, in Services order: Nails, Feet, Lashes, Waxing; shown from 768 px only, hidden below 768; `aria-hidden`, like the section number; PRD §10, 20 Dec, G3)",
+    content: "No. {nn}",
   },
   "shadeStudio.summary": {
     brief:
