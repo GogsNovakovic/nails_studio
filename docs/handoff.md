@@ -1,11 +1,11 @@
 # Session handoff
 
-> Written 20 Dec 2026 (T3.3b close-out) by the orchestrator session so a fresh session can continue without the chat.
+> Written 20 Dec 2026 (T2.2 close-out) by the orchestrator session so a fresh session can continue without the chat.
 > Read this after `AGENTS.md`, `docs/tasks.md` and `docs/agents-playbook.md`. Overwrite it at the next handoff.
 
 ## 1. Where we are
 
-**Phase 0, Phase 1 (T1.1 to T1.5), T2.1, T3.3 and DS v1.7 are merged** (`main` at `ff7ff1e`, PR #12). **T3.3b is done** on `feat/t3.3b-icons` (main tree): plan approved with A to D and `--ease-out` (PRD §10, 20 Dec), QA pass (974/974), spec-reviewer approves with nits (§7); waiting for Goran to push and open the PR. Next: T2.2 (plan needs Goran's ok).
+**Phase 0, Phase 1 (T1.1 to T1.5), T2.1, T3.3, DS v1.7 and T3.3b are merged** (`main` at `843f4b5`, PR #13). **T2.2 is done** on `feat/t2.2-services` (main tree): plan G1 to G6, review R1 (axe flag accepted) and one fix round, QA pass (997/997, built-HTML 60/60), spec-reviewer approve with nits (closed), a11y-perf-auditor no blockers; waiting for Goran to push and open the PR. Next: T2.3 (plan needs Goran's ok).
 
 | Task | Status | Notes |
 |---|---|---|
@@ -18,19 +18,20 @@
 | T1.5 | `[x]` | Merged (PR #10). Plan D1 to D24, review R1 to R8 and the R3 amendment (PRD §10, 17 Dec). As built: §9 |
 | T2.1 | `[x]` | Merged (PR #11). Plan H1 to H8, review V1 to V4 (PRD §10, 19 Dec). As built: §10 |
 | DS v1.7 | done | Merged (PR #12). `--color-secondary-hover` / `--color-secondary-pressed` (PRD §10, 20 Dec); `globals.css` and `Button.tsx` pick them up in T2.3 |
-| T3.3b | `[x]` | Done on `feat/t3.3b-icons`, not merged yet. Arrow, Close, Chevron (`direction`), 19 icons in the registry |
+| T3.3b | `[x]` | Merged (PR #13). Arrow, Close, Chevron (`direction`), 19 icons in the registry |
+| T2.2 | `[x]` | Done on `feat/t2.2-services`, not merged yet. Plan G1 to G6, review R1 (PRD §10, 20 Dec). As built: §11 |
 | All others | `[ ]` | |
 
 ## 2. Branches and git
 
 | Branch | Base | State |
 |---|---|---|
-| `main` | | `ff7ff1e`, DS v1.7 merged (PR #12), pushed |
-| `feat/t3.3b-icons` | `main` | T3.3b complete: spec decisions, brief lines, icons, tests, main merged in, this handoff. **Not pushed**: Goran pushes and opens the PR |
+| `main` | | `843f4b5`, T3.3b merged (PR #13), pushed |
+| `feat/t2.2-services` | `main` | T2.2 complete: spec decisions, brief lines, Services code, tests, review fixes, this handoff. **Not pushed**: Goran pushes and opens the PR |
 
 Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the commands and PR text. `gh` is not installed.
 
-**Worktrees:** since the move to `~/Developer/nails_studio` (19 Dec, fresh clone) there are none besides the main tree; the old iCloud copy in `~/Documents/next.js_projects/nails_studio` and its stale worktrees are Goran's to delete in Finder (never `rm` it from the terminal). Scratch folders `scratchpad/t33b-mo` (builder screenshots), `t33b-qa-main` can be deleted after the merge.
+**Worktrees:** since the move to `~/Developer/nails_studio` (19 Dec, fresh clone) there are none besides the main tree; the old iCloud copy in `~/Documents/next.js_projects/nails_studio` and its stale worktrees are Goran's to delete in Finder (never `rm` it from the terminal). T2.2's builder worktree `.claude/worktrees/agent-ab3cd4d9a66f6c256` (branch `worktree-agent-ab3cd4d9a66f6c256`, real copy-on-write `node_modules`, everything copied onto the branch) can be removed with `git worktree remove --force` plus `git branch -D`. Scratch folders `scratchpad/t33b-*`, `t22-fe`, `qa-t22`, `t22-a11y` can be deleted after the merge.
 
 **Harness quirks:** agents with `isolation: worktree` get their own worktree from `main` and **can write only inside it** (16 Dec: an edit to another worktree was refused). For a fix on a branch, tell the builder to `cp` the branch's files from the orchestrator's worktree into its own worktree first, edit there, never run git; then diff, copy the files back, review and commit. **`pnpm exec` or any `pnpm <script>` in a worktree without `node_modules` silently installs one.** **Never symlink `node_modules` from the main tree** (20 Dec): Turbopack `next build` fails ("Could not find the Next.js package"), and `pnpm <script>` through the link re-linked the main tree's `node_modules` into the worktree (fixed with `pnpm install --offline --frozen-lockfile` in main). Give a builder a copy-on-write clone instead: `cp -cR /Users/gogs/Developer/nails_studio/node_modules <worktree>/node_modules`, or call `node_modules/.bin/*` from the main tree. **A plan-only run leaves the worktree unchanged, so the harness deletes it when the agent stops;** resumed builders then work in a scratch clone or recreate the worktree (T1.3: `scratchpad/t13`; T3.3: `.claude/worktrees/agent-a87b3d984fbdbe95e`, detached). Start agents with the working directory at the repo root. Chromium for browser checks: playwright-core in the npx cache (`~/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core`) with `executablePath` `~/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`; the cached WebKit (2388) does not match that playwright-core (2336). The 5-hour usage limit stopped two checkers mid-run on 14 Dec; resume them with SendMessage after the reset.
 
@@ -56,6 +57,7 @@ Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the 
 - 17 Dec: T1.5 plan D1 to D24 (font reset, Server Component header and bar, skip link to `main#main`, noindex, viewport-fit cover, footer columns, `lib/links.ts`, built-HTML tests). T1.5 review R1 to R8: safe-area outer margins (`--outer-margin`, `--outer-left`, `--outer-right`), scroll-padding top and bottom, logos via `getImageProps` with the wordmark `fetchPriority="low"`, DS v1.7 secondary hover/pressed roles before T2.3, built-HTML CI step, 404 gets the bar and note in T2.11, 400% zoom in T2.12. Re-review: R3 amended to `--header-h` + 8 px / `--bottombar-h` + 8 px with sections at `scroll-margin-top: 8px`; the late wordmark and the skip link at x 96 above 1392 px accepted.
 - 19 Dec: T2.1 plan H1 to H8 (no "See prices" arrow until T2.2, range-syntax poster query `(orientation: portrait) and (width < 48rem)` with its exact complement for the desktop preload, JPG posters until T3.1, JS target decided after T2.3, italic A/B by the auditor, DOM h1/lead/CTA with CTA first below 768, landscape phones use the mobile box, 24/32 px card gaps and 32 px padding from 768). Review V1 to V4: keep `imageSrcSet` (the old "Link header" reason was wrong), no italic preload, hero layout percentages in `Hero.tsx` with exact-line test allows, landscape-phone crop `50% 14%`.
 - 20 Dec: DS v1.7 (R5): `--color-secondary-hover` blush-100 / plum-800, `--color-secondary-pressed` blush-300 on every light section (option C) / plum-700; blush-300 no longer decorative-only for that fill. T3.3b: Close quarter turn and Chevron 2 px nudge (320 ms `--ease-out`, T4.1), Arrow 24 px everywhere and points right only, Arrow slide 240 ms (easing still open, §7) with `overflow: visible` in T4.1, Chevron `direction` prop with a mirrored path and `data-variant="left"`.
+- 20 Dec: T2.2 plan G1 to G6 (rows carry `data-prices-tab` for T2.3's delegated listener; T2.2 covers the F3.3 markup half; row number copy `No. {nn}` from 768; `bg-surface` row fill; G5 spacing; name is a `<span>` in a `<ul>` of links). Review R1: axe `label-content-name-mismatch` on the four rows accepted; any automated axe run excludes only that rule for `a[data-prices-tab]`.
 - 16 Dec: T3.3 re-review: Hand, Lash and Wax are used at 32 px and up; the PolishBottle tilts at most 8° (10° ceiling) in T4.1; `DrawOnView` removes its draw class once the draw-on ends; `nail-shapes.ts` takes its ids from `ShapeId` in `content/shades.ts` (type-only import).
 
 ## 4. The logo (T0.5), in one place
@@ -105,20 +107,21 @@ All are in DS §12 unless noted.
 
 ## 7. Open items and what waits on Goran
 
-- **Waiting on Goran:** push `feat/t3.3b-icons` and open the PR (text given in the 20 Dec chat; title `feat(icons): add Arrow, Close and Chevron (T3.3b)`), then merge. Decide the **Arrow slide easing** before T4.1 (DS §7.4, brief §7.1 and PRD §10 C give 240 ms but no easing; recommendation `--ease-out`, like the other micro-motions).
+- **Waiting on Goran:** push `feat/t2.2-services` and open the PR (text given in the 20 Dec chat; title `feat(services): Services index rows and the hero See prices Arrow (T2.2)`), then merge. Decide the **Arrow slide easing** before T4.1 (DS §7.4, brief §7.1 and PRD §10 C give 240 ms but no easing; recommendation `--ease-out`, like the other micro-motions).
 - **Open:** Goran's portfolio URL is `TODO(link)` (`studio.portfolioUrl`, `footer.portfolio`); T1.5 leaves the link out until he supplies it, T5.2 at the latest.
 - **Still manual from T1.5:** the badge hand line (about 1 px at 156 px) on a real 1x screen; the bottom bar on a real iPhone (home-indicator inset). The page title is still "Create Next App" (T5.2), so no deploy before then.
 - **Possible later chores (not scheduled, ask Goran):** Dependabot for `github-actions` to keep the SHA pins current; `.nvmrc` is `26` (major only) while local is 26.14.0; `pnpm preview` could add `NO_UPDATE_CHECK=1` and `-l tcp://localhost:3000`; optional pnpm hardening (`minimumReleaseAge`). When `sharp` arrives (T3.1), allow only it in `pnpm-workspace.yaml` `allowBuilds` if pnpm reports an ignored build.
 - **Optional nit (spec-reviewer):** the DS v1.5 changelog line could split the 14 Dec items into their own "14 Dec addendum" sentence.
 - Accepted nit (T2.1): the hero Call uses `size="compact"` plus `md:h-12 md:px-6` instead of a responsive size on `ButtonLink`; add one when a second caller needs it.
 - Optional T3.3b nits (spec-reviewer, not done): DS §8.1 set line could mention Chevron `direction` and point to brief §7.1 for the Close/Chevron motions (design-lead); `Chevron.tsx` comment could say "(20 units)" / "(22 units)" (motion-3d-engineer, next time it touches icons).
-- No unfixed review findings on T1.3, T3.3, T1.5, T2.1 or DS v1.7.
+- T2.2 follow-ups (auditor and QA, info only): every `#prices` link (rows, hero, header, bar) has no target until T2.3, so never deploy before T2.3; at 400% zoom (320 × 256) a focused row is 73 to 82% visible between header and bar (2.4.11 AA passes; note for T2.12); WCAG 1.4.12 text spacing makes the hero h1 `whitespace-nowrap` line overflow (also on main; T2.12 or a fix task); Chromium exposes the meta as "FROM €15 , 20 MIN" (uppercase CSS and a space before the absolutely positioned `sr-only` comma): T5.3 checks VoiceOver/NVDA by ear; brief §3 "Hanging-number index rows" means the section number, could be reworded (design-lead); at 320 the meta wraps to two lines.
+- No unfixed review findings on T1.3, T3.3, T1.5, T2.1, DS v1.7, T3.3b or T2.2.
 
 ## 8. Next 3 steps
 
-1. **Merge T3.3b** after Goran's push and PR.
-2. **T2.2 Services** (frontend-engineer, plan needs Goran's ok), including the hero's "See prices" Arrow at 24 px (H1, PRD §10 20 Dec B); run a11y-perf-auditor there, since T2.2 is the first page to render the T3.3b icons.
-3. **T2.3 Prices**: wire `--color-secondary-hover` / `--color-secondary-pressed` into `globals.css` (both scopes) and `Button.tsx` (`hover:bg-secondary-hover active:bg-secondary-pressed`) first (DS v1.7), then Goran decides the JS target (H4).
+1. **Merge T2.2** after Goran's push and PR.
+2. **T2.3 Prices** (frontend-engineer, plan needs Goran's ok): first wire `--color-secondary-hover` / `--color-secondary-pressed` (DS v1.7) into `globals.css` (both scopes) and `Button.tsx`; ARIA tabs with the delegated `a[data-prices-tab]` listener (G1) and the F3.3 scroll/tab check (G2); then Goran decides the JS target (H4).
+3. **T2.4 Offers** after T2.3; decide the Arrow slide easing before T4.1.
 
 ## 9. T1.5 as delivered (17 Dec)
 
@@ -131,3 +134,9 @@ Measured on the final build: wordmark 128.5 × 27 below 1024 and 219 × 46 from 
 Plan H1 to H8 and review V1 to V4 are in PRD §10 (19 Dec). Files: `components/sections/Hero.tsx` (Server Component, poster `<picture>` via `getImageProps`, two `preload()` calls with `imageSrcSet` and complementary `media`, h1 in two `nowrap` lines, CTA row; `data-hero`, `data-hero-media`, `data-hero-poster`, `data-hero-copy`, `data-hero-cta` hooks for T4.1/T4.2), `components/ui/ItalicText.tsx` (first match of the italic word in `<em>`, throws if missing), `app/page.tsx` (hero first in `main`), `app/layout.tsx` (italic Bodoni in its own `next/font` call, `preload: false`), `tests/built-html.test.ts` (hero and font checks), `tests/content.test.ts` (exact-line allow for the hero's layout percentages). Docs: PRD §10, Tech §2/§7, tasks T2.2/T3.1/T4.2/T5.3, brief §3/§4.1/§4.2/§4.12, DS §5.2 (fluid gutter note).
 
 Measured on the final build: safe box within 0.1 px of the brief §4.2 table at all 8 desktop viewports (frame x 50.6 to 92.6%); 375 × 667 poster 300, Call 448 to 492, lead 512 to 593; 375 × 548 and 320 × 460 Call 14 px above the bar; one poster download at every viewport tested; worst hero text contrast 5.69:1, worst ring 5.06:1 (landscape-phone zone at the `50% 14%` crop); axe 0 violations; magenta 2.92 / 1.98 / 1.66 / 1.01% at 375 / 768 / 1024 / 1440. Screenshots and scripts: `scratchpad/t21-fe`, `t21-qa`, `t21-a11y`, `v4` (temporary).
+
+## 11. T2.2 as delivered (20 Dec)
+
+Plan G1 to G6 and review R1 are in PRD §10 (20 Dec). Files: `components/sections/Services.tsx` (Server Component; `<ul role="list">` of four `<a href="#prices" data-prices-tab>` rows in `priceCategories` order, `aria-labelledby` name + `sr-only` `rowSuffix`, `aria-describedby` line + meta, `bg-surface` fill with `rounded-xs`, icons PolishBottle/Foot/Lash/Wax at 32/48 px, Arrow 24 px; hooks `data-reveal-group`, `data-reveal`, `data-services-row`, Tech §5), `components/ui/Eyebrow.tsx`, `SectionHeading.tsx`, `MetaLine.tsx` (Server Components), `components/sections/Hero.tsx` (Arrow in the desktop "See prices", `gap-2`, `data-hero-see-prices`), `app/page.tsx`, `content/copy.ts` (`services.number`), `tests/content.test.ts` (JUDGED `services.number`, F8.1 scan of Services, F8.2 render under mocked prices), `tests/built-html.test.ts` (60 checks). Docs: PRD §10, Tech §2/§5, tasks T2.2, brief §2/§4.2/§4.3/§5.8.
+
+Measured on the final build: G5 gaps exact at every width; mobile rows 127.8 to 148.8 px (+1 px hairline); description 1 line at 1440, 2 at 1024 and 768, 2 to 3 at 375; hero boxes identical to main at 5 viewports (See prices link 77.2 to 109.2 px wide at 1024 and up); contrast ink 15.01 / 13.52 on fill, stone-500 6.04 / 5.44, focus ring 6.61, hero "See prices" text and Arrow worst 7.19 / 7.12 over poster and 12 video frames; magenta added 0 (worst 375 screen still the hero top, 2.64% by the auditor's token-swap method); client JS 176,170 B gzip (unchanged), CSS 7,476 B gzip (+553 B), `index.html` 9,596 B gzip; Lighthouse mobile 100/100/100, LCP 1.81 to 1.88 s, CLS 0.0008 (same as main); axe clean except R1.

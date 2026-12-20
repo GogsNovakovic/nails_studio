@@ -2,6 +2,7 @@ import { getImageProps } from "next/image";
 import { Fragment } from "react";
 import { preload } from "react-dom";
 
+import { Arrow } from "@/components/icons/Arrow";
 import { Phone } from "@/components/icons/Phone";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -27,7 +28,10 @@ import { sectionHref, telHref } from "@/lib/links";
  *
  * DOM order is headline, lead, CTA row (H6); below 768 px the CTA row is
  * shown above the lead, so the Call stays above the bottom bar (P6).
- * The "See prices" leader arrow comes after T3.3b (H1).
+ * The desktop "See prices" (1024 px and up, landscape) has its leader Arrow at
+ * 24 px, 8 px after the text (H1; PRD §10, 20 Dec, B and G5); the menu-card
+ * link used at every other size has none (brief §4.2). `data-hero-see-prices`
+ * is the T4.1 hook for the arrow slide.
  */
 
 /** Same query on the `<source>` and its preload; the desktop preload is its exact complement (H2). */
@@ -152,13 +156,15 @@ export function Hero() {
               </ButtonLink>
               <a
                 href={sectionHref("prices", { onHome: true })}
+                data-hero-see-prices=""
                 className={[
-                  "inline-flex min-h-11 items-center rounded-xs text-button text-accent underline decoration-1 underline-offset-4 hover:text-accent-hover active:text-accent-pressed",
+                  "inline-flex min-h-11 items-center gap-2 rounded-xs text-button text-accent underline decoration-1 underline-offset-4 hover:text-accent-hover active:text-accent-pressed",
                   "lg:landscape:text-fg lg:landscape:hover:text-fg lg:landscape:active:text-fg lg:landscape:active:opacity-80",
                   ON_VIDEO_FOCUS,
                 ].join(" ")}
               >
                 {copy.hero.seePrices}
+                <Arrow className="hidden lg:landscape:block" />
               </a>
             </div>
           </div>

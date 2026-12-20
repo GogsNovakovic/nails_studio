@@ -2,6 +2,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { Hero } from "@/components/sections/Hero";
+import { Services } from "@/components/sections/Services";
 
 // Sections arrive in T2.x, in PRD §6 order, from the Hero (T2.1). The bar
 // comes last in the DOM and tab order (D14). <main> has no tabindex: the skip
@@ -12,6 +13,7 @@ export default function Home() {
       <Header />
       <main id="main">
         <Hero />
+        <Services />
       </main>
       <Footer />
       <MobileActionBar />
