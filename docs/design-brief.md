@@ -6,6 +6,7 @@
 > 17 Dec 2026 (T1.5 plan, Goran; DS v1.6): §4.12 the footer's extra bottom padding on mobile comes from the bottom-bar padding on `body`, not `main`. No copy changed.
 > 19 Dec 2026 (T2.1 plan, Goran, PRD §10, H1, H2, H7, H8): §3 the hero has no id, `#top` is on `body` (§4.1 and §4.12 say so too); §4.2 the desktop "See prices" ships without its leader arrow until T2.2, the mobile poster query is `(orientation: portrait) and (width < 48rem)`, the menu card from 768 px (and portrait at 1024 px and up) uses headline, 24 px, lead, 32 px, CTA row with 32 px padding, and landscape phones below 768 px use the mobile poster box with the desktop poster and the mobile card. T2.1 review (V4): the landscape-phone crop is `object-position: 50% 14%`, not centred, so the bottle cap stays in view; its pause/play zone is measured at 5.06:1 over the poster. No copy changed.
 > 20 Dec 2026 (T3.3b, Goran, PRD §10, A to C): (A) §7.1 Gallery: the lightbox Close turns a quarter turn about its centre and the Chevron nudges 2 px in the direction it points, on hover, focus-visible and tap, `--duration-micro` 320 ms `--ease-out`, `transform` only, static with reduced motion; (B) §4.2 and §4.3: the Arrow is 24 px everywhere, the hero desktop "See prices" leader and the Services rows at every width; (C) §7.1 Services: the arrow's 4 px slide is 240 ms, as in the hero (DS §7.4), and icon micro-motions stay at 320 ms. No copy changed.
+> 20 Dec 2026 (T2.2 plan, Goran, PRD §10, G1 to G6): (G1) §4.3 each Services row carries `data-prices-tab="{categoryId}"`; (G3) §5.8 adds `services.number`, "No. {nn}", shown from 768 px only and `aria-hidden`, and §2 lists the Services row position under `{nn}`; (G4) §4.3 the row hover, focus-visible and active fill is `bg-surface` (blush-100), no transition, inside the content box; (G5) §4.3 heading-block, row and icon spacing, §4.2 8 px between "See prices" and its Arrow, on the desktop link only; (G6) §4.3 the service name is a `<span>` in H3 style inside the row link, rows in a `<ul>`, so headings stay h1 then h2. Copy added: `services.number` only.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 
@@ -38,7 +39,7 @@
 | `{n}` `{total}` | runtime map: lightbox position | 3 of 8 |
 | `{year}` | runtime map, passed during the static build (so it is fixed at build time, not computed in the browser) | © 2026 Stokon |
 | `{value}` | runtime map: the bundle percentage behind the Offers numeral `{value}%` | 10 |
-| `{nn}` | runtime map: the shade's two-digit number | No. 04 |
+| `{nn}` | runtime map: the shade's two-digit number, or the Services row's two-digit position, 01 to 04 (`services.number`) | No. 04 |
 | `{ratio}` `{background}` | runtime map: a measured contrast pair on `/styleguide` | 15.01:1 on porcelain-50 |
 | `{cs.<name>}` | runtime map: a T5.4 measurement from `content/case-study.ts` (§5.10); names contain dots | `{cs.lh.performance}` |
 
@@ -94,6 +95,7 @@ All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wr
 - Height: `max(100svh − var(--header-h), 640px)`. The video is full bleed under the solid header, `object-fit: cover`.
 - Text block in columns 7 to 12, top edge at **16% of the hero height**, all ink-900: headline (Display), 24 px, lead (Lead, max 46ch), 32 px, CTA row: standard primary "Call to book" with phone icon, 24 px gap, ink "See prices" link with the drawn leader arrow, the Arrow icon at 24 px (DS §7.4). No eyebrow, no hairline, no section number.
 - T2.1 ships the desktop "See prices" without its leader arrow; the arrow is added in T2.2, once T3.3b delivers the Arrow icon, with no temporary inline arrow in between (PRD §10, 19 Dec, H1). DS §7.4 is unchanged.
+- T2.2: 8 px between "See prices" and its 24 px Arrow (PRD §10, 20 Dec, G5). The Arrow is on this desktop link only; the menu card (768 to 1023, portrait at 1024 and up, and below 768) keeps its "See prices" link without an arrow.
 - Pause/play icon button on media (DS §7.5), **24 px from the right edge of the viewport and 24 px from the bottom of the hero**.
 - The headline is stored as two lines and each line is `white-space: nowrap`, so its break is the same at every width (measured below, it always fits).
 
@@ -165,9 +167,9 @@ The 640 px floor is why the hero has a minimum height: without it, a 1024 × 700
 ### 4.3 Services, 01 (F3.3)
 
 **Desktop (1024 and up).** Heading block in columns 1 to 6 (number, eyebrow, H2, intro). Below it, four full-width rows across columns 1 to 12, each with a 1 px blush-200 hairline on top and 32 px padding top and bottom:
-- columns 1 to 2: `No. 01` (Meta, 42.7 px measured) and the icon (48 px), 16 px apart (107 px, fits the 118.7 px of two columns at 1024);
+- columns 1 to 2: `No. 01` (`services.number`, Meta, 42.7 px measured, `aria-hidden`) and the icon (48 px), 16 px apart (107 px, fits the 118.7 px of two columns at 1024);
 - columns 3 to 4: category name in H3 (widest "Waxing" 114.4 px at 32 px; 108.9 px at 1024, inside 118.7 px);
-- columns 5 to 10: the description in Body, with the meta (Meta, stone-500) on its own line under it;
+- columns 5 to 10: the description in Body, with the meta (Meta, stone-500) on its own line 8 px under it;
 - column 12: the drawn arrow, the Arrow icon at 24 px.
 
 Measured fit (Figtree from the font file):
@@ -179,10 +181,15 @@ Measured fit (Figtree from the font file):
 
 The v1.0 grid gave the description columns 5 to 9 and the meta 10 to 11 (180 px at 1440, 119 px at 1024); the meta measures up to 202.6 px, so it did not fit.
 The whole row is one link to `#prices` that activates the matching tab (F3.3). Hover: row fill blush-100, arrow slides 4 px (240 ms, DS §7.4), icon micro-motion. No cards, no circles around icons.
+**Row fill (PRD §10, 20 Dec, G4).** On hover, focus-visible and active the row fills with `bg-surface` (blush-100 on light), with no transition on the fill, and the fill is kept inside the content box.
 
-**768 to 1023.** Same rows on 8 columns: number and icon in column 1 stacked, name in columns 2 to 3, description and meta in columns 4 to 7 (two lines), the 24 px arrow in column 8.
+**Spacing (PRD §10, 20 Dec, G5).** Eyebrow line: section number, 12 px, rule, 12 px, label. Eyebrow to H2 16 px, H2 to intro 24 px, intro to the first row 48 px. Description to meta 8 px (from 768 px; the mobile order is below).
 
-**Mobile.** Rows beside the number column (295 px): icon 32 px left, then the name (H3), the meta under it and the description under that in Small, in a 215 px text column (295 − 32 icon − 16 − 24 arrow − 8); arrow right. Measured at 215 px: descriptions take two lines (Feet three); the longest meta, 202.6 px, takes one. Row height about 128 to 150 px.
+**768 to 1023.** Same rows on 8 columns: number (`services.number`) and icon in column 1 stacked, name in columns 2 to 3, description and meta in columns 4 to 7 (two lines), the 24 px arrow in column 8. The icon is 48 px at this width (G5).
+
+**Mobile.** Rows beside the number column (295 px), 16 px padding top and bottom: icon 32 px left, then the name (H3), the meta under it and, 4 px under the meta, the description in Small, in a 215 px text column (295 − 32 icon − 16 − 24 arrow − 8); arrow right. Measured at 215 px: descriptions take two lines (Feet three); the longest meta, 202.6 px, takes one. Row height about 128 to 150 px. The row number (`services.number`) is hidden below 768 px (G3).
+
+**Markup (PRD §10, 20 Dec, G1, G6).** The four rows are a `<ul>` of links. Each row link carries `data-prices-tab="{categoryId}"` (`nails`, `feet`, `lashes`, `waxing`); T2.3 reads it to select the matching tab, and without JS the link still scrolls to Prices. The header and bottom-bar "Prices" links carry no such attribute. The service name is a `<span>` in H3 style inside the row link, not a heading, so the heading order stays h1 then h2.
 
 **Link semantics (F3.3).** Each row is an `<a href="#prices">` with `aria-labelledby` pointing at the name and at a visually hidden suffix (`services.rowSuffix`), so its accessible name is exactly "Nails prices", and `aria-describedby` pointing at the description and the meta, so the details are read after the name. The icon and arrow are `aria-hidden`.
 
@@ -536,6 +543,7 @@ Captions name what is shown (style, shape); they do not claim a client or a date
 | `services.waxing.name` | Waxing |
 | `services.waxing.line` | Brows, lip, chin, underarms and legs, plus brow and lash tints. |
 | `services.meta` | From {price:fromItem} · {time:shortestItem} to {time:longestItem}. `fromItem`, `shortestItem` and `longestItem` are derived ids: the selector functions in `lib/fill.ts` pick, from the category's standalone items (time without "+"), the lowest price and the shortest and longest time (§4.3), and their ids replace the roles before `fill` runs. Never typed. Today: Nails From €15 · 20 min to 90 min; Feet From €15 · 20 min to 75 min; Lashes From €50 · 90 min to 150 min; Waxing From €10 · 10 min to 45 min. The "·" is `aria-hidden` with a visually hidden comma (§2 item 5) |
+| `services.number` | No. {nn} (`{nn}` is the row's two-digit position, 01 to 04, in Services order: Nails, Feet, Lashes, Waxing; shown from 768 px only, hidden below 768; `aria-hidden`, like the section number; PRD §10, 20 Dec, G3) |
 | `services.rowSuffix` | prices (visually hidden; with the name it gives the link's accessible name, "Nails prices", via `aria-labelledby`; description and meta are its `aria-describedby`) |
 
 **Prices, 02**
