@@ -28,7 +28,7 @@
 ## Phase 2: Sections (static, no animation)
 
 - [x] **T2.1** [FE] Hero with poster `<picture>` (video comes in T4.2); explicit preload for the LCP poster, since React does not preload an `<img>` inside `<picture>` (PRD §10, 17 Dec, R4) · *F2.2, F12.4*
-- [~] **T2.2** [FE] Services with icons (static); also adds the leader Arrow to the hero's desktop "See prices" link, which T2.1 shipped without (PRD §10, 19 Dec, H1); needs T3.3b · *F3.3 (markup half; T2.3 verifies the scroll and tab change, PRD §10, 20 Dec, G2)*
+- [x] **T2.2** [FE] Services with icons (static); also adds the leader Arrow to the hero's desktop "See prices" link, which T2.1 shipped without (PRD §10, 19 Dec, H1); needs T3.3b · *F3.3 (markup half; T2.3 verifies the scroll and tab change, PRD §10, 20 Dec, G2)*
 - [ ] **T2.3** [FE] Prices with ARIA tabs and durations; DS v1.7 secondary hover and pressed roles land first (PRD §10, 17 Dec, R5) · *F3.1–F3.4*
 - [ ] **T2.4** [FE] Offers / Build your bundle · *F4.1–F4.5*
 - [ ] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images) · *F5.1–F5.4*
