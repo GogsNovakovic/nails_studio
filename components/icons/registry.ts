@@ -1,6 +1,9 @@
 import type { ComponentType } from "react";
 import { Almond } from "./Almond";
+import { Arrow } from "./Arrow";
+import { Chevron } from "./Chevron";
 import { Clock } from "./Clock";
+import { Close } from "./Close";
 import { Coffin } from "./Coffin";
 import { Foot } from "./Foot";
 import { Gift } from "./Gift";
@@ -124,6 +127,27 @@ export const ICONS: readonly IconEntry[] = [
     name: "square",
     Component: Square,
     parts: [],
+    maxPaths: 1,
+  },
+  {
+    label: "Arrow",
+    name: "arrow",
+    Component: Arrow,
+    parts: ["arrow"],
+    maxPaths: 2,
+  },
+  {
+    label: "Close",
+    name: "close",
+    Component: Close,
+    parts: ["cross"],
+    maxPaths: 2,
+  },
+  {
+    label: "Chevron",
+    name: "chevron",
+    Component: Chevron,
+    parts: ["chevron"],
     maxPaths: 1,
   },
 ];
