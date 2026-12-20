@@ -94,7 +94,7 @@ pnpm video        # encode hero video
   - only `transform`, `opacity`, `stroke-dashoffset`; ≤ 400 ms.
   - Exception: Play and Pause have no micro-motion of their own; the icon swap and the button's pressed scale are the feedback (Goran, 14 Dec).
 - Icons are fully drawn at rest (no-JS and reduced motion see complete icons); `animated` defaults to `true`. Moving parts are `<g data-part="…">` groups with their pivot set; T4.1 adds the motion.
-- Set: Lash, PolishBottle (with `tipped` for the 404), Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines Almond, Coffin, Square (Shade studio shape buttons, sharing their paths with `NailHand`). T3.3b adds Arrow, Close, Chevron.
+- Set: Lash, PolishBottle (with `tipped` for the 404), Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines Almond, Coffin, Square (Shade studio shape buttons, sharing their paths with `NailHand`). T3.3b adds Arrow (points right), Close, Chevron (`direction` `"left" | "right"`, default `"right"`).
 
 ## Lottie
 

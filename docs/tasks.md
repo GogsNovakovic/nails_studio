@@ -45,7 +45,7 @@
 - [ ] **T3.1** [DL] Images (Unsplash / Pexels / AI), `pnpm images`, `image-credits.md`; then `content/gallery.ts` (src, size, alt, labels from brief §5.7) written by FE from DL's image list; when the hero posters get AVIF/WebP sources, FE updates the hero preloads to match (`type` on the preload, or preload only the chosen format) so no poster downloads twice (PRD §10, 19 Dec, H3, V1) · *F5.4, N6*
 - [x] **T3.2** Hero video (Dreamina), desktop 16:9 and mobile 9:16, seamless loop, WebM + MP4 in `public/video/` · *N2*
 - [x] **T3.3** [MO] Custom SVG icon set · *AGENTS: SVG icons*
-- [ ] **T3.3b** [MO] Icons Arrow (Services rows, "See prices" leader), Close and Chevron (lightbox), same spec as T3.3 · *AGENTS: SVG icons*
+- [~] **T3.3b** [MO] Icons Arrow (Services rows, "See prices" leader), Close and Chevron (lightbox), same spec as T3.3 · *AGENTS: SVG icons*
 - [ ] **T3.4** [MO] `scripts/build-lottie.mjs` → `public/lottie/polish-trail.json`, previewed in a Lottie viewer · *F7.5*
 
 ## Phase 4: Motion and 3D (only once everything static is done)

@@ -184,6 +184,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - A T1.4 test guards that no `"use client"` file imports `components/icons/registry.ts` (it would add the whole set, about 2.7 KB gzip). It follows imports transitively, and type-only imports, `import()` and `require()` count too.
 - Draw on entry: `pathLength="1"`, `stroke-dashoffset` from the hidden state above to 0 via the class that `DrawOnView` adds and removes when the draw ends.
 - Hover / focus / tap micro-motions in hand-written CSS keyed on `data-icon` / `data-part` and the interactive parent's `:hover` / `:focus-visible` / `:active` (the parent carries Tailwind `group`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only. No Tailwind classes inside `components/icons`: Tailwind does not scan it (§3), so they would generate no CSS.
+- Arrow (T3.3b) points right only; its 4 px hover slide (DS §7.4, 240 ms) leaves the 48-unit box at 24 px and below, so T4.1 sets `overflow: visible` on the Arrow `<svg>` or the slide is clipped. Chevron takes `direction` (`"left" | "right"`, default `"right"`) and draws the mirrored path with `data-variant="left"` instead of a CSS flip, so the T4.1 nudge `translate` keeps its sign (PRD §10, 20 Dec).
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
 
 ## 6. Shade studio
