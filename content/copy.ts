@@ -143,6 +143,11 @@ export const copy = {
     meta: "From {price:fromItem} · {time:shortestItem} to {time:longestItem}",
     /** Visually hidden; with the name it gives "Nails prices". */
     rowSuffix: "prices",
+    /**
+     * Row number, `aria-hidden`, shown from 768 px only; `{nn}` is the row's
+     * two-digit position, 01 to 04, in Services order (PRD §10, 20 Dec, G3).
+     */
+    number: "No. {nn}",
   },
 
   prices: {
