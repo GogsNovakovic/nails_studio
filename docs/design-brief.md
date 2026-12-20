@@ -5,6 +5,7 @@
 > 14 Dec 2026 (T1.3, Goran, PRD §10): §2 token table lists `{value}`, `{nn}`, `{ratio}`, `{background}` and `{cs.*}`, and `fill` throws only on an unknown content id or a missing runtime key. No copy changed.
 > 17 Dec 2026 (T1.5 plan, Goran; DS v1.6): §4.12 the footer's extra bottom padding on mobile comes from the bottom-bar padding on `body`, not `main`. No copy changed.
 > 19 Dec 2026 (T2.1 plan, Goran, PRD §10, H1, H2, H7, H8): §3 the hero has no id, `#top` is on `body` (§4.1 and §4.12 say so too); §4.2 the desktop "See prices" ships without its leader arrow until T2.2, the mobile poster query is `(orientation: portrait) and (width < 48rem)`, the menu card from 768 px (and portrait at 1024 px and up) uses headline, 24 px, lead, 32 px, CTA row with 32 px padding, and landscape phones below 768 px use the mobile poster box with the desktop poster and the mobile card. T2.1 review (V4): the landscape-phone crop is `object-position: 50% 14%`, not centred, so the bottle cap stays in view; its pause/play zone is measured at 5.06:1 over the poster. No copy changed.
+> 20 Dec 2026 (T3.3b, Goran, PRD §10, A to C): (A) §7.1 Gallery: the lightbox Close turns a quarter turn about its centre and the Chevron nudges 2 px in the direction it points, on hover, focus-visible and tap, `--duration-micro` 320 ms `--ease-out`, `transform` only, static with reduced motion; (B) §4.2 and §4.3: the Arrow is 24 px everywhere, the hero desktop "See prices" leader and the Services rows at every width; (C) §7.1 Services: the arrow's 4 px slide is 240 ms, as in the hero (DS §7.4), and icon micro-motions stay at 320 ms. No copy changed.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 
@@ -91,7 +92,7 @@ All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wr
 
 **Desktop (1024 and up, landscape).**
 - Height: `max(100svh − var(--header-h), 640px)`. The video is full bleed under the solid header, `object-fit: cover`.
-- Text block in columns 7 to 12, top edge at **16% of the hero height**, all ink-900: headline (Display), 24 px, lead (Lead, max 46ch), 32 px, CTA row: standard primary "Call to book" with phone icon, 24 px gap, ink "See prices" link with the drawn leader arrow (DS §7.4). No eyebrow, no hairline, no section number.
+- Text block in columns 7 to 12, top edge at **16% of the hero height**, all ink-900: headline (Display), 24 px, lead (Lead, max 46ch), 32 px, CTA row: standard primary "Call to book" with phone icon, 24 px gap, ink "See prices" link with the drawn leader arrow, the Arrow icon at 24 px (DS §7.4). No eyebrow, no hairline, no section number.
 - T2.1 ships the desktop "See prices" without its leader arrow; the arrow is added in T2.2, once T3.3b delivers the Arrow icon, with no temporary inline arrow in between (PRD §10, 19 Dec, H1). DS §7.4 is unchanged.
 - Pause/play icon button on media (DS §7.5), **24 px from the right edge of the viewport and 24 px from the bottom of the hero**.
 - The headline is stored as two lines and each line is `white-space: nowrap`, so its break is the same at every width (measured below, it always fits).
@@ -167,7 +168,7 @@ The 640 px floor is why the hero has a minimum height: without it, a 1024 × 700
 - columns 1 to 2: `No. 01` (Meta, 42.7 px measured) and the icon (48 px), 16 px apart (107 px, fits the 118.7 px of two columns at 1024);
 - columns 3 to 4: category name in H3 (widest "Waxing" 114.4 px at 32 px; 108.9 px at 1024, inside 118.7 px);
 - columns 5 to 10: the description in Body, with the meta (Meta, stone-500) on its own line under it;
-- column 12: the drawn arrow.
+- column 12: the drawn arrow, the Arrow icon at 24 px.
 
 Measured fit (Figtree from the font file):
 
@@ -177,9 +178,9 @@ Measured fit (Figtree from the font file):
 | 1024 | 404 px | 16.6 px: **two lines each** (longest first line 395.7 px) | one line |
 
 The v1.0 grid gave the description columns 5 to 9 and the meta 10 to 11 (180 px at 1440, 119 px at 1024); the meta measures up to 202.6 px, so it did not fit.
-The whole row is one link to `#prices` that activates the matching tab (F3.3). Hover: row fill blush-100, arrow slides 4 px, icon micro-motion. No cards, no circles around icons.
+The whole row is one link to `#prices` that activates the matching tab (F3.3). Hover: row fill blush-100, arrow slides 4 px (240 ms, DS §7.4), icon micro-motion. No cards, no circles around icons.
 
-**768 to 1023.** Same rows on 8 columns: number and icon in column 1 stacked, name in columns 2 to 3, description and meta in columns 4 to 7 (two lines), arrow in column 8.
+**768 to 1023.** Same rows on 8 columns: number and icon in column 1 stacked, name in columns 2 to 3, description and meta in columns 4 to 7 (two lines), the 24 px arrow in column 8.
 
 **Mobile.** Rows beside the number column (295 px): icon 32 px left, then the name (H3), the meta under it and the description under that in Small, in a 215 px text column (295 − 32 icon − 16 − 24 arrow − 8); arrow right. Measured at 215 px: descriptions take two lines (Feet three); the longest meta, 202.6 px, takes one. Row height about 128 to 150 px.
 
@@ -766,10 +767,10 @@ Motion is built last (Phase 4). Tokens from DS §8.2. Only `transform`, `opacity
 |---|---|---|---|---|
 | Header | Shadow fades in (a pseudo-element's opacity); nav underline slides to the current item | Scroll past 8 px; F1.2 scroll-spy | `--duration-hover` 200 ms; `--duration-slide` 300 ms `--ease-out` | Shadow appears instantly; underline jumps |
 | Hero | Video fades in over the poster; See prices arrow slides 4 px; phone icon rocks on Call hover | `canplay`; hover or focus | `--duration-video` 600 ms `--ease-in-out`; 240 ms; `--duration-micro` 320 ms | No video at all (F12.3); text and buttons never animate in, so the LCP poster and headline are static |
-| Services | Rows reveal; icons draw on; on hover: PolishBottle tilts and drips, Foot flexes, Lash blinks, Wax strip pulls; arrow slides 4 px; row fill | In view; hover, focus-visible, tap | Reveal 600 ms; draw `--duration-draw` 800 ms `--ease-pen`, 80 ms stagger; micro 320 ms | Shown fully drawn and in place; no micro-motions |
+| Services | Rows reveal; icons draw on; on hover: PolishBottle tilts and drips, Foot flexes, Lash blinks, Wax strip pulls; arrow slides 4 px; row fill | In view; hover, focus-visible, tap | Reveal 600 ms; draw `--duration-draw` 800 ms `--ease-pen`, 80 ms stagger; arrow slide 240 ms (DS §7.4); icon micro 320 ms | Shown fully drawn and in place; no micro-motions, no arrow slide |
 | Prices | Tab underline slides; panel content fades in on tab change | Tab change | 300 ms `--ease-out`; 200 ms opacity | Underline jumps; panel swaps instantly |
 | Offers | Tick draws into the box; underline appears; numeral or hint rises and fades in; Gift icon draws on, and on hover or focus of the secondary Call its lid lifts 3 px and tilts 6° (`transform`) | Toggle; in view; hover, focus-visible, tap | Tick 300 ms `--ease-pen`; result 600 ms `--ease-out`; draw 800 ms; lid `--duration-micro` 320 ms `--ease-out` | Tick and result appear instantly; Gift fully drawn, lid still; `aria-live` unchanged |
-| Gallery | Plates reveal; lightbox fades in; image cross-fades on next and previous | In view; open; arrow keys or swipe | 600 ms reveal; 200 ms `--ease-in-out` | No reveal; lightbox and image switch instantly |
+| Gallery | Plates reveal; lightbox fades in; image cross-fades on next and previous; lightbox Close turns a quarter turn about its centre; previous and next Chevrons nudge 2 px in the direction they point | In view; open; arrow keys or swipe; Close and Chevrons on hover, focus-visible, tap | 600 ms reveal; 200 ms `--ease-in-out`; Close and Chevrons `--duration-micro` 320 ms `--ease-out`, `transform` only | No reveal; lightbox and image switch instantly; Close and Chevrons static, no turn or nudge |
 | Shade studio | Swatch: nail fill, brush mask and 3D colour start in the same frame (DS §3.3); shape outlines cross-fade; finish underline slides; cat-eye band follows the pointer; swatch lifts 2 px on hover; shape outline redraws tip first on hover; Sparkle icon by "Your look" draws on, then twinkles once each time the summary changes (scale 0.85 to 1 and a 15° turn, `transform` and `opacity`); 3D bottle (§7.3) | Click or tap; pointer move; hover; in view; summary change | Fill 400 ms, mask 500 ms, lerp 400 ms (colour lands within 500 ms, F10.1); shape cross-fade 300 ms `--ease-in-out`; lift 200 ms; redraw 360 ms `--ease-pen`; Sparkle draw 800 ms, twinkle 320 ms `--ease-out` | Fill and 3D colour switch instantly, no mask; cat-eye band static at 40% from the tip; Sparkle fully drawn, no twinkle; static AVIF bottle (F10.5) |
 | The studio | Hand icon draws on; on hover or tap the fingers flex (the finger path rotates up to 6° about the knuckles, `transform`); text and plate reveal | In view; hover, tap (the icon is decorative and not focusable, so there is no focus trigger) | Draw 800 ms `--ease-pen`; flex 320 ms `--ease-out`; reveal 600 ms | Static, fully drawn, no flex |
 | FAQ | Plus turns into a cross | `<details>` toggle | 240 ms `--ease-out` | Instant |
