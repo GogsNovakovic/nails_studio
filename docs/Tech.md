@@ -102,7 +102,7 @@ Everything is a Server Component by default. `"use client"` only for:
 
 - `Header` (active nav item, from T2.12; a Server Component until then). `MobileActionBar` stays a Server Component: three plain links that never hide (PRD §10, 17 Dec)
 - `Hero` video controller (source choice, pause/play)
-- `Tabs` (Prices), `Offers` calculator, `Lightbox`
+- `Tabs` (Prices), `Offers` calculator, `Lightbox`. `Tabs` also selects the tab named by a clicked `a[data-prices-tab]` (the Services rows, T2.2) with one delegated listener, leaving the hash scroll to the browser (PRD §10, 20 Dec, G1)
 - `VisitStatus` (Open now)
 - `ShadeProvider`, `NailHand`, `ShadePicker`, `ShapePicker`, `FinishPicker`, `LookSummary`
 - `PolishBottleScene`
