@@ -76,6 +76,7 @@ export function Services() {
         />
 
         <ul
+          role="list"
           data-reveal-group=""
           className="mt-12 max-md:pl-10 lg:col-span-full"
         >
@@ -97,7 +98,7 @@ export function Services() {
                   data-services-row=""
                   aria-labelledby={`${ids.name} ${ids.suffix}`}
                   aria-describedby={`${ids.line} ${ids.meta}`}
-                  className="grid grid-cols-[3rem_minmax(0,1fr)_2rem] py-4 hover:bg-surface focus-visible:bg-surface active:bg-surface md:grid-cols-8 md:items-center md:gap-x-gutter md:py-8 lg:grid-cols-12"
+                  className="grid grid-cols-[3rem_minmax(0,1fr)_2rem] rounded-xs py-4 hover:bg-surface focus-visible:bg-surface active:bg-surface md:grid-cols-8 md:items-center md:gap-x-gutter md:py-8 lg:grid-cols-12"
                 >
                   <span className="flex max-md:row-span-2 max-md:self-start md:flex-col md:gap-4 lg:col-span-2 lg:flex-row lg:items-center">
                     <span
