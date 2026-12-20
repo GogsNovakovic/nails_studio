@@ -1,10 +1,12 @@
 /**
- * Icon set checks (T3.3), ported from QA's T3.3 scripts (handoff §9 item 4).
- * Sources: AGENTS.md "SVG icons", Tech §5, DS §7.9 and §8.1, PRD §10 (14 to 16 Dec).
+ * Icon set checks (T3.3, T3.3b), ported from QA's T3.3 scripts (handoff §9 item 4).
+ * Sources: AGENTS.md "SVG icons", Tech §5, DS §7.4, §7.5, §7.9 and §8.1, PRD §10
+ * (14 to 16 Dec, 20 Dec A to D).
  *
  * Every icon is rendered with `react-dom/server` and read with a small tag
  * parser, no DOM. Bounding boxes (geometry inside the 4 to 44 live area) need a
- * browser and stay a manual / Playwright check.
+ * browser for curved icons and stay a manual / Playwright check; the straight-line
+ * T3.3b icons (Arrow, Close, Chevron) are checked here from their path points.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -17,6 +19,9 @@ import ts from "typescript";
 import { describe, expect, test } from "vitest";
 
 import { shapes } from "@/content/shades";
+import { Arrow } from "@/components/icons/Arrow";
+import { Chevron } from "@/components/icons/Chevron";
+import { Close } from "@/components/icons/Close";
 import { Hand } from "@/components/icons/Hand";
 import type { IconProps } from "@/components/icons/Icon";
 import {
@@ -108,19 +113,30 @@ const groupsOf = (svg: El) =>
 
 const agents = readFileSync(join(REPO, "AGENTS.md"), "utf8");
 
-/** The icon set named in AGENTS.md "SVG icons" (the "Set:" line, T3.3 only). */
-function agentsSet(): string[] {
-  const line = agents.split("\n").find((l) => l.startsWith("- Set: "));
-  if (line === undefined) throw new Error('AGENTS.md has no "- Set: " line');
-  const body = line
-    .slice("- Set: ".length)
-    .split(". T3.3b adds")[0]
+/** Component names in a list from the "Set:" line, parenthetical notes dropped. */
+function namesIn(list: string): string[] {
+  return list
     .replace(/\([^)]*\)/g, "")
-    .replace("plus the three nail outlines", "");
-  return body
+    .replace("plus the three nail outlines", "")
+    .replace(/\.\s*$/, "")
     .split(/[,\s]+/)
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+/** The "Set:" line of AGENTS.md "SVG icons", split at "T3.3b adds". */
+function agentsSetParts(): { t33: string[]; t33b: string[] } {
+  const line = agents.split("\n").find((l) => l.startsWith("- Set: "));
+  if (line === undefined) throw new Error('AGENTS.md has no "- Set: " line');
+  const parts = line.slice("- Set: ".length).split(". T3.3b adds");
+  if (parts.length !== 2) throw new Error('"- Set: " line has no "T3.3b adds"');
+  return { t33: namesIn(parts[0]), t33b: namesIn(parts[1]) };
+}
+
+/** The icon set named in AGENTS.md "SVG icons": T3.3, then T3.3b, in order. */
+function agentsSet(): string[] {
+  const { t33, t33b } = agentsSetParts();
+  return [...t33, ...t33b];
 }
 
 const ROOT_ATTRS = {
@@ -142,12 +158,14 @@ const NAIL_ICONS = ["almond", "coffin", "square"];
 const PIVOT =
   /^transform-box:view-box;transform-origin:(-?[\d.]+)px (-?[\d.]+)px$/;
 
-/** One rendered pose of an icon: every registry entry, plus PolishBottle tipped. */
+/** One rendered pose of an icon: every registry entry, plus PolishBottle tipped and Chevron left. */
 type Pose = {
   id: string;
   entry: IconEntry;
   html: string;
   tipped: boolean;
+  /** The expected `data-variant` on the root, or undefined for none. */
+  variant: string | undefined;
   renderWith: (extra: IconProps) => string;
 };
 
@@ -157,6 +175,7 @@ const poses: Pose[] = [
     entry,
     html: render(entry.Component),
     tipped: false,
+    variant: undefined,
     renderWith: (extra: IconProps) => render(entry.Component, extra),
   })),
   {
@@ -164,8 +183,18 @@ const poses: Pose[] = [
     entry: ICONS.find((e) => e.name === "polish-bottle")!,
     html: render(PolishBottle, { tipped: true }),
     tipped: true,
+    variant: "tipped",
     renderWith: (extra: IconProps) =>
       render(PolishBottle, { tipped: true, ...extra }),
+  },
+  {
+    id: "Chevron left",
+    entry: ICONS.find((e) => e.name === "chevron")!,
+    html: render(Chevron, { direction: "left" }),
+    tipped: false,
+    variant: "left",
+    renderWith: (extra: IconProps) =>
+      render(Chevron, { direction: "left", ...extra }),
   },
 ];
 
@@ -338,8 +367,11 @@ const HYGIENE: [RegExp, string][] = [
 /* ------------------------------------------------------------------------ */
 
 describe("the set (AGENTS 'SVG icons', Tech §2)", () => {
-  test("AGENTS.md names 16 icons", () => {
-    expect(agentsSet()).toHaveLength(16);
+  test("AGENTS.md names 16 T3.3 icons and 3 T3.3b icons, 19 in all", () => {
+    const { t33, t33b } = agentsSetParts();
+    expect(t33).toHaveLength(16);
+    expect(t33b).toStrictEqual(["Arrow", "Close", "Chevron"]);
+    expect(agentsSet()).toHaveLength(19);
   });
 
   test("registry labels equal the AGENTS set, in order, with unique names", () => {
@@ -485,6 +517,13 @@ describe.each(poses)("$id", (pose) => {
     expect(svg.attrs["aria-hidden"]).toBe("true");
     expect(pose.html).not.toMatch(/<title|<desc/);
   });
+
+  test("data-variant only on the named poses (PolishBottle tipped, Chevron left)", () => {
+    expect(svg.attrs["data-variant"]).toBe(pose.variant);
+    expect(
+      svgOf(pose.renderWith({ animated: false })).attrs["data-variant"],
+    ).toBe(pose.variant);
+  });
 });
 
 describe("PolishBottle tipped (404, PRD §10 14 Dec point 4)", () => {
@@ -507,6 +546,130 @@ describe("PolishBottle tipped (404, PRD §10 14 Dec point 4)", () => {
       Math.max(pathsOf(svgOf(upright)).length, pathsOf(svgOf(tipped)).length),
     ).toBe(entry.maxPaths);
   });
+});
+
+/** The pivot of a `data-part` group, in viewBox units. */
+function pivotOf(g: El): [number, number] {
+  const m = PIVOT.exec(g.attrs.style ?? "");
+  if (m === null) throw new Error(`no pivot in ${g.attrs.style}`);
+  return [Number(m[1]), Number(m[2])];
+}
+
+/** Every point of every path in the svg, for straight-line icons. */
+const allPoints = (svg: El) => pathsOf(svg).flatMap((p) => points(p.attrs.d));
+
+describe("Chevron direction (PRD §10 20 Dec D, Tech §5)", () => {
+  const byDefault = render(Chevron, {});
+  const right = render(Chevron, { direction: "right" });
+  const left = render(Chevron, { direction: "left" });
+
+  test('only direction="left" carries data-variant="left"; default and explicit right are identical', () => {
+    expect(svgOf(left).attrs["data-variant"]).toBe("left");
+    expect(svgOf(byDefault).attrs).not.toHaveProperty("data-variant");
+    expect(svgOf(right).attrs).not.toHaveProperty("data-variant");
+    expect(right).toBe(byDefault);
+    expect(left).not.toBe(right);
+  });
+
+  test("left is the exact x -> 48 - x mirror of right: same commands, mirrored points and pivot", () => {
+    const [r] = pathsOf(svgOf(right));
+    const [l] = pathsOf(svgOf(left));
+    expect(commands(l.attrs.d)).toStrictEqual(commands(r.attrs.d));
+    expect(points(l.attrs.d)).toStrictEqual(
+      points(r.attrs.d).map(([x, y]) => [48 - x, y]),
+    );
+    const [rg] = groupsOf(svgOf(right));
+    const [lg] = groupsOf(svgOf(left));
+    expect(lg.attrs["data-part"]).toBe(rg.attrs["data-part"]);
+    const [rx, ry] = pivotOf(rg);
+    expect(pivotOf(lg)).toStrictEqual([48 - rx, ry]);
+  });
+
+  test("a mirror path, not a CSS flip: no transform or scale anywhere in the left pose", () => {
+    expect(left.replace(/transform-box|transform-origin/g, "")).not.toMatch(
+      /transform|scale|matrix|rotate/,
+    );
+  });
+
+  test.each([
+    ["right", right, 1],
+    ["left", left, -1],
+  ] as const)(
+    "%s: the pivot is the point of the chevron, and the point leads in its direction",
+    (_name, html, sign) => {
+      const svg = svgOf(html);
+      const pts = allPoints(svg);
+      const [px, py] = pivotOf(groupsOf(svg)[0]);
+      const tip = pts.reduce((a, b) => (sign * b[0] > sign * a[0] ? b : a));
+      expect([px, py]).toStrictEqual(tip);
+      expect(pts.filter(([x]) => x === px)).toHaveLength(1);
+    },
+  );
+});
+
+describe("Arrow and Close hooks for T4.1 (PRD §10 20 Dec A to C, DS §7.4, §7.5)", () => {
+  test("Arrow points right: the tip is the rightmost point, the shaft ends on it, the head is symmetric about the shaft", () => {
+    const svg = svgOf(render(Arrow, {}));
+    const [shaft, head] = pathsOf(svg).map((p) => points(p.attrs.d));
+    const tip = shaft[shaft.length - 1];
+    const xs = [...shaft, ...head].map(([x]) => x);
+    expect(tip[0]).toBe(Math.max(...xs));
+    expect(head).toHaveLength(3);
+    expect(head[1]).toStrictEqual(tip);
+    expect(head[0][0]).toBe(head[2][0]);
+    expect(head[0][1] + head[2][1]).toBe(2 * tip[1]);
+    expect(shaft.every(([, y]) => y === tip[1])).toBe(true);
+  });
+
+  test("Arrow pivots on its tip", () => {
+    const svg = svgOf(render(Arrow, {}));
+    const [shaft] = pathsOf(svg).map((p) => points(p.attrs.d));
+    expect(pivotOf(groupsOf(svg)[0])).toStrictEqual(shaft[shaft.length - 1]);
+  });
+
+  test("Close pivots on the crossing point, and a quarter turn about it lands on the rest pose", () => {
+    const svg = svgOf(render(Close, {}));
+    const [cx, cy] = pivotOf(groupsOf(svg)[0]);
+    const strokes = pathsOf(svg).map((p) => points(p.attrs.d));
+    expect(strokes).toHaveLength(2);
+    for (const s of strokes) {
+      expect(s).toHaveLength(2);
+      // The pivot is the midpoint of each diagonal.
+      expect([(s[0][0] + s[1][0]) / 2, (s[0][1] + s[1][1]) / 2]).toStrictEqual([
+        cx,
+        cy,
+      ]);
+    }
+    const key = ([x, y]: [number, number]) => `${x},${y}`;
+    const ends = new Set(strokes.flat().map(key));
+    const turned = strokes
+      .flat()
+      .map(([x, y]) => key([cx - (y - cy), cy + (x - cx)]));
+    expect(new Set(turned)).toStrictEqual(ends);
+  });
+});
+
+describe("T3.3b geometry inside the 4 to 44 live area at rest (AGENTS 'SVG icons')", () => {
+  test.each([
+    ["Arrow", render(Arrow, {})],
+    ["Close", render(Close, {})],
+    ["Chevron right", render(Chevron, {})],
+    ["Chevron left", render(Chevron, { direction: "left" })],
+  ] as const)(
+    "%s: every point of every straight path lies in [4, 44]",
+    (_name, html) => {
+      const svg = svgOf(html);
+      for (const path of pathsOf(svg)) {
+        // Straight segments only, so the path points are the geometry.
+        expect(commands(path.attrs.d).every((c) => /[MLHVZ]/.test(c))).toBe(
+          true,
+        );
+      }
+      for (const [x, y] of allPoints(svg)) {
+        expect(x >= 4 && x <= 44 && y >= 4 && y <= 44, `${x},${y}`).toBe(true);
+      }
+    },
+  );
 });
 
 describe("nail outlines (DS §7.9, PRD §10 14 and 16 Dec)", () => {
