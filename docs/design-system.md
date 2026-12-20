@@ -1,7 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
 > Status: **v1.7, approved by Goran, 20 Dec 2026.** Owner: design-lead. Date: 20 Dec 2026.
-> v1.7 changelog (T1.5 review R5, Goran, PRD §10, 20 Dec): two semantic roles for the secondary button, `--color-secondary-hover` (blush-100 on light, plum-800 on plum) and `--color-secondary-pressed` (blush-300 on every light section, plum-700 on plum). Option C: the light pressed fill is blush-300, not blush-200, so a tap on the Offers blush-200 band still changes the fill (1.28:1 against the band, 1.67:1 against porcelain), with ink on it at 8.99:1; blush-300 is no longer decorative-only for this one fill. The lightbox icon buttons' hover reads `--color-secondary-hover` (§1.1, §1.2, §1.3, §1.4, §7.2, §7.3, §7.5, §10.1, §10.2, §10.3). `globals.css` and `Button.tsx` pick the roles up in T2.3 (frontend-engineer). No other colour, contrast or budget changes.
+> v1.7 changelog (T1.5 review R5, Goran, PRD §10, 20 Dec): two semantic roles for the secondary button, `--color-secondary-hover` (blush-100 on light, plum-800 on plum) and `--color-secondary-pressed` (blush-300 on every light section, plum-700 on plum). Option C: the light pressed fill is blush-300, not blush-200, so a tap on the Offers blush-200 band still changes the fill (1.28:1 against the band, 1.67:1 against porcelain), with ink on it at 8.99:1; blush-300 is no longer decorative-only for this one fill. The light, on-media and lightbox icon buttons' hover reads `--color-secondary-hover` (§1.1, §1.2, §1.3, §1.4, §7.2, §7.3, §7.5, §10.1, §10.2, §10.3). §1.1 blush-200 role text corrected (disabled primary fill). `globals.css` and `Button.tsx` pick the roles up in T2.3 (frontend-engineer). No other colour, contrast or budget changes.
 > v1.6 changelog (T1.5 plan, Goran, 17 Dec): `--color-rule-strong` (blush-300) for the bottom bar's top rule (§1.1, §1.3, §6, §7.17, §10.3); bottom-bar padding on `body`, not `main` (§5.1). No colour, contrast or budget changes.
 > v1.6 addendum (T2.1 plan, Goran, PRD §10, 19 Dec): §5.2 notes that the column gutter follows the fluid `--spacing-gutter` token (about 19 px at 768 and 21 px at 1024, 24 px only from 1440), so the grid table's 24 px is the cap. No colour, contrast or budget changes.
 > v1.6 addendum (T1.5 review, Goran, PRD §10, 17 Dec): `html` carries `scroll-padding-top: calc(var(--header-h) + 8px)` and `scroll-padding-bottom: calc(var(--bottombar-h) + 8px)`, so a focus ring (5 px) is never drawn under the header or the bar, and sections use `scroll-margin-top: 8px`, so anchors still land at `--header-h` + 16 px (§5.1); outer margins respect the left and right safe-area insets through `--outer-margin`, `--outer-left` and `--outer-right` (§1.4, §5.1, §5.2). No colour, contrast or budget changes.
@@ -35,7 +35,7 @@ Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text
 | Token | Hex | Role | Notes |
 |---|---|---|---|
 | `--color-porcelain-50` | `#FAF6F3` | Page background, label on magenta | The "paper" |
-| `--color-blush-100` | `#F3E9E5` | Surface: cards; hover fill of secondary and light icon buttons (`--color-secondary-hover`); gloss lines on the logo badge nails | Paper blush |
+| `--color-blush-100` | `#F3E9E5` | Surface: cards; hover fill of secondary, light and on-media icon buttons (`--color-secondary-hover`); gloss lines on the logo badge nails | Paper blush |
 | `--color-blush-200` | `#EBD5D2` | Offers band, hairlines, disabled primary fill, `::selection`; the two pale swooshes in the logo badge | Dry blush |
 | `--color-blush-300` | `#DDB9B7` | Dot leaders (`--color-leader`), bottom bar top rule (`--color-rule-strong`), pressed fill of secondary buttons (`--color-secondary-pressed`) | Decorative only, except the secondary pressed fill (ink on it 8.99:1, v1.7) |
 | `--color-cap-400` | `#E8A9B3` | Bottle cap blush: 3D cap, Lottie motifs; in the logo: the lotus, the bottle cap and the polish swoosh of the badge, and the favicon lotus | Decorative only, never behind text |
@@ -82,7 +82,7 @@ Components use the semantic names, never the palette names. The plum section swa
 | `--color-accent-pressed` | magenta-800 | rose-400 | |
 | `--color-on-accent` | porcelain-50 | ink-900 | Label on the accent fill |
 | `--color-border-strong` | ink-900 | cream-100 | Secondary button border, component boundaries |
-| `--color-secondary-hover` | blush-100 | plum-800 | Hover fill of secondary buttons and of light and plum icon buttons (§7.2, §7.3, §7.5) |
+| `--color-secondary-hover` | blush-100 | plum-800 | Hover fill of secondary buttons and of light, on-media and plum icon buttons (§7.2, §7.3, §7.5) |
 | `--color-secondary-pressed` | blush-300 | plum-700 | Pressed fill of secondary buttons (§7.2, §7.3); blush-300 on every light section, the Offers band included (v1.7, option C) |
 | `--color-contour` | (not used) | plum-400 | Swatch contour ring |
 | `--color-hairline` | blush-200 | plum-700 | Decorative rules |
@@ -646,7 +646,7 @@ Visual 40 px circle inside a 44 px hit area, 24 px icon.
 | Context | Default | Hover | Pressed | Disabled (`aria-disabled`) |
 |---|---|---|---|---|
 | Light | transparent, 1 px ink-900 border, ink-900 icon | `--color-secondary-hover` fill (blush-100) | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (3.10:1, inactive, exempt) |
-| On media (hero pause/play) | solid porcelain-50 fill, ink-900 icon (15.01:1), no border | blush-100 fill | `scale(0.94)` | Never disabled |
+| On media (hero pause/play) | solid porcelain-50 fill, ink-900 icon (15.01:1), no border | `--color-secondary-hover` fill (blush-100) | `scale(0.94)` | Never disabled |
 | On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | `--color-secondary-hover` fill (plum-800) | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (6.45:1); for example "previous" on the first image if the lightbox does not wrap |
 
 Focus-visible in every context: the standard focus ring (§7.12). Every icon button has an `aria-label`; pause/play swaps both icon and label.
@@ -916,8 +916,8 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Dot leader (blush-300) | porcelain-50 | 1.67:1 | decorative, `aria-hidden` |
 | Bottom bar top rule (`--color-rule-strong`, blush-300) | porcelain-50 | 1.67:1 | decorative |
 | Hairlines (blush-200) | porcelain-50 | 1.30:1 | decorative |
-| Secondary hover fill (`--color-secondary-hover`, blush-100) | porcelain-50 / Offers band blush-200 | 1.11 / 1.17:1 | informational; the 1 px ink-900 border (15.01:1) is the boundary, the fill is only a state cue |
-| Secondary pressed fill (`--color-secondary-pressed`, blush-300) | porcelain-50 / Offers band blush-200 | 1.67 / 1.28:1 | informational; option C, so the pressed fill differs from the band; the border and `scale(0.98)` carry the state |
+| Secondary hover fill (`--color-secondary-hover`, blush-100) | porcelain-50 / Offers band blush-200 | 1.11 / 1.17:1 | informational; the 1 px ink-900 border (15.01 / 11.51:1) is the boundary, the fill is only a state cue |
+| Secondary pressed fill (`--color-secondary-pressed`, blush-300) | porcelain-50 / Offers band blush-200 | 1.67 / 1.28:1 | informational; option C, so the pressed fill differs from the band; the 1 px ink-900 border (15.01 / 11.51:1) and `scale(0.98)` carry the state |
 | Secondary-on-plum hover / pressed fill (plum-800 / plum-700) | plum-950 | 1.32 / 1.63:1 | informational; the cream-100 border (14.73:1) is the boundary |
 | Lightbox icon button hover fill (plum-800) | lightbox scrim `#321D28` | 1.20:1 | informational; the cream-100 border (13.39:1 on the scrim) is the boundary |
 | Marble vein, stone-500 at 5% (`#F3EEEC`) | porcelain-50 | 1.07:1 | decorative texture |
