@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.6, approved by Goran, 17 Dec 2026.** Owner: design-lead. Date: 17 Dec 2026.
+> Status: **v1.7, approved by Goran, 20 Dec 2026.** Owner: design-lead. Date: 20 Dec 2026.
+> v1.7 changelog (T1.5 review R5, Goran, PRD §10, 20 Dec): two semantic roles for the secondary button, `--color-secondary-hover` (blush-100 on light, plum-800 on plum) and `--color-secondary-pressed` (blush-300 on every light section, plum-700 on plum). Option C: the light pressed fill is blush-300, not blush-200, so a tap on the Offers blush-200 band still changes the fill (1.28:1 against the band, 1.67:1 against porcelain), with ink on it at 8.99:1; blush-300 is no longer decorative-only for this one fill. The light, on-media and lightbox icon buttons' hover reads `--color-secondary-hover` (§1.1, §1.2, §1.3, §1.4, §7.2, §7.3, §7.5, §10.1, §10.2, §10.3). §1.1 blush-200 role text corrected (disabled primary fill). `globals.css` and `Button.tsx` pick the roles up in T2.3 (frontend-engineer). No other colour, contrast or budget changes.
 > v1.6 changelog (T1.5 plan, Goran, 17 Dec): `--color-rule-strong` (blush-300) for the bottom bar's top rule (§1.1, §1.3, §6, §7.17, §10.3); bottom-bar padding on `body`, not `main` (§5.1). No colour, contrast or budget changes.
 > v1.6 addendum (T2.1 plan, Goran, PRD §10, 19 Dec): §5.2 notes that the column gutter follows the fluid `--spacing-gutter` token (about 19 px at 768 and 21 px at 1024, 24 px only from 1440), so the grid table's 24 px is the cap. No colour, contrast or budget changes.
 > v1.6 addendum (T1.5 review, Goran, PRD §10, 17 Dec): `html` carries `scroll-padding-top: calc(var(--header-h) + 8px)` and `scroll-padding-bottom: calc(var(--bottombar-h) + 8px)`, so a focus ring (5 px) is never drawn under the header or the bar, and sections use `scroll-margin-top: 8px`, so anchors still land at `--header-h` + 16 px (§5.1); outer margins respect the left and right safe-area insets through `--outer-margin`, `--outer-left` and `--outer-right` (§1.4, §5.1, §5.2). No colour, contrast or budget changes.
@@ -34,9 +35,9 @@ Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text
 | Token | Hex | Role | Notes |
 |---|---|---|---|
 | `--color-porcelain-50` | `#FAF6F3` | Page background, label on magenta | The "paper" |
-| `--color-blush-100` | `#F3E9E5` | Surface: cards, hover fill of secondary buttons; gloss lines on the logo badge nails | Paper blush |
-| `--color-blush-200` | `#EBD5D2` | Offers band, hairlines, pressed fill, `::selection`; the two pale swooshes in the logo badge | Dry blush |
-| `--color-blush-300` | `#DDB9B7` | Dot leaders (`--color-leader`), bottom bar top rule (`--color-rule-strong`) | Decorative only |
+| `--color-blush-100` | `#F3E9E5` | Surface: cards; hover fill of secondary, light and on-media icon buttons (`--color-secondary-hover`); gloss lines on the logo badge nails | Paper blush |
+| `--color-blush-200` | `#EBD5D2` | Offers band, hairlines, disabled primary fill, `::selection`; the two pale swooshes in the logo badge | Dry blush |
+| `--color-blush-300` | `#DDB9B7` | Dot leaders (`--color-leader`), bottom bar top rule (`--color-rule-strong`), pressed fill of secondary buttons (`--color-secondary-pressed`) | Decorative only, except the secondary pressed fill (ink on it 8.99:1, v1.7) |
 | `--color-cap-400` | `#E8A9B3` | Bottle cap blush: 3D cap, Lottie motifs; in the logo: the lotus, the bottle cap and the polish swoosh of the badge, and the favicon lotus | Decorative only, never behind text |
 | `--color-stone-300` | `#CDC3C3` | Disabled borders | Decorative only |
 | `--color-stone-400` | `#968A8C` | Disabled secondary label | Inactive components only (exempt) |
@@ -54,8 +55,8 @@ Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text
 |---|---|---|
 | `--color-plum-950` | `#2A1420` | Section background (velvet plum) |
 | `--color-plum-900` | `#361B2A` | Raised surface: the shade card panel |
-| `--color-plum-800` | `#47263A` | **Niche**: the flat backdrop rectangle behind the 3D bottle |
-| `--color-plum-700` | `#5A3249` | **Ledge**: the flat shelf the bottle stands on; hairlines on plum; pressed fill of secondary-on-plum |
+| `--color-plum-800` | `#47263A` | **Niche**: the flat backdrop rectangle behind the 3D bottle; hover fill of secondary-on-plum and plum icon buttons (`--color-secondary-hover`) |
+| `--color-plum-700` | `#5A3249` | **Ledge**: the flat shelf the bottle stands on; hairlines on plum; pressed fill of secondary-on-plum (`--color-secondary-pressed`) |
 | `--color-plum-400` | `#B596A5` | Swatch contour ring (component boundary) |
 | `--color-plum-300` | `#CBB3BE` | Muted text on plum, inactive shape outlines, inactive finish words |
 | `--color-cream-100` | `#F6EBE8` | Text on plum, hand line art, nail contour, rim light colour, secondary-on-plum border |
@@ -81,6 +82,8 @@ Components use the semantic names, never the palette names. The plum section swa
 | `--color-accent-pressed` | magenta-800 | rose-400 | |
 | `--color-on-accent` | porcelain-50 | ink-900 | Label on the accent fill |
 | `--color-border-strong` | ink-900 | cream-100 | Secondary button border, component boundaries |
+| `--color-secondary-hover` | blush-100 | plum-800 | Hover fill of secondary buttons and of light, on-media and plum icon buttons (§7.2, §7.3, §7.5) |
+| `--color-secondary-pressed` | blush-300 | plum-700 | Pressed fill of secondary buttons (§7.2, §7.3); blush-300 on every light section, the Offers band included (v1.7, option C) |
 | `--color-contour` | (not used) | plum-400 | Swatch contour ring |
 | `--color-hairline` | blush-200 | plum-700 | Decorative rules |
 | `--color-leader` | blush-300 | (not used) | Price dot leaders |
@@ -146,6 +149,8 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
   --disabled-fg: var(--color-stone-500);
   --disabled-fg-outline: var(--color-stone-400);
   --disabled-border: var(--color-stone-300);
+  --secondary-hover: var(--color-blush-100);
+  --secondary-pressed: var(--color-blush-300);
   /* ...every semantic role from §1.3, light values */
 }
 [data-surface="plum"] {
@@ -154,6 +159,8 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
   --disabled-fg: var(--color-plum-300);
   --disabled-fg-outline: var(--color-plum-400);
   --disabled-border: var(--color-plum-700);
+  --secondary-hover: var(--color-plum-800);
+  --secondary-pressed: var(--color-plum-700);
   /* ...plum values */
 }
 
@@ -163,6 +170,8 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
   --color-disabled-fg: var(--disabled-fg);
   --color-disabled-fg-outline: var(--disabled-fg-outline);
   --color-disabled-border: var(--disabled-border);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-pressed: var(--secondary-pressed);
   /* ...one line per semantic role */
   --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
   --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
@@ -589,9 +598,9 @@ Same box. Transparent fill, 1 px ink-900 border, ink-900 label.
 | State | Fill | Label / border |
 |---|---|---|
 | Default | transparent | ink-900 (15.01:1) |
-| Hover | blush-100 | ink-900 (13.52:1) |
+| Hover | `--color-secondary-hover` (blush-100) | ink-900 (13.52:1) |
 | Focus-visible | transparent | focus ring |
-| Pressed | blush-200, `scale(0.98)` | ink-900 (11.51:1) |
+| Pressed | `--color-secondary-pressed` (blush-300), `scale(0.98)` | ink-900 (8.99:1) |
 | Disabled | transparent | border `--color-disabled-border`, label `--color-disabled-fg-outline` (3.10:1, inactive component, exempt) |
 
 ### 7.3 Buttons on plum
@@ -613,9 +622,9 @@ Same sizes as §7.1.
 | State | Fill | Label / border |
 |---|---|---|
 | Default | transparent | cream-100 border and label (14.73:1) |
-| Hover | plum-800 | cream-100 (11.19:1) |
+| Hover | `--color-secondary-hover` (plum-800) | cream-100 (11.19:1) |
 | Focus-visible | transparent | rose-300 focus ring |
-| Pressed | plum-700, `scale(0.98)` | cream-100 (9.04:1) |
+| Pressed | `--color-secondary-pressed` (plum-700), `scale(0.98)` | cream-100 (9.04:1) |
 | Disabled | transparent | border `--color-disabled-border`, label `--color-disabled-fg-outline` (6.45:1) |
 
 ### 7.4 Text link
@@ -636,9 +645,9 @@ Visual 40 px circle inside a 44 px hit area, 24 px icon.
 
 | Context | Default | Hover | Pressed | Disabled (`aria-disabled`) |
 |---|---|---|---|---|
-| Light | transparent, 1 px ink-900 border, ink-900 icon | blush-100 fill | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (3.10:1, inactive, exempt) |
-| On media (hero pause/play) | solid porcelain-50 fill, ink-900 icon (15.01:1), no border | blush-100 fill | `scale(0.94)` | Never disabled |
-| On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | plum-800 fill | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (6.45:1); for example "previous" on the first image if the lightbox does not wrap |
+| Light | transparent, 1 px ink-900 border, ink-900 icon | `--color-secondary-hover` fill (blush-100) | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (3.10:1, inactive, exempt) |
+| On media (hero pause/play) | solid porcelain-50 fill, ink-900 icon (15.01:1), no border | `--color-secondary-hover` fill (blush-100) | `scale(0.94)` | Never disabled |
+| On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | `--color-secondary-hover` fill (plum-800) | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (6.45:1); for example "previous" on the first image if the lightbox does not wrap |
 
 Focus-visible in every context: the standard focus ring (§7.12). Every icon button has an `aria-label`; pause/play swaps both icon and label.
 
@@ -839,8 +848,9 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Foreground | Background | Use | Ratio | Needs | Result |
 |---|---|---|---|---|---|
 | ink-900 `#2B1D22` | porcelain-50 `#FAF6F3` | Body, headings, price figures | 15.01:1 | 4.5 | pass |
-| ink-900 | blush-100 `#F3E9E5` | Text on surface | 13.52:1 | 4.5 | pass |
-| ink-900 | blush-200 `#EBD5D2` | Offers band, secondary pressed, tags | 11.51:1 | 4.5 | pass |
+| ink-900 | blush-100 `#F3E9E5` | Text on surface; secondary and light icon button hover (`--color-secondary-hover`) | 13.52:1 | 4.5 | pass |
+| ink-900 | blush-200 `#EBD5D2` | Offers band, tags | 11.51:1 | 4.5 | pass |
+| ink-900 | blush-300 `#DDB9B7` | Secondary pressed (`--color-secondary-pressed`), label and border | 8.99:1 | 4.5 | pass |
 | ink-900 | marble on porcelain `#F3EEEC` | Studio and footer text | 14.02:1 | 4.5 | pass |
 | ink-900 | marble on blush-100 `#ECE2DE` | Studio text on surface | 12.68:1 | 4.5 | pass |
 | stone-500 `#675B5E` | porcelain-50 | Muted, eyebrows, minutes, inactive tabs, nav | 6.04:1 | 4.5 | pass |
@@ -868,8 +878,8 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 |---|---|---|---|---|---|
 | cream-100 `#F6EBE8` | plum-950 `#2A1420` | Text on plum | 14.73:1 | 4.5 | pass |
 | cream-100 | plum-900 `#361B2A` | Swatch names, shade card | 13.34:1 | 4.5 | pass |
-| cream-100 | plum-800 `#47263A` | Secondary-on-plum hover, any label near the niche | 11.19:1 | 4.5 | pass |
-| cream-100 | plum-700 `#5A3249` | Secondary-on-plum pressed | 9.04:1 | 4.5 | pass |
+| cream-100 | plum-800 `#47263A` | Secondary-on-plum and lightbox icon button hover (`--color-secondary-hover`), any label near the niche | 11.19:1 | 4.5 | pass |
+| cream-100 | plum-700 `#5A3249` | Secondary-on-plum pressed (`--color-secondary-pressed`) | 9.04:1 | 4.5 | pass |
 | plum-300 `#CBB3BE` | plum-950 | Muted on plum, inactive finish words | 8.80:1 | 4.5 | pass |
 | plum-300 | plum-900 | "No. 01", hex captions, disabled primary-on-plum label | 7.97:1 | 4.5 | pass |
 | plum-300 | plum-800 | Muted text near the niche | 6.68:1 | 4.5 | pass |
@@ -906,6 +916,10 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Dot leader (blush-300) | porcelain-50 | 1.67:1 | decorative, `aria-hidden` |
 | Bottom bar top rule (`--color-rule-strong`, blush-300) | porcelain-50 | 1.67:1 | decorative |
 | Hairlines (blush-200) | porcelain-50 | 1.30:1 | decorative |
+| Secondary hover fill (`--color-secondary-hover`, blush-100) | porcelain-50 / Offers band blush-200 | 1.11 / 1.17:1 | informational; the 1 px ink-900 border (15.01 / 11.51:1) is the boundary, the fill is only a state cue |
+| Secondary pressed fill (`--color-secondary-pressed`, blush-300) | porcelain-50 / Offers band blush-200 | 1.67 / 1.28:1 | informational; option C, so the pressed fill differs from the band; the 1 px ink-900 border (15.01 / 11.51:1) and `scale(0.98)` carry the state |
+| Secondary-on-plum hover / pressed fill (plum-800 / plum-700) | plum-950 | 1.32 / 1.63:1 | informational; the cream-100 border (14.73:1) is the boundary |
+| Lightbox icon button hover fill (plum-800) | lightbox scrim `#321D28` | 1.20:1 | informational; the cream-100 border (13.39:1 on the scrim) is the boundary |
 | Marble vein, stone-500 at 5% (`#F3EEEC`) | porcelain-50 | 1.07:1 | decorative texture |
 | Niche (plum-800) / hairline (plum-700) | plum-950 | 1.32 / 1.63:1 | decorative |
 | Disabled borders: stone-300 on porcelain / plum-700 on plum-950 | | 1.60 / 1.63:1 | inactive, exempt |
