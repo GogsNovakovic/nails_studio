@@ -294,6 +294,48 @@ describe("Tabs is the only Prices client island and reaches no content/ or lib/ 
   });
 });
 
+describe("BundleCalculator is the only Offers client island and reaches no repo file (T2.4; Tech §2; PRD §10, 21 Dec, S1)", () => {
+  const ISLAND = "components/ui/BundleCalculator.tsx";
+  const OFFERS = "components/sections/Offers.tsx";
+  const { clientFiles } = scan(REPO, ["tests/fixtures"]);
+
+  test("the guard finds components/ui/BundleCalculator.tsx as a client file", () => {
+    expect(existsSync(join(REPO, ISLAND))).toBe(true);
+    expect(clientFiles).toContain(ISLAND);
+  });
+
+  test("Offers.tsx is a Server Component", () => {
+    expect(existsSync(join(REPO, OFFERS))).toBe(true);
+    expect(clientFiles).not.toContain(OFFERS);
+  });
+
+  test("BundleCalculator imports only the react package: nothing in content/, lib/ or any other repo file", () => {
+    const reached = reachable(REPO, ISLAND);
+    expect(
+      reached.filter((f) => f.startsWith("content/") || f.startsWith("lib/")),
+    ).toStrictEqual([]);
+    expect(reached).toStrictEqual([]);
+    const packages = parseSource(join(REPO, ISLAND)).specifiers.filter(
+      (spec) => resolveSpecifier(spec, join(REPO, ISLAND), REPO) === null,
+    );
+    expect([...new Set(packages)]).toStrictEqual(["react"]);
+  });
+
+  test("the reachability walk bites: the Offers server tree does reach the island, lib/bundle, lib/fill and content/offers", () => {
+    const reached = reachable(REPO, OFFERS);
+    expect(reached).toEqual(
+      expect.arrayContaining([
+        ISLAND,
+        "content/copy.ts",
+        "content/offers.ts",
+        "lib/bundle.ts",
+        "lib/fill.ts",
+        "lib/links.ts",
+      ]),
+    );
+  });
+});
+
 describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
   const result = scan(FIXTURE);
 
