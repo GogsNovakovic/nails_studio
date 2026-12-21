@@ -233,6 +233,67 @@ describe("no client module imports components/icons/registry.ts (Tech §5, D8f)"
   });
 });
 
+/** Every file `start` reaches through relative and "@/" imports (packages not followed), relative paths. */
+function reachable(root: string, start: string): string[] {
+  const seen = new Set<string>([join(root, start)]);
+  const queue = [join(root, start)];
+  while (queue.length > 0) {
+    const file = queue.shift()!;
+    if (!SOURCE_EXTENSIONS.includes(extname(file))) continue;
+    for (const spec of parseSource(file).specifiers) {
+      const next = resolveSpecifier(spec, file, root);
+      if (next == null || seen.has(next)) continue;
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+  return [...seen]
+    .map((f) => relative(root, f).split(sep).join("/"))
+    .filter((f) => f !== start)
+    .sort();
+}
+
+describe("Tabs is the only Prices client island and reaches no content/ or lib/ module (T2.3; Tech §2)", () => {
+  const TABS = "components/ui/Tabs.tsx";
+  const { clientFiles } = scan(REPO, ["tests/fixtures"]);
+
+  test("the guard finds components/ui/Tabs.tsx as a client file", () => {
+    expect(existsSync(join(REPO, TABS))).toBe(true);
+    expect(clientFiles).toContain(TABS);
+  });
+
+  test("Prices.tsx and PriceRow.tsx are Server Components", () => {
+    expect(clientFiles).not.toContain("components/sections/Prices.tsx");
+    expect(clientFiles).not.toContain("components/ui/PriceRow.tsx");
+  });
+
+  test("Tabs imports only packages: nothing in content/, lib/ or any other repo file", () => {
+    const reached = reachable(REPO, TABS);
+    expect(
+      reached.filter((f) => f.startsWith("content/") || f.startsWith("lib/")),
+    ).toStrictEqual([]);
+    expect(reached).toStrictEqual([]);
+    // Its only package is React.
+    const packages = parseSource(join(REPO, TABS)).specifiers.filter(
+      (spec) => resolveSpecifier(spec, join(REPO, TABS), REPO) === null,
+    );
+    expect([...new Set(packages)]).toStrictEqual(["react"]);
+  });
+
+  test("the reachability walk bites: the Prices server tree does reach content/ and lib/", () => {
+    const reached = reachable(REPO, "components/sections/Prices.tsx");
+    expect(reached).toEqual(
+      expect.arrayContaining([
+        "components/ui/Tabs.tsx",
+        "components/ui/PriceRow.tsx",
+        "content/copy.ts",
+        "content/prices.ts",
+        "lib/price.ts",
+      ]),
+    );
+  });
+});
+
 describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
   const result = scan(FIXTURE);
 

@@ -826,6 +826,86 @@ describe("F8.2: editing content/prices.ts (or offers.ts) updates every filled st
       before[3],
     ]);
   });
+
+  test("the rendered Prices rows follow a price edit with no other change (T2.3, F3.1, F3.4)", async () => {
+    /** Every price row as rendered by the Prices component: "name | time | price". */
+    async function renderedRows(): Promise<string[]> {
+      const { Prices } = await import("@/components/sections/Prices");
+      const { createElement } = await import("react");
+      const { renderToStaticMarkup } = await import("react-dom/server");
+      const html = renderToStaticMarkup(createElement(Prices));
+      const text = (frag: string) =>
+        frag
+          .replace(/<!-- -->/g, "")
+          .replace(/<[^>]+>/g, "")
+          .replace(/&amp;/g, "&")
+          .replace(/&#x27;/g, "'")
+          .replace(/\s+/g, " ")
+          .trim();
+      /** The li's top-level elements as [open tag, inner html]. */
+      const topLevel = (li: string) => {
+        const out: [string, string][] = [];
+        const tag = /<(\/?)([a-z]+)[^>]*>/g;
+        let depth = 0;
+        let open = "";
+        let from = 0;
+        for (let m = tag.exec(li); m !== null; m = tag.exec(li)) {
+          if (m[1] === "") {
+            if (depth === 0) {
+              open = m[0];
+              from = tag.lastIndex;
+            }
+            depth++;
+          } else {
+            depth--;
+            if (depth === 0) out.push([open, li.slice(from, m.index)]);
+          }
+        }
+        return out;
+      };
+      return [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => {
+        const cells = topLevel(m[1]);
+        expect(cells).toHaveLength(4);
+        // name, leader (aria-hidden, empty), minutes, price cell.
+        expect(cells[1][0]).toContain('aria-hidden="true"');
+        expect(text(cells[1][1])).toBe("");
+        return [cells[0], cells[2], cells[3]]
+          .map(([, inner]) => text(inner))
+          .join(" | ");
+      });
+    }
+
+    vi.resetModules();
+    const before = await renderedRows();
+    const expected = priceCategories.flatMap((c) =>
+      c.items.map((i) => `${i.name} | ${i.time} | ${formatPrice(i.price)}`),
+    );
+    expect(before).toStrictEqual(expected);
+    expect(before).toHaveLength(38);
+    expect(before).toContain("Nail Art | +5 min | €1–5 per finger");
+
+    await mockPrices([
+      { id: "nails.removal", price: 25 },
+      { id: "lashes.classic", time: "95 min" },
+      { id: "nails.nail-art", price: { min: 2, max: 6, unit: "per finger" } },
+    ]);
+    vi.resetModules();
+    const after = await renderedRows();
+    const diff = after
+      .map((row, i) => [before[i], row] as const)
+      .filter(([a, b]) => a !== b);
+    expect(diff).toStrictEqual([
+      [
+        "Nail Art | +5 min | €1–5 per finger",
+        "Nail Art | +5 min | €2–6 per finger",
+      ],
+      [
+        "Gel / Acrylic Removal | 20 min | €15",
+        "Gel / Acrylic Removal | 20 min | €25",
+      ],
+      ["Classic Lashes | 90 min | €50", "Classic Lashes | 95 min | €50"],
+    ]);
+  });
 });
 
 /* ------------------------------------------------------------------------ */
@@ -1004,6 +1084,50 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
     }
     // The "From" is derived, never a literal price (brief §4.3).
     expect(services).toContain("withDerivedIds(services.meta, id)");
+  });
+
+  test("Prices.tsx, PriceRow.tsx and Tabs.tsx type no €, minutes, % or price copy (T2.3)", () => {
+    const files = [
+      "components/sections/Prices.tsx",
+      "components/ui/PriceRow.tsx",
+      "components/ui/Tabs.tsx",
+    ];
+    for (const file of files) expect(NON_CONTENT_CODE).toContain(file);
+    // Code only (comments stripped). `minmax()`, `min-w-*` and `min-h-*`
+    // are CSS, not durations, so "min" followed by "-" is not a hit.
+    expect(
+      hits(files, /€|%|\bmins?\b(?!-)|\bminutes?\b|\d+ ?min\b/, {
+        allow: [],
+      }),
+    ).toStrictEqual([]);
+    const typed = files.map((f) => [f, code(f)] as const);
+    // Tab labels, item names, minutes, the note and the section copy all
+    // come from content: none typed.
+    const values = [
+      ...priceCategories.map((c) => c.label),
+      ...priceCategories.flatMap((c) => c.items.map((i) => i.name)),
+      ...priceCategories.flatMap((c) => c.items.map((i) => i.time)),
+      priceCategories.find((c) => c.id === "nails")!.note,
+      copy.prices.eyebrow,
+      copy.prices.heading.text,
+      copy.prices.intro,
+      copy.prices.tabsLabel,
+      "per finger",
+    ];
+    const found = typed.flatMap(([f, text]) =>
+      values
+        .filter((v) =>
+          new RegExp(
+            `["'\`>]\\s*${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*["'\`<]`,
+          ).test(text),
+        )
+        .map((v) => `${f}: ${v}`),
+    );
+    expect(found).toStrictEqual([]);
+    // Every price goes through the shared formatter (DS §7.7).
+    expect(code("components/ui/PriceRow.tsx")).toContain(
+      "formatPriceParts(item.price)",
+    );
   });
 
   test("no content sentence is typed into app/, components/ or lib/", () => {
