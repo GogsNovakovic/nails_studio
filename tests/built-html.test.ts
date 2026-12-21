@@ -33,6 +33,7 @@ import { priceCategories, type CategoryId } from "@/content/prices";
 import { studio } from "@/content/studio";
 import { fill, withDerivedIds } from "@/lib/fill";
 import { portfolioHref, sectionHref, telHref } from "@/lib/links";
+import { formatPrice, formatPriceParts } from "@/lib/price";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const INDEX = join(REPO, "out", "index.html");
@@ -915,19 +916,21 @@ describe.skipIf(SKIP)(TITLE, () => {
 
     test("headings: one h1, then the Services h2 with its one <em>; no h3 to h6 in Services (G6)", () => {
       expect(byTag(doc, "h1")).toHaveLength(1);
-      const h2s = byTag(body, "h2");
-      // Every h2 so far is a section title; today Services' is the only one.
-      expect(h2s.map((h) => h.attrs.id)).toStrictEqual(["services-title"]);
+      // Services is the first section after the hero, so its h2 is the
+      // page's first h2, right after the h1. The page-wide heading order
+      // (with Prices' h2 and its no-JS h3s) is pinned in the T2.3 block.
       const headings = elements(main).filter((el) => /^h[1-6]$/.test(el.tag));
-      expect(headings.map((h) => h.tag)).toStrictEqual(["h1", "h2"]);
-      const ems = byTag(h2s[0], "em");
+      expect(headings.slice(0, 2).map((h) => [h.tag, h.attrs.id])).toEqual([
+        ["h1", "hero-title"],
+        ["h2", "services-title"],
+      ]);
+      // Services itself holds exactly one heading: its h2.
+      const own = elements(services).filter((el) => /^h[1-6]$/.test(el.tag));
+      expect(own.map((el) => el.tag)).toStrictEqual(["h2"]);
+      expect(own[0].attrs.id).toBe("services-title");
+      const ems = byTag(own[0], "em");
       expect(ems).toHaveLength(1);
       expect(textOf(ems[0])).toBe(copy.services.heading.italic);
-      expect(
-        elements(services)
-          .filter((el) => /^h[1-6]$/.test(el.tag))
-          .map((el) => el.tag),
-      ).toStrictEqual(["h2"]);
     });
 
     test("the eyebrow: section number 01 (aria-hidden), then the label services.eyebrow", () => {
@@ -1136,6 +1139,425 @@ describe.skipIf(SKIP)(TITLE, () => {
         classes(el).some((c) => c === "group" || c.startsWith("group/")),
       );
       expect(grouped.map((el) => el.attrs.class)).toStrictEqual([]);
+    });
+  });
+
+  describe("T2.3 Prices (F3.1 to F3.4; DS §7.6, §7.7; brief §4.4; PRD §10, 20 Dec, G1, DS v1.7; 21 Dec, K1 to K11, L1, L2)", () => {
+    const IDS = priceCategories.map((c) => c.id);
+
+    let main: El;
+    let prices: El;
+    let tabsRoot: El;
+    let tablist: El;
+    let tabs: El[];
+    let panels: El[];
+    let css: string;
+
+    const kidEls = (el: El) =>
+      el.kids.filter((kid): kid is El => kid.kind === "el");
+    const classes = (el: El) => (el.attrs.class ?? "").split(/\s+/);
+    const byId = (id: string) => {
+      const found = all.filter((el) => el.attrs.id === id);
+      expect(found, `exactly one element with id "${id}"`).toHaveLength(1);
+      return found[0];
+    };
+    const panelOf = (id: CategoryId) => panels[IDS.indexOf(id)];
+    const rowsOf = (panel: El) => {
+      const lists = byTag(panel, "ul");
+      expect(lists).toHaveLength(1);
+      return kidEls(lists[0]);
+    };
+
+    /** Declarations of every rule whose selector list is exactly `selector`. */
+    const rulesFor = (selector: string) =>
+      [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter((m) => m[1].trim() === selector)
+        .map((m) => m[2]);
+
+    beforeAll(() => {
+      main = byTag(body, "main")[0];
+      prices = byId("prices");
+      const roots = all.filter((el) => "data-tabs" in el.attrs);
+      expect(roots).toHaveLength(1);
+      tabsRoot = roots[0];
+      const lists = elements(prices).filter(
+        (el) => el.attrs.role === "tablist",
+      );
+      expect(lists).toHaveLength(1);
+      tablist = lists[0];
+      tabs = elements(prices).filter((el) => el.attrs.role === "tab");
+      panels = elements(prices).filter((el) => el.attrs.role === "tabpanel");
+      css = all
+        .filter((el) => el.tag === "link" && el.attrs.rel === "stylesheet")
+        .map((el) => readFileSync(join(REPO, "out", el.attrs.href), "utf8"))
+        .join("\n")
+        .replace(/\/\*[\s\S]*?\*\//g, "");
+    });
+
+    test("main holds the hero, Services, then section#prices labelled by its h2 with one <em>", () => {
+      const kids = kidEls(main);
+      expect(kids[1].attrs.id).toBe("services");
+      expect(kids[2]).toBe(prices);
+      expect(prices.tag).toBe("section");
+      expect(prices.attrs["aria-labelledby"]).toBe("prices-title");
+      const title = byId("prices-title");
+      expect(title.tag).toBe("h2");
+      expect(inside(title, prices)).toBe(true);
+      expect(textOf(title)).toBe(copy.prices.heading.text);
+      const ems = byTag(title, "em");
+      expect(ems).toHaveLength(1);
+      expect(textOf(ems[0])).toBe(copy.prices.heading.italic);
+      // The section lands at --header-h + 16 px: html scroll-padding-top
+      // (--header-h + 8 px) plus the section's 8 px scroll margin (R3).
+      expect(classes(prices)).toContain("scroll-mt-2");
+    });
+
+    test("the eyebrow: section number 02 (aria-hidden), then prices.eyebrow; the intro follows the h2", () => {
+      const number = sections.find((s) => s.id === "prices")!.number;
+      expect(number).toBe("02");
+      const h2 = byId("prices-title");
+      const flat = elements(prices);
+      const before = flat.slice(0, flat.indexOf(h2));
+      const numberEls = before.filter(
+        (el) => el.kids.length === 1 && textOf(el) === number,
+      );
+      expect(numberEls).toHaveLength(1);
+      expect(numberEls[0].attrs["aria-hidden"]).toBe("true");
+      const eyebrow = numberEls[0].parent!;
+      const label = kidEls(eyebrow).filter(
+        (el) => textOf(el) === copy.prices.eyebrow,
+      );
+      expect(label).toHaveLength(1);
+      expect(label[0].attrs["aria-hidden"]).toBeUndefined();
+      const intro = flat
+        .slice(flat.indexOf(h2))
+        .filter((el) => el.tag === "p" && textOf(el) === copy.prices.intro);
+      expect(intro).toHaveLength(1);
+    });
+
+    test("page headings: h1, the Services h2, the Prices h2, then the four no-JS h3s (K1, L2)", () => {
+      expect(byTag(body, "h2").map((h) => h.attrs.id)).toStrictEqual([
+        "services-title",
+        "prices-title",
+      ]);
+      const headings = elements(main).filter((el) => /^h[1-6]$/.test(el.tag));
+      expect(headings.map((h) => h.tag)).toStrictEqual([
+        "h1",
+        "h2",
+        "h2",
+        ...IDS.map(() => "h3"),
+      ]);
+      // The h3s are the category labels, one per panel, each its panel's
+      // first child, so they follow the Prices h2 in document order.
+      const h3s = byTag(prices, "h3");
+      expect(h3s.map(textOf)).toStrictEqual(
+        priceCategories.map((c) => c.label),
+      );
+      for (const [i, h3] of h3s.entries()) {
+        expect(kidEls(panels[i])[0]).toBe(h3);
+      }
+    });
+
+    test("one tablist named prices.tabsLabel, four tab buttons in priceCategories order (F3.1)", () => {
+      expect(tablist.attrs["aria-label"]).toBe(copy.prices.tabsLabel);
+      expect(inside(tablist, tabsRoot)).toBe(true);
+      expect(kidEls(tablist)).toStrictEqual(tabs);
+      expect(tabs.map(textOf)).toStrictEqual(
+        priceCategories.map((c) => c.label),
+      );
+      expect(IDS).toStrictEqual(["nails", "feet", "lashes", "waxing"]);
+      for (const [i, tab] of tabs.entries()) {
+        expect(tab.tag).toBe("button");
+        expect(tab.attrs.type).toBe("button");
+        expect(tab.attrs.id).toBe(`prices-tab-${IDS[i]}`);
+      }
+    });
+
+    test("aria-controls and aria-labelledby resolve both ways, one panel per tab", () => {
+      expect(panels).toHaveLength(IDS.length);
+      for (const [i, tab] of tabs.entries()) {
+        const panel = byId(tab.attrs["aria-controls"]);
+        expect(panel).toBe(panels[i]);
+        expect(panel.attrs.id).toBe(`prices-panel-${IDS[i]}`);
+        expect(panel.attrs.role).toBe("tabpanel");
+        expect(byId(panel.attrs["aria-labelledby"])).toBe(tab);
+      }
+    });
+
+    test("static state: Nails selected with tabindex 0, the others false and -1 (roving tabindex)", () => {
+      expect(tabs.map((t) => t.attrs["aria-selected"])).toStrictEqual([
+        "true",
+        "false",
+        "false",
+        "false",
+      ]);
+      expect(tabs.map((t) => t.attrs.tabindex)).toStrictEqual([
+        "0",
+        "-1",
+        "-1",
+        "-1",
+      ]);
+      expect(
+        tabs.filter((t) => t.attrs["aria-selected"] === "true"),
+      ).toHaveLength(1);
+    });
+
+    test("panels: tabindex 0, data-tab-panel, inside data-tabs; Nails shown, three hidden by class, never by attribute (K1)", () => {
+      for (const [i, panel] of panels.entries()) {
+        expect(panel.attrs.tabindex).toBe("0");
+        expect("data-tab-panel" in panel.attrs).toBe(true);
+        expect(inside(panel, tabsRoot)).toBe(true);
+        // A `hidden` attribute would beat the no-JS CSS; a class does not.
+        expect("hidden" in panel.attrs).toBe(false);
+        expect(classes(panel).includes("hidden"), IDS[i]).toBe(i !== 0);
+        if (i !== 0) expect(classes(panel)).toContain("noscript:block");
+      }
+      expect(all.filter((el) => "data-tab-panel" in el.attrs)).toStrictEqual(
+        panels,
+      );
+    });
+
+    test("38 rows whose name, time and price equal content, price via lib/price (F3.1)", () => {
+      let total = 0;
+      for (const c of priceCategories) {
+        const lis = rowsOf(panelOf(c.id));
+        const ul = lis[0].parent!;
+        expect(ul.attrs.role).toBe("list");
+        expect(lis.map((li) => li.tag)).toStrictEqual(c.items.map(() => "li"));
+        for (const [i, li] of lis.entries()) {
+          const item = c.items[i];
+          // Name cell (text, then the leader inside it), minutes, price
+          // (PRD §10, 21 Dec, M1: the leader starts after the last word).
+          const [name, time, price] = kidEls(li);
+          expect(kidEls(li)).toHaveLength(3);
+          expect(textOf(name)).toBe(item.name);
+          expect(classes(name)).toContain("leader-host");
+          expect(kidEls(name)).toHaveLength(1);
+          const leader = kidEls(name)[0];
+          // The leader is the name cell's last child: no text after it.
+          expect(name.kids[name.kids.length - 1]).toBe(leader);
+          expect(leader.tag).toBe("span");
+          expect(leader.attrs["aria-hidden"]).toBe("true");
+          expect(classes(leader)).toContain("leader");
+          expect(leader.kids).toStrictEqual([]);
+          // Minutes verbatim, "+5 min" keeps its "+" (K7).
+          expect(textOf(time)).toBe(item.time);
+          expect(textOf(price)).toBe(formatPrice(item.price));
+          const parts = formatPriceParts(item.price);
+          expect(textOf(kidEls(price)[0])).toBe(parts.amount);
+          expect(textOf(li)).toBe(
+            `${item.name} ${item.time} ${formatPrice(item.price)}`,
+          );
+          // Rows are not interactive.
+          expect(elements(li).filter(isFocusable)).toStrictEqual([]);
+        }
+        total += lis.length;
+      }
+      expect(total).toBe(38);
+    });
+
+    test('F3.4: Nail Art reads "€1–5 per finger", the unit in its own Small span', () => {
+      const li = rowsOf(panelOf("nails")).find(
+        (row) => textOf(kidEls(row)[0]) === "Nail Art",
+      )!;
+      const price = kidEls(li)[2];
+      expect(textOf(price)).toBe("€1–5 per finger");
+      const [amount, unit] = kidEls(price);
+      expect(textOf(amount)).toBe("€1–5");
+      expect(textOf(unit)).toBe("per finger");
+      expect(classes(unit)).toContain("text-small");
+      expect(textOf(kidEls(li)[1])).toBe("+5 min");
+    });
+
+    test("the leader and leader-host utilities have CSS: an inline-block on the baseline, clipped by its host (M1, DS §7.7)", () => {
+      const leader = rulesFor(".leader").join(";");
+      const host = rulesFor(".leader-host").join(";");
+      expect(leader).toMatch(/display:\s*inline-block/);
+      expect(leader).toMatch(/background-image:[^;]*radial-gradient/);
+      expect(leader).toMatch(/background-repeat:\s*repeat-x/);
+      expect(host).toMatch(/overflow-x:\s*clip/);
+      // The dots are the leader role, read through the scoped property.
+      expect(leader).toContain("var(--leader)");
+    });
+
+    test("the note is in the Nails panel only, once, before the list, rule aria-hidden (K5)", () => {
+      const nails = priceCategories.find((c) => c.id === "nails")!;
+      const note = nails.note;
+      expect(textOf(body).split(note).length - 1).toBe(1);
+      const ps = elements(prices).filter(
+        (el) => el.tag === "p" && textOf(el) === note,
+      );
+      expect(ps).toHaveLength(1);
+      expect(inside(ps[0], panelOf("nails"))).toBe(true);
+      const flat = elements(panelOf("nails"));
+      expect(flat.indexOf(ps[0])).toBeLessThan(
+        flat.indexOf(byTag(panelOf("nails"), "ul")[0]),
+      );
+      const rule = kidEls(ps[0]).filter((el) => textOf(el) === "");
+      expect(rule).toHaveLength(1);
+      expect(rule[0].attrs["aria-hidden"]).toBe("true");
+      for (const id of IDS.filter((x) => x !== "nails")) {
+        expect(byTag(panelOf(id), "p")).toStrictEqual([]);
+      }
+    });
+
+    test("data-prices-tab: only on the Services rows, never on a tab or inside Prices (G1)", () => {
+      const tagged = all.filter((el) => "data-prices-tab" in el.attrs);
+      expect(tagged).toHaveLength(4);
+      const services = byId("services");
+      for (const el of tagged) expect(inside(el, services)).toBe(true);
+      expect(
+        elements(prices).filter((el) => "data-prices-tab" in el.attrs),
+      ).toStrictEqual([]);
+      // Services rows keep their own bg-surface fill, not the new roles.
+      for (const a of tagged) {
+        expect(classes(a)).toContain("hover:bg-surface");
+        expect(classes(a)).not.toContain("hover:bg-secondary-hover");
+      }
+    });
+
+    test("focusable in Prices: the selected tab, then the four panels (nothing in the rows)", () => {
+      expect(elements(prices).filter(isFocusable)).toStrictEqual([
+        tabs[0],
+        ...panels,
+      ]);
+    });
+
+    test("no-JS classes: the tab row noscript:hidden, the h3s hidden noscript:block in Tab style, panel gaps (K1, L2)", () => {
+      const scroller = tablist.parent!;
+      expect(classes(scroller)).toContain("noscript:hidden");
+      for (const h3 of byTag(prices, "h3")) {
+        expect(classes(h3)).toEqual(
+          expect.arrayContaining([
+            "hidden",
+            "noscript:block",
+            "font-display",
+            "text-tab",
+            "mb-6",
+          ]),
+        );
+      }
+      expect(classes(panels[0])).toContain("noscript:mt-0");
+      for (const panel of panels.slice(1)) {
+        expect(classes(panel)).toContain("noscript:mt-12");
+      }
+    });
+
+    test("the noscript: classes compile into @media (scripting: none), after .hidden in the cascade", () => {
+      const media = /@media\s*\(\s*scripting\s*:\s*none\s*\)\s*\{/g;
+      const blocks: { start: number; text: string }[] = [];
+      for (let m = media.exec(css); m !== null; m = media.exec(css)) {
+        let depth = 1;
+        let at = media.lastIndex;
+        while (depth > 0 && at < css.length) {
+          if (css[at] === "{") depth++;
+          else if (css[at] === "}") depth--;
+          at++;
+        }
+        blocks.push({
+          start: m.index,
+          text: css.slice(media.lastIndex, at - 1),
+        });
+      }
+      expect(blocks.length).toBeGreaterThan(0);
+      const want: [string, RegExp][] = [
+        ["noscript:hidden", /display:\s*none/],
+        ["noscript:block", /display:\s*block/],
+        ["noscript:mt-0", /margin-top:\s*0/],
+        ["noscript:mt-12", /margin-top:/],
+      ];
+      for (const [cls, decl] of want) {
+        const selector = `.${cls.replace(":", "\\:")}{`;
+        const found = blocks.filter((b) => {
+          const at = b.text.indexOf(selector);
+          if (at === -1) return false;
+          const body = b.text.slice(at + selector.length).split("}")[0];
+          return decl.test(body);
+        });
+        expect(found.length, cls).toBeGreaterThan(0);
+      }
+      // Same specificity as .hidden, so it must come later to win.
+      const hidden = css.indexOf(".hidden{display:none}");
+      expect(hidden).toBeGreaterThan(-1);
+      const showing = blocks.find((b) =>
+        b.text.includes(".noscript\\:block{"),
+      )!;
+      expect(showing.start).toBeGreaterThan(hidden);
+      // Nothing outside the media block shows the h3 or hides the tab row.
+      const outside = css.replace(
+        /@media\s*\(\s*scripting\s*:\s*none\s*\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
+        "",
+      );
+      expect(outside).not.toContain(".noscript\\:");
+    });
+
+    test("DS v1.7: the secondary button classes map to their roles, blush on :root, plum on [data-surface=plum]", () => {
+      const button = readFileSync(
+        join(REPO, "components/ui/Button.tsx"),
+        "utf8",
+      );
+      expect(button).toContain(
+        '"border border-border-strong text-fg hover:bg-secondary-hover active:bg-secondary-pressed"',
+      );
+      expect(css).toMatch(
+        /\.hover\\:bg-secondary-hover:hover\{background-color:var\(--secondary-hover\)\}/,
+      );
+      expect(css).toMatch(
+        /\.active\\:bg-secondary-pressed:active\{background-color:var\(--secondary-pressed\)\}/,
+      );
+      const decl = (rules: string[], prop: string) =>
+        rules
+          .flatMap((r) => [
+            ...r.matchAll(
+              new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`, "g"),
+            ),
+          ])
+          .map((m) => m[1].trim());
+      const root = rulesFor(":root");
+      const plum = rulesFor("[data-surface=plum]").concat(
+        rulesFor('[data-surface="plum"]'),
+      );
+      expect(decl(root, "--secondary-hover")).toStrictEqual([
+        "var(--color-blush-100)",
+      ]);
+      expect(decl(root, "--secondary-pressed")).toStrictEqual([
+        "var(--color-blush-300)",
+      ]);
+      expect(decl(plum, "--secondary-hover")).toStrictEqual([
+        "var(--color-plum-800)",
+      ]);
+      expect(decl(plum, "--secondary-pressed")).toStrictEqual([
+        "var(--color-plum-700)",
+      ]);
+      for (const token of ["blush-100", "blush-300", "plum-800", "plum-700"]) {
+        // Theme tokens live in Tailwind's `:root,:host` layer.
+        expect(
+          decl(rulesFor(":root,:host"), `--color-${token}`),
+          token,
+        ).toHaveLength(1);
+      }
+    });
+
+    test("no price, name or note reaches a client JS chunk (Tabs gets server-rendered panels)", () => {
+      const dir = join(REPO, "out", "_next", "static", "chunks");
+      const js = readdirSync(dir)
+        .filter((f) => f.endsWith(".js"))
+        .map((f) => [f, readFileSync(join(dir, f), "utf8")] as const);
+      expect(js.length).toBeGreaterThan(0);
+      const nails = priceCategories.find((c) => c.id === "nails")!;
+      const needles = [
+        nails.note,
+        copy.prices.tabsLabel,
+        copy.prices.intro,
+        "per finger",
+        ...priceCategories.flatMap((c) =>
+          c.items.map((i) => i.name).filter((n) => n.length > 12),
+        ),
+      ];
+      const found = js.flatMap(([f, text]) =>
+        needles.filter((n) => text.includes(n)).map((n) => `${f}: ${n}`),
+      );
+      expect(found).toStrictEqual([]);
     });
   });
 

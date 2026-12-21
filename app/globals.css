@@ -10,7 +10,7 @@
 @source not "../components/icons";
 
 /*
- * Design tokens, copied 1:1 from docs/design-system.md v1.6
+ * Design tokens, copied 1:1 from docs/design-system.md v1.7
  * (§1 colour, §4.1 fonts, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
  * That document wins over anything here. Components never use a hex value.
  */
@@ -185,6 +185,8 @@
   --disabled-fg: var(--color-stone-500);
   --disabled-fg-outline: var(--color-stone-400);
   --disabled-border: var(--color-stone-300);
+  --secondary-hover: var(--color-blush-100);
+  --secondary-pressed: var(--color-blush-300);
   --marble-vein: var(--color-stone-500);
 }
 
@@ -209,6 +211,8 @@
   --disabled-fg: var(--color-plum-300);
   --disabled-fg-outline: var(--color-plum-400);
   --disabled-border: var(--color-plum-700);
+  --secondary-hover: var(--color-plum-800);
+  --secondary-pressed: var(--color-plum-700);
 }
 
 @theme inline {
@@ -234,6 +238,8 @@
   --color-disabled-fg: var(--disabled-fg);
   --color-disabled-fg-outline: var(--disabled-fg-outline);
   --color-disabled-border: var(--disabled-border);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-pressed: var(--secondary-pressed);
   --color-marble-vein: var(--marble-vein);
 }
 
@@ -279,6 +285,52 @@
     --header-h: 4.5rem;
     --outer-margin: 6rem;
   }
+}
+
+/*
+ * DS §7.7 dot leader: 1.5 px dots on a 4 px pitch, a repeating radial
+ * gradient in the leader role. The role is read with --theme(... inline),
+ * never var(--color-leader) (DS §1.4). Decorative: the element is
+ * aria-hidden and empty.
+ *
+ * The leader flows inline right after the name's last word, the menu
+ * convention, also when the name wraps (PRD §10, 21 Dec, K10, M1):
+ * - `leader` is an empty inline-block at the end of the name text. Its
+ *   width is cancelled by an equal negative right margin, so it adds nothing
+ *   to the line and always stays on the name's last line; it runs on to the
+ *   right and `leader-host` clips it. An empty inline-block's baseline is
+ *   its bottom edge, so the dots sit on the text baseline.
+ * - 4 px from the last word to the leader box (its left padding, where no
+ *   dots paint), so the first dot starts about 5 px after the word.
+ * - `leader-host` (the name cell) clips horizontally only, so glyphs keep
+ *   their vertical overflow. Its right padding keeps text out of the last
+ *   20 px, where the leader still paints: 4 px gap plus the 16 px leader
+ *   minimum (DS §7.7). The clip edge is the cell's right edge; the grid gap
+ *   keeps the minutes and price clear of it.
+ */
+@utility leader {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 1.5px;
+  margin-right: -100vw;
+  padding-left: 0.25rem;
+  vertical-align: baseline;
+  background-image: radial-gradient(
+    circle closest-side,
+    --theme(--color-leader inline) 100%,
+    transparent 100%
+  );
+  background-clip: content-box;
+  background-origin: content-box;
+  background-position: left bottom;
+  background-repeat: repeat-x;
+  background-size: 4px 1.5px;
+}
+
+@utility leader-host {
+  overflow-x: clip;
+  padding-right: 1.25rem;
 }
 
 /*

@@ -102,7 +102,7 @@ Everything is a Server Component by default. `"use client"` only for:
 
 - `Header` (active nav item, from T2.12; a Server Component until then). `MobileActionBar` stays a Server Component: three plain links that never hide (PRD §10, 17 Dec)
 - `Hero` video controller (source choice, pause/play)
-- `Tabs` (Prices), `Offers` calculator, `Lightbox`. `Tabs` also selects the tab named by a clicked `a[data-prices-tab]` (the Services rows, T2.2) with one delegated listener, leaving the hash scroll to the browser (PRD §10, 20 Dec, G1)
+- `Tabs` (Prices), `Offers` calculator, `Lightbox`. `Tabs` also selects the tab named by a clicked `a[data-prices-tab]` (the Services rows, T2.2) with one delegated listener, leaving the hash scroll to the browser (PRD §10, 20 Dec, G1). `Tabs` lives in `components/ui/`, imports only React and receives `label`, `idPrefix`, `items` (`id`, `label`, server-rendered `panel`) and `linkAttribute` as props, so prices and copy stay in the HTML and RSC payload, not in client JS; modified clicks and unknown ids are ignored. Without JS, `noscript:` styles (`@media (scripting: none)`) hide the tablist and show every panel with an h3 label (PRD §10, 21 Dec, K1, K8)
 - `VisitStatus` (Open now)
 - `ShadeProvider`, `NailHand`, `ShadePicker`, `ShapePicker`, `FinishPicker`, `LookSummary`
 - `PolishBottleScene`
@@ -185,6 +185,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - Draw on entry: `pathLength="1"`, `stroke-dashoffset` from the hidden state above to 0 via the class that `DrawOnView` adds and removes when the draw ends.
 - Hover / focus / tap micro-motions in hand-written CSS keyed on `data-icon` / `data-part` and the interactive parent's `:hover` / `:focus-visible` / `:active` (the parent carries Tailwind `group`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only. No Tailwind classes inside `components/icons`: Tailwind does not scan it (§3), so they would generate no CSS.
 - T4.1 hooks from T2.2: the Services list carries `data-reveal-group` and each row `data-reveal`; each row link carries `data-services-row` (its hover, focus-visible and active state drives the icon micro-motion and the Arrow slide, since the row link has no Tailwind `group` class: `group` generates no CSS and would fail the built-HTML "every class has CSS" check); the hero link carries `data-hero-see-prices` for its Arrow slide (PRD §10, 20 Dec). T4.1 either uses these or removes them in the same PR.
+- T4.1 hooks from T2.3: `Tabs` carries `data-tabs` and each panel `data-tab-panel` (brief §7.1 panel fade). T2.3 ships a static underline per tab (an `aria-selected:` pseudo-element); T4.1 replaces it with the single sliding indicator of DS §7.6 and keeps it static under reduced motion (PRD §10, 21 Dec, K4). The name `data-prices-tab` belongs to the Services rows only, never to tabs.
 - Arrow (T3.3b) points right only; its 4 px hover slide (DS §7.4, 240 ms) leaves the 48-unit box at 24 px and below, so T4.1 sets `overflow: visible` on the Arrow `<svg>` or the slide is clipped. Chevron takes `direction` (`"left" | "right"`, default `"right"`) and draws the mirrored path with `data-variant="left"` instead of a CSS flip, so the T4.1 nudge `translate` keeps its sign (PRD §10, 20 Dec).
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
 
@@ -250,7 +251,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 | Lighthouse mobile | ≥ 90 Performance, 100 Accessibility, 100 Best Practices, 100 SEO (except the noindex warning) |
 | LCP | < 2.5 s (4G) |
 | CLS | < 0.05 |
-| Client JS | < 120 KB gzip initial; 3D chunk ≤ 250 KB gzip, loaded later |
+| Client JS | ≤ 145 KB gzip initial, measured as the chunks a modern browser downloads (the `noModule` polyfill chunk excluded), each `gzip -9 < file`, summed; 3D chunk ≤ 250 KB gzip, loaded later (PRD §10, 21 Dec, M3) |
 | Contrast | WCAG 2.2 AA, measured |
 
 ## 9. Scripts
