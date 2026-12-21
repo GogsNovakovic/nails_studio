@@ -2,6 +2,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { Hero } from "@/components/sections/Hero";
+import { Prices } from "@/components/sections/Prices";
 import { Services } from "@/components/sections/Services";
 
 // Sections arrive in T2.x, in PRD §6 order, from the Hero (T2.1). The bar
@@ -14,6 +15,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <Services />
+        <Prices />
       </main>
       <Footer />
       <MobileActionBar />

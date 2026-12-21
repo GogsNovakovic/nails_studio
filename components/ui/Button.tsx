@@ -6,7 +6,9 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
  * task that needs one.
  *
  * - primary: accent fill, on-accent label (DS §7.1).
- * - secondary: 1 px border-strong outline, fg label, surface on hover (DS §7.2).
+ * - secondary: 1 px border-strong outline, fg label; the v1.7 roles
+ *   `secondary-hover` on hover and `secondary-pressed` when pressed, blush-100
+ *   and blush-300 on light, plum-800 and plum-700 on plum (DS §7.2, §7.3).
  * - standard: 48 px tall, 24 px padding; compact: 44 px tall, 20 px padding.
  * - icon: an optional 20 px icon left of the label, 8 px gap; pass it sized,
  *   for example `<Phone className="[--icon:20]" />`.
@@ -36,7 +38,8 @@ const SIZES = {
 const VARIANTS = {
   primary:
     "bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed",
-  secondary: "border border-border-strong text-fg hover:bg-surface",
+  secondary:
+    "border border-border-strong text-fg hover:bg-secondary-hover active:bg-secondary-pressed",
 } as const;
 
 export function ButtonLink({

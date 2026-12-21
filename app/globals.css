@@ -10,7 +10,7 @@
 @source not "../components/icons";
 
 /*
- * Design tokens, copied 1:1 from docs/design-system.md v1.6
+ * Design tokens, copied 1:1 from docs/design-system.md v1.7
  * (§1 colour, §4.1 fonts, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
  * That document wins over anything here. Components never use a hex value.
  */
@@ -185,6 +185,8 @@
   --disabled-fg: var(--color-stone-500);
   --disabled-fg-outline: var(--color-stone-400);
   --disabled-border: var(--color-stone-300);
+  --secondary-hover: var(--color-blush-100);
+  --secondary-pressed: var(--color-blush-300);
   --marble-vein: var(--color-stone-500);
 }
 
@@ -209,6 +211,8 @@
   --disabled-fg: var(--color-plum-300);
   --disabled-fg-outline: var(--color-plum-400);
   --disabled-border: var(--color-plum-700);
+  --secondary-hover: var(--color-plum-800);
+  --secondary-pressed: var(--color-plum-700);
 }
 
 @theme inline {
@@ -234,6 +238,8 @@
   --color-disabled-fg: var(--disabled-fg);
   --color-disabled-fg-outline: var(--disabled-fg-outline);
   --color-disabled-border: var(--disabled-border);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-pressed: var(--secondary-pressed);
   --color-marble-vein: var(--marble-vein);
 }
 
@@ -279,6 +285,25 @@
     --header-h: 4.5rem;
     --outer-margin: 6rem;
   }
+}
+
+/*
+ * DS §7.7 dot leader: 1.5 px dots on a 4 px pitch, a repeating radial
+ * gradient in the leader role along the element's bottom edge. The price row
+ * aligns that edge with the text baseline (PRD §10, 21 Dec, K10). The role is
+ * read with --theme(... inline), never var(--color-leader) (DS §1.4).
+ * Decorative: the element is aria-hidden.
+ */
+@utility leader {
+  height: 1.5px;
+  background-image: radial-gradient(
+    circle closest-side,
+    --theme(--color-leader inline) 100%,
+    transparent 100%
+  );
+  background-position: left bottom;
+  background-repeat: repeat-x;
+  background-size: 4px 1.5px;
 }
 
 /*
