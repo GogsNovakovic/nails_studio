@@ -4,7 +4,13 @@ import { priceCategories, priceItems } from "@/content/prices";
 import { formatPrice } from "@/lib/price";
 
 import {
+  CLS_WINDOW_MS,
+  LEADER,
   MOBILE,
+  NOJS_HEADING_GAP_PX,
+  NOJS_PANEL_GAP_PX,
+  ROW_COUNT,
+  SPACING_TOLERANCE_PX,
   TAB_IDS,
   VIEWPORTS,
   fontsReady,
@@ -69,6 +75,9 @@ for (const viewport of VIEWPORTS) {
       let total = 0;
       for (const category of priceCategories) {
         await page.locator(`#prices-tab-${category.id}`).click();
+        await expect(
+          page.locator(`#prices-tab-${category.id}`),
+        ).toHaveAttribute("aria-selected", "true");
         const state = await pricesState(page);
         expect(state.selected).toEqual([category.id]);
         expect(state.visible).toEqual([category.id]);
@@ -104,7 +113,7 @@ for (const viewport of VIEWPORTS) {
         );
         total += shown.length;
       }
-      expect(total).toBe(38);
+      expect(total).toBe(ROW_COUNT);
     });
 
     test('F3.4: Nail Art reads "€1–5 per finger", amount and unit on one line', async ({
@@ -117,7 +126,8 @@ for (const viewport of VIEWPORTS) {
       expect(formatPrice(nailArt!.price)).toBe("€1–5 per finger");
 
       const row = page
-        .locator("#prices-panel-nails li")
+        // Item ids are `{categoryId}.{slug}`, so this is the Nails panel.
+        .locator(`#prices-panel-${nailArt!.id.split(".")[0]} li`)
         .filter({ hasText: nailArt!.name });
       await expect(row).toHaveCount(1);
       const price = await row.evaluate((li) => {
@@ -149,7 +159,7 @@ for (const viewport of VIEWPORTS) {
       }
       let state = await pricesState(page);
       expect(state.focus, `reached a tab within ${steps} Tabs`).toBe(
-        "prices-tab-nails",
+        `prices-tab-${TAB_IDS[0]}`,
       );
 
       const [first, , , last] = TAB_IDS;
@@ -409,8 +419,8 @@ for (const viewport of VIEWPORTS) {
         }).observe({ type: "layout-shift", buffered: true });
       });
       await gotoHydrated(page, "/#prices");
-      // Let anything late (fonts, effects) paint before reading.
-      await page.waitForTimeout(500);
+      // Observation window for late shifts, not a readiness wait.
+      await page.waitForTimeout(CLS_WINDOW_MS);
       await nextFrames(page);
       const shifts = await page.evaluate(
         () =>
@@ -509,17 +519,20 @@ for (const viewport of VIEWPORTS) {
         };
       });
       expect(layout.tabRowShown).toBe(false);
-      expect(layout.panelsShown).toEqual([true, true, true, true]);
+      expect(layout.panelsShown).toEqual(TAB_IDS.map(() => true));
       expect(layout.headings).toEqual(
         priceCategories.map((category) => category.label),
       );
-      expect(layout.rowsOnScreen).toBe(38);
-      // L2 spacing, 1 px either way for sub-pixel layout.
+      expect(layout.rowsOnScreen).toBe(ROW_COUNT);
       for (const value of layout.headingToContent) {
-        expect(Math.abs(value - 24)).toBeLessThanOrEqual(1);
+        expect(Math.abs(value - NOJS_HEADING_GAP_PX)).toBeLessThanOrEqual(
+          SPACING_TOLERANCE_PX,
+        );
       }
       for (const value of layout.betweenPanels) {
-        expect(Math.abs(value - 48)).toBeLessThanOrEqual(1);
+        expect(Math.abs(value - NOJS_PANEL_GAP_PX)).toBeLessThanOrEqual(
+          SPACING_TOLERANCE_PX,
+        );
       }
     });
 
@@ -552,7 +565,7 @@ for (const viewport of VIEWPORTS) {
  */
 const M1_WIDTHS = [320, 375, 768, 1024, 1440] as const;
 
-function measureRows() {
+function measureRows(leaderGeometry: typeof LEADER) {
   const ascent = (el: Element) => {
     const cs = getComputedStyle(el);
     const ctx = document.createElement("canvas").getContext("2d")!;
@@ -582,13 +595,14 @@ function measureRows() {
       const lr = leader.getBoundingClientRect();
       const contentLeft =
         lr.left + parseFloat(getComputedStyle(leader).paddingLeft);
-      // 4 px tiles with a 1.5 px dot centred in each.
-      const firstDot = contentLeft + (4 - 1.5) / 2;
+      // Tiles with a dot centred in each (LEADER, DS §7.7).
+      const { tile, dot, inset, firstDotEnd } = leaderGeometry;
+      const firstDot = contentLeft + inset;
       const clipEnd = Math.min(lr.right, name.getBoundingClientRect().right);
       const lastDotRight =
         contentLeft +
-        Math.floor((clipEnd - contentLeft - 1.25 - 1.5) / 4) * 4 +
-        2.75;
+        Math.floor((clipEnd - contentLeft - inset - dot) / tile) * tile +
+        firstDotEnd;
       const amount = price.firstElementChild!;
       const amountRect = textRects(amount)[0];
       const priceBaseline = amountRect.top + ascent(amount);
@@ -634,17 +648,21 @@ for (const js of [true, false]) {
         if (js) {
           for (const id of TAB_IDS) {
             await page.locator(`#prices-tab-${id}`).click();
-            rows.push(...(await page.evaluate(measureRows)));
+            await expect(page.locator(`#prices-tab-${id}`)).toHaveAttribute(
+              "aria-selected",
+              "true",
+            );
+            rows.push(...(await page.evaluate(measureRows, LEADER)));
           }
         } else {
-          rows.push(...(await page.evaluate(measureRows)));
+          rows.push(...(await page.evaluate(measureRows, LEADER)));
         }
-        expect(rows).toHaveLength(38);
+        expect(rows).toHaveLength(ROW_COUNT);
 
         const bad = rows.filter(
           (row) =>
             !(row.wordToDot >= 0 && row.wordToDot <= 8) ||
-            !(row.leaderLength >= 15.5) ||
+            !(row.leaderLength >= LEADER.minLength - 0.5) ||
             !(row.leaderToNext >= 7.5) ||
             !(Math.abs(row.dotsToBaseline) <= 1) ||
             !row.onLastLine ||
@@ -668,6 +686,11 @@ for (const js of [true, false]) {
   });
 }
 
+/**
+ * These two tests exist only to produce review evidence (QA definition of
+ * done: screenshots at 375 and 1440). They assert nothing about the layout;
+ * the files land in test-results/ and are attached to the report.
+ */
 test.describe("evidence screenshots", () => {
   for (const viewport of VIEWPORTS) {
     test(`Prices at ${viewport.width}, Nails and Feet`, async ({ page }) => {
@@ -676,6 +699,10 @@ test.describe("evidence screenshots", () => {
       const section = page.locator("#prices");
       for (const id of [TAB_IDS[0], TAB_IDS[1]]) {
         await page.locator(`#prices-tab-${id}`).click();
+        await expect(page.locator(`#prices-tab-${id}`)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
         await page.mouse.move(0, 0);
         await page.evaluate(() =>
           (document.activeElement as HTMLElement).blur(),

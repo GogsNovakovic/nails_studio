@@ -30,6 +30,11 @@ for (const viewport of VIEWPORTS) {
         description: report.waived.join(", ") || "none",
       });
       expect(report.violations).toEqual([]);
+      // R1 covers exactly the four Services rows, nothing more.
+      expect(
+        [...report.waived].sort(),
+        "the waiver removed exactly the Services rows",
+      ).toEqual(TAB_IDS.map((id) => `a[data-prices-tab="${id}"]`).sort());
     });
 
     test("Prices with each tab selected (hidden panels are not scanned above)", async ({
@@ -38,6 +43,10 @@ for (const viewport of VIEWPORTS) {
       await gotoHydrated(page);
       for (const id of TAB_IDS) {
         await page.locator(`#prices-tab-${id}`).click();
+        await expect(page.locator(`#prices-tab-${id}`)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
         const report = await axeScan(page, "#prices");
         expect(report.violations, `tab ${id}`).toEqual([]);
         expect(report.waived, "R1 never applies inside Prices").toEqual([]);

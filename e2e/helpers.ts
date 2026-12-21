@@ -16,6 +16,42 @@ export const TAB_IDS: readonly CategoryId[] = priceCategories.map(
   (category) => category.id,
 );
 
+/** Every price row in content (PRD §2.1); 38 today. */
+export const ROW_COUNT = priceCategories.reduce(
+  (count, category) => count + category.items.length,
+  0,
+);
+
+/**
+ * CLS on a cold load: after hydration, fonts and two frames, the layout-shift
+ * observer keeps listening this long. It is an observation window for late
+ * shifts (effects, late font swaps), not a readiness wait: nothing is
+ * expected to happen in it.
+ */
+export const CLS_WINDOW_MS = 500;
+
+/**
+ * Without JavaScript (K1, L2; DS §7.6, brief §4.4): 24 px from each panel's
+ * h3 to its content, 48 px between panels; 1 px either way for sub-pixel
+ * layout.
+ */
+export const NOJS_HEADING_GAP_PX = 24;
+export const NOJS_PANEL_GAP_PX = 48;
+export const SPACING_TOLERANCE_PX = 1;
+
+/**
+ * The dot leader (DS §7.7; `@utility leader` in `app/globals.css`): 4 px
+ * tiles with a 1.5 px dot centred in each, so the first dot starts 1.25 px
+ * into the content box and ends 2.75 px into it; at least 16 px long.
+ */
+export const LEADER = {
+  tile: 4,
+  dot: 1.5,
+  inset: (4 - 1.5) / 2,
+  firstDotEnd: (4 - 1.5) / 2 + 1.5,
+  minLength: 16,
+} as const;
+
 /**
  * G2: a section anchor lands with the section's top at the sticky header's
  * height + 16 px (brief §4, PRD §10, 17 Dec, R3). Sub-pixel layout gives
@@ -156,6 +192,8 @@ export async function axeScan(
 /**
  * Opens `path` and waits until React has hydrated Prices (the tab buttons
  * carry React's fiber key), the fonts are in and two frames have painted.
+ * The `__react*` key prefix is a React internal: if a React upgrade renames
+ * it, every test times out here, and this probe needs updating.
  * A Services row clicked before hydration only scrolls (PRD §10, 21 Dec,
  * known limit), so every behaviour test starts here.
  */

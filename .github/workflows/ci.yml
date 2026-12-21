@@ -62,3 +62,23 @@ jobs:
         run: pnpm exec vitest run tests/built-html.test.ts
         env:
           BUILT_HTML: required
+
+      # End-to-end suite against the out/ built above (PRD §10, X2; Tech §10).
+      # The browser cache is keyed on the exact @playwright/test version, which
+      # fixes the Chromium headless shell revision.
+      - name: Read Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./package.json').devDependencies['@playwright/test']")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      # On a cache hit the download is skipped; the system packages still install.
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: End-to-end tests
+        run: pnpm e2e

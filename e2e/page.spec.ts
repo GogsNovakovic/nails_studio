@@ -124,8 +124,8 @@ async function keyboardPass(page: Page, narrow: boolean) {
   expect(
     forward.filter((stop) => stop.inPrices).map((stop) => stop.desc),
   ).toEqual([
-    expect.stringMatching(/^button#prices-tab-nails /),
-    expect.stringMatching(/^div#prices-panel-nails /),
+    expect.stringMatching(new RegExp(`^button#prices-tab-${TAB_IDS[0]} `)),
+    expect.stringMatching(new RegExp(`^div#prices-panel-${TAB_IDS[0]} `)),
   ]);
   const last = forward[forward.length - 1];
   if (narrow) expect(last.inBar, `last stop ${last.desc}`).toBe(true);
@@ -289,6 +289,10 @@ test.describe("N1: no horizontal scroll from 320 px up", () => {
       await gotoHydrated(page);
       for (const id of TAB_IDS) {
         await page.locator(`#prices-tab-${id}`).click();
+        await expect(page.locator(`#prices-tab-${id}`)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
         const result = await page.evaluate(overflowing);
         expect(result.docWidth, `tab ${id}`).toBeLessThanOrEqual(
           result.viewport,

@@ -27,7 +27,7 @@ const ROOT = __dirname;
 const OUT = join(ROOT, "out", "index.html");
 const PORT = Number(process.env.E2E_PORT ?? 4391);
 
-/** Newest mtime of the sources the static export is built from. */
+/** Newest mtime of the sources and config the static export is built from. */
 function newestSource(): number {
   let newest = 0;
   const visit = (path: string) => {
@@ -42,7 +42,18 @@ function newestSource(): number {
   for (const dir of ["app", "components", "content", "lib", "public"]) {
     visit(join(ROOT, dir));
   }
-  visit(join(ROOT, "next.config.ts"));
+  // Config and dependencies change the build too. postcss.config.mjs does
+  // not exist today (Tailwind runs through Turbopack); it is watched in
+  // case one is added.
+  for (const file of [
+    "next.config.ts",
+    "package.json",
+    "pnpm-lock.yaml",
+    "postcss.config.mjs",
+    "tsconfig.json",
+  ]) {
+    visit(join(ROOT, file));
+  }
   return newest;
 }
 
