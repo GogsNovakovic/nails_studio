@@ -8,6 +8,7 @@
 > 20 Dec 2026 (T3.3b, Goran, PRD §10, A to C): (A) §7.1 Gallery: the lightbox Close turns a quarter turn about its centre and the Chevron nudges 2 px in the direction it points, on hover, focus-visible and tap, `--duration-micro` 320 ms `--ease-out`, `transform` only, static with reduced motion; (B) §4.2 and §4.3: the Arrow is 24 px everywhere, the hero desktop "See prices" leader and the Services rows at every width; (C) §7.1 Services: the arrow's 4 px slide is 240 ms, as in the hero (DS §7.4), and icon micro-motions stay at 320 ms. No copy changed.
 > 20 Dec 2026 (T2.2 plan, Goran, PRD §10, G1 to G6): (G1) §4.3 each Services row carries `data-prices-tab="{categoryId}"`; (G3) §5.8 adds `services.number`, "No. {nn}", shown from 768 px only and `aria-hidden`, and §2 lists the Services row position under `{nn}`; (G4) §4.3 the row hover, focus-visible and active fill is `bg-surface` (blush-100), no transition, inside the content box; (G5) §4.3 heading-block, row and icon spacing, §4.2 8 px between "See prices" and its Arrow, on the desktop link only; (G6) §4.3 the service name is a `<span>` in H3 style inside the row link, rows in a `<ul>`, so headings stay h1 then h2. Copy added: `services.number` only.
 > 21 Dec 2026 (T2.3 plan and spec gaps, Goran, PRD §10, K1, K4, K5, K10, L1, L2; DS v1.7 addendum): §4.4 spacing, measured to visible edges: intro to tab row 48 px below 1024 px, and from 1024 px the top edge of the tab buttons is level with the top of the eyebrow line (L1); without JS each panel's h3 is in Tab style, 24 px to its content, 48 px between panels (L2); the Nails note is a rule, 12 px, then the text, and 8 px to the first row; a wrapped price name carries the leader and price on its last line, at 375 too. T2.3 review (M1): the leader of a wrapped name starts right after its last word, with the 16 px minimum kept. §7.1 Prices: the underline slide and panel fade are T4.1 (hooks `data-tabs`, `data-tab-panel`); T2.3 ships a static underline per tab. No copy changed.
+> 21 Dec 2026 (T3.1 image decisions, Goran, PRD §10, W1 to W6): §5.7 new captions for G2 ("Silver glitter and gloss black, almond") and G6 ("Pink and milky white ombre, square") and new alt text for G2, G6 and G7, checked against the picked Pexels photos (W2); §6 the gallery mixes stock and AI: G2, G6 and G7 are Pexels photos, G1, G3, G4, G5 and G8 are AI from `ai-prompts.md` §E, so every gallery row names its source (W1, W6: G8 shows nails only); the studio plate is AI from §D plus the §E add-on, which drops the vase so `studio.imageAlt` stays verbatim (W4); the marble watermark may come from a free stock photo and is one non-repeating mask per surface, not a repeating tile (W3, DS §6). Copy changed: the G2 and G6 captions and the G2, G6 and G7 alt text only.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 
@@ -484,12 +485,12 @@ Quotes are stored without quote marks; the component adds the hanging mark. No q
 | Id | Caption | Alt text |
 |---|---|---|
 | G1 | Teal cat-eye, almond | Almond nails in deep teal cat-eye polish, a bright band of light running down each nail. |
-| G2 | Chrome and gloss black, almond | Almond nails alternating mirror chrome and glossy black, on a hand resting on silver glitter. |
+| G2 | Silver glitter and gloss black, almond | Almond nails alternating glossy black and silver glitter, on two hands folded over pale linen. |
 | G3 | Black and white French, almond | Almond nails with white French tips and fine black line details on a sheer nude base. |
 | G4 | Neon V French, coffin | Long coffin nails with V-shaped French tips in neon pink, green, yellow and orange. |
 | G5 | Lilac and sky French with 3D flowers, square | Square nails with lilac and sky-blue French tips and small raised pastel flowers on two nails. |
-| G6 | Pink and peach ombre, square | Square nails fading from milky white to hot pink and to peach, one nail with a painted orange flower. |
-| G7 | Leopard print and gloss black, long almond | Long almond nails mixing amber leopard print, glossy black and one nude French tip. |
+| G6 | Pink and milky white ombre, square | Square nails fading from soft pink to milky white at the tips, fine white and gold leaves painted on one hand. |
+| G7 | Leopard print and gloss black, long almond | Almond nails in glossy black, two of them with dark leopard print on a nude base. |
 | G8 | Magenta gloss, almond | Almond nails in glossy deep magenta polish, a soft highlight running down each nail. |
 
 Captions name what is shown (style, shape); they do not claim a client or a date. Final alt text is checked against the actual photo in T3.1 and edited there if the photo differs.
@@ -748,16 +749,16 @@ Sources allowed: Goran's own, Unsplash or Pexels (licence allows commercial use)
 | Slot | Ratio | Desktop size (1440) | Mobile size (375) | Subject | Style reference (look only) | Source type | Alt text |
 |---|---|---|---|---|---|---|---|
 | Hero poster and video | 16:9 / 9:16 | full bleed | 375 × 300 crop | Existing (T3.2) | n/a | AI (done) | `hero.posterAlt` |
-| G1 | 4:5 | 384 × 480 | 335 × 419 | Teal cat-eye, almond | `nails-02.jpg` | Unsplash or Pexels first, AI if none | §5.7 |
-| G2 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Chrome and gloss black, almond | `nails-02.jpg` | same | §5.7 |
-| G3 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Black and white French, almond | `nails-01.jpg` | same | §5.7 |
-| G4 | 3:2 | 384 × 256 | 335 × 419 (4:5 crop) | Neon V French, coffin | `nails-04.jpg` | same | §5.7 |
-| G5 | 4:5 | 384 × 480 | 159.5 × 199 | Lilac and sky French with 3D flowers, square | `nails-05.jpg` | same | §5.7 |
-| G6 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Pink and peach ombre, square | `nails-06.jpg` | same | §5.7 |
-| G7 | 4:5 | 384 × 480 | 159.5 × 199 | Leopard print and gloss black, long almond | `nails-03.jpg` | same | §5.7 |
-| G8 | 4:5 | 384 × 480 | 159.5 × 199 | Magenta gloss, almond | logo hand and hero bottle | same | §5.7 |
-| The studio plate | 4:5 desktop, 3:2 mobile (art-directed) | 588 × 735 | 335 × 223 | Nail desk still life, no people: marble top, folded towel, hand-cream jar, three blush and magenta bottles | `docs/ai-prompts.md` §D "The studio" | AI (prompt exists) or Unsplash or Pexels | `studio.imageAlt` |
-| Marble watermark tile | square, tiling | tile ≤ 30 KB AVIF | same | Greyscale vein tile used as a mask (DS §6) | `docs/ai-prompts.md` §D marble | AI or own | decorative, CSS only, no alt |
+| G1 | 4:5 | 384 × 480 | 335 × 419 | Teal cat-eye, almond | `nails-02.jpg` | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
+| G2 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Silver glitter and gloss black, almond | `nails-02.jpg` | Pexels 32334805 (T3.1, `image-credits.md`) | §5.7 |
+| G3 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Black and white French, almond | `nails-01.jpg` | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
+| G4 | 3:2 | 384 × 256 | 335 × 419 (4:5 crop) | Neon V French, coffin | `nails-04.jpg` | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
+| G5 | 4:5 | 384 × 480 | 159.5 × 199 | Lilac and sky French with 3D flowers, square | `nails-05.jpg` | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
+| G6 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Pink and milky white ombre, square | `nails-06.jpg` | Pexels 17471377 (T3.1, `image-credits.md`) | §5.7 |
+| G7 | 4:5 | 384 × 480 | 159.5 × 199 | Leopard print and gloss black, long almond | `nails-03.jpg` | Pexels 34835300 (T3.1, `image-credits.md`) | §5.7 |
+| G8 | 4:5 | 384 × 480 | 159.5 × 199 | Magenta gloss, almond; nails only, no bottle | logo hand and hero bottle | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
+| The studio plate | 4:5 desktop, 3:2 mobile (art-directed) | 588 × 735 | 335 × 223 | Nail desk still life, no people: marble top, folded towel, hand-cream jar, three blush and magenta bottles; no vase | `docs/ai-prompts.md` §D "The studio" plus the §E add-on | AI (§D plus the §E add-on, which drops the vase so `studio.imageAlt` stays verbatim) | `studio.imageAlt` |
+| Marble watermark | one non-repeating mask per surface (`mask-size: cover`), not a tile | ≤ 30 KB AVIF | same file | Greyscale vein mask, veins light, stone black (DS §6) | `docs/ai-prompts.md` §D marble | Pexels 4709531 (T3.1, `image-credits.md`); stock, own or AI allowed | decorative, CSS only, no alt |
 | 3D fallback | 4:5 | 320 × 400 | 136 × 170 | The bottle in the niche, one per shade (DS §3.4) | `hero-desktop-poster.jpg` | Rendered from our own scene in T4.4 | `shadeStudio.bottleAlt` |
 | Visit map | 1:1 | 588 × 588 | 335 × 335 | Inline SVG drawing (§4.11) | none | Drawn by us | `visit.mapLabel` |
 | OG image (T5.2) | 1200 × 630 | n/a | n/a | Hero poster crop with the headline set in Bodoni | `hero-desktop-poster.jpg` | Built from our own AI poster | `meta.ogAlt` |
