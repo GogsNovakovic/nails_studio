@@ -29,7 +29,10 @@ import { useState, type ReactNode } from "react";
  *   below 1024 px); hydration renders the same markup.
  * - The numeral is capped at its column width, `min(var(--text-numeral),
  *   50cqi)` in a size container (S8, the `numeral-fit` utility); from 1024 px
- *   the result column is right-aligned (S9).
+ *   the result column is right-aligned (S9). The cell's one track is
+ *   `minmax(0, 1fr)` and, from 1024 px, the numeral hugs its text (`w-max`,
+ *   `ml-auto`), so a numeral widened by WCAG 1.4.12 text spacing never widens
+ *   the track and pushes the lines out of the column.
  *
  * T4.1 hooks (S14): `data-bundle` on the root, `data-bundle-toggle` on each
  * button, the tick `<path data-part="tick" pathLength="1">` always in the DOM
@@ -62,7 +65,7 @@ function Outcome({ outcome }: { outcome: BundleOutcome }) {
   }
   return (
     <>
-      <span className="block font-display numeral-fit text-accent lining-nums">
+      <span className="block font-display numeral-fit text-accent lining-nums lg:ml-auto lg:w-max">
         {outcome.numeral}
       </span>{" "}
       <span className="mt-2 block text-body">{outcome.text}</span>
@@ -175,7 +178,7 @@ export function BundleCalculator({
       </ul>
 
       <div className="@container lg:col-span-4 lg:text-right">
-        <div className="grid noscript:hidden">
+        <div className="grid grid-cols-[minmax(0,1fr)] noscript:hidden">
           <div
             aria-live="polite"
             aria-atomic="true"

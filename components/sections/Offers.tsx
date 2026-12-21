@@ -102,7 +102,7 @@ export function Offers() {
               "lg:flex-row-reverse",
             ].join(" ")}
           >
-            <Gift className="mt-[calc(0.5lh-0.75rem)] shrink-0" />
+            <Gift className="mt-[calc(0.5lh-var(--icon,24)*0.5px)] shrink-0" />
             <span>{offers.note}</span>
           </p>
           <div className="mt-6">
