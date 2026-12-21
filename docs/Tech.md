@@ -251,7 +251,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 | Lighthouse mobile | ≥ 90 Performance, 100 Accessibility, 100 Best Practices, 100 SEO (except the noindex warning) |
 | LCP | < 2.5 s (4G) |
 | CLS | < 0.05 |
-| Client JS | < 120 KB gzip initial; 3D chunk ≤ 250 KB gzip, loaded later |
+| Client JS | ≤ 145 KB gzip initial, measured as the chunks a modern browser downloads (the `noModule` polyfill chunk excluded), each `gzip -9 < file`, summed; 3D chunk ≤ 250 KB gzip, loaded later (PRD §10, 21 Dec, M3) |
 | Contrast | WCAG 2.2 AA, measured |
 
 ## 9. Scripts
