@@ -190,21 +190,57 @@ export async function axeScan(
 }
 
 /**
- * Opens `path` and waits until React has hydrated Prices (the tab buttons
- * carry React's fiber key), the fonts are in and two frames have painted.
+ * One selector per client island on the page (Tech §2), naming the
+ * interactive elements React hydrates. Add a line here when a task adds an
+ * island: `waitForHydration` then waits for it everywhere.
+ * - Prices: the `Tabs` buttons (T2.3).
+ * - Offers: the `BundleCalculator` toggles, its `data-bundle-toggle` hook
+ *   (T2.4, PRD §10, 21 Dec, S14).
+ */
+export const HYDRATION_PROBES = [
+  '#prices [role="tab"]',
+  "#offers [data-bundle-toggle]",
+] as const;
+
+/**
+ * Waits until React has hydrated every island in `probes`: each selector
+ * matches at least one element and every match carries React's fiber key.
+ * A probe that matches nothing is a failure, not a skip, so a removed or
+ * renamed island times out here instead of passing unhydrated.
  * The `__react*` key prefix is a React internal: if a React upgrade renames
  * it, every test times out here, and this probe needs updating.
+ */
+export async function waitForHydration(
+  page: Page,
+  probes: readonly string[] = HYDRATION_PROBES,
+): Promise<void> {
+  await page.waitForFunction(
+    (selectors) =>
+      selectors.every((selector) => {
+        const elements = [...document.querySelectorAll(selector)];
+        return (
+          elements.length > 0 &&
+          elements.every((el) =>
+            Object.keys(el).some((key) => key.startsWith("__react")),
+          )
+        );
+      }),
+    probes,
+  );
+}
+
+/**
+ * Opens `path` and waits until React has hydrated every client island
+ * (`HYDRATION_PROBES`: the Prices tabs and the Offers toggles), the fonts
+ * are in and two frames have painted. See `waitForHydration` for the
+ * `__react*` caveat.
  * A Services row clicked before hydration only scrolls (PRD §10, 21 Dec,
- * known limit), so every behaviour test starts here.
+ * known limit), and an Offers toggle clicked before hydration does nothing,
+ * so every behaviour test starts here.
  */
 export async function gotoHydrated(page: Page, path = "/"): Promise<void> {
   await page.goto(path);
-  await page.waitForFunction(() => {
-    const tab = document.querySelector('#prices [role="tab"]');
-    return (
-      tab !== null && Object.keys(tab).some((key) => key.startsWith("__react"))
-    );
-  });
+  await waitForHydration(page);
   await fontsReady(page);
   await nextFrames(page);
 }
