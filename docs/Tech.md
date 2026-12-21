@@ -21,7 +21,7 @@
 | Package manager | **pnpm** | |
 | Hosting | **Cloudflare** (Workers Static Assets with GitHub integration), free `*.workers.dev` / `*.pages.dev` URL | Cloudflare recommends Workers for new projects; Pages still works for a plain static `out/`. Both free |
 | Analytics | **Cloudflare Web Analytics** (cookie-free beacon) | Real visit numbers for the portfolio, no cookie banner |
-| CI | GitHub Actions: lint, typecheck, test, build on every PR | |
+| CI | GitHub Actions: lint, typecheck, test, build, built-HTML and e2e checks on every PR | |
 
 **Why not Astro?** Astro would ship even less JS and would be a fine choice, but this site has many interactive components and Next.js is already familiar. The speed difference is small as long as everything stays a Server Component except the interactive islands.
 
@@ -276,12 +276,12 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 }
 ```
 
-`typecheck` runs `next typegen` first because `next-env.d.ts` and the route types (`LayoutProps`) are generated and gitignored, so a fresh CI checkout has neither. `test` is `vitest run` from T1.4 (`vitest.config.mts`, node environment, tests in `lib/**/*.test.ts` and `tests/**/*.test.ts`, `TZ` set to a far-off zone so any local-time code fails). Vitest's `/.vitest/` output folder is gitignored and Prettier-ignored. `e2e`, `images`, `lottie` and `video` arrive with the tasks that need them (QA, T3.1, T3.4).
+`typecheck` runs `next typegen` first because `next-env.d.ts` and the route types (`LayoutProps`) are generated and gitignored, so a fresh CI checkout has neither. `test` is `vitest run` from T1.4 (`vitest.config.mts`, node environment, tests in `lib/**/*.test.ts` and `tests/**/*.test.ts`, `TZ` set to a far-off zone so any local-time code fails). Vitest's `/.vitest/` output folder is gitignored and Prettier-ignored. `e2e` is `playwright test` (T2.3b): `playwright.config.ts` collects `e2e/**/*.spec.ts`, serves the existing `out/` with the pinned `serve` (run `pnpm build` first; it refuses a stale `out/`), Chromium only (PRD §10, 21 Dec, X1). `images`, `lottie` and `video` arrive with the tasks that need them (T3.1, T3.4).
 
 ## 10. Git, CI, deploy
 
 - `main` is always deployable; work on `feat/*` branches, PR into `main`, Conventional Commits.
-- CI (`.github/workflows/ci.yml`, on pull requests and pushes to `main`): `pnpm install --frozen-lockfile` → `format:check` → `lint` → `typecheck` → `test` → `build` → check that `out/index.html` exists → `pnpm exec vitest run tests/built-html.test.ts` with `BUILT_HTML=required` (the built-HTML checks, which skip in the plain `test` step because `out/` does not exist yet; PRD §10, 17 Dec, R6). Node version from `.nvmrc`, pnpm version from `packageManager` in `package.json`. Actions are pinned to full commit SHAs with the version in a comment, and checkout runs with `persist-credentials: false`. `format:check` joined CI in T1.4.
+- CI (`.github/workflows/ci.yml`, on pull requests and pushes to `main`): `pnpm install --frozen-lockfile` → `format:check` → `lint` → `typecheck` → `test` → `build` → check that `out/index.html` exists → `pnpm exec vitest run tests/built-html.test.ts` with `BUILT_HTML=required` (the built-HTML checks, which skip in the plain `test` step because `out/` does not exist yet; PRD §10, 17 Dec, R6). Then the e2e steps (T2.3b, PRD §10, 21 Dec, X2): restore the Playwright browser cache keyed on the `@playwright/test` version, `pnpm exec playwright install --with-deps --only-shell chromium`, `pnpm e2e` (Playwright serves the built `out/` itself). Node version from `.nvmrc`, pnpm version from `packageManager` in `package.json`. Actions are pinned to full commit SHAs with the version in a comment, and checkout runs with `persist-credentials: false`. `format:check` joined CI in T1.4.
 - ESLint ignores `.claude/**` (agent definitions and worktrees) and `assets-src/**` (gitignored sources) in `eslint.config.mjs`; `.claude/worktrees/` is gitignored.
 - Cloudflare: connect the GitHub repo, build command `pnpm build`, output `out/`. Preview deployment for every PR. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in production only.
 
