@@ -1326,12 +1326,20 @@ describe.skipIf(SKIP)(TITLE, () => {
         expect(lis.map((li) => li.tag)).toStrictEqual(c.items.map(() => "li"));
         for (const [i, li] of lis.entries()) {
           const item = c.items[i];
-          const [name, leader, time, price] = kidEls(li);
-          expect(kidEls(li)).toHaveLength(4);
+          // Name cell (text, then the leader inside it), minutes, price
+          // (PRD §10, 21 Dec, M1: the leader starts after the last word).
+          const [name, time, price] = kidEls(li);
+          expect(kidEls(li)).toHaveLength(3);
           expect(textOf(name)).toBe(item.name);
+          expect(classes(name)).toContain("leader-host");
+          expect(kidEls(name)).toHaveLength(1);
+          const leader = kidEls(name)[0];
+          // The leader is the name cell's last child: no text after it.
+          expect(name.kids[name.kids.length - 1]).toBe(leader);
+          expect(leader.tag).toBe("span");
           expect(leader.attrs["aria-hidden"]).toBe("true");
           expect(classes(leader)).toContain("leader");
-          expect(textOf(leader)).toBe("");
+          expect(leader.kids).toStrictEqual([]);
           // Minutes verbatim, "+5 min" keeps its "+" (K7).
           expect(textOf(time)).toBe(item.time);
           expect(textOf(price)).toBe(formatPrice(item.price));
@@ -1352,13 +1360,24 @@ describe.skipIf(SKIP)(TITLE, () => {
       const li = rowsOf(panelOf("nails")).find(
         (row) => textOf(kidEls(row)[0]) === "Nail Art",
       )!;
-      const price = kidEls(li)[3];
+      const price = kidEls(li)[2];
       expect(textOf(price)).toBe("€1–5 per finger");
       const [amount, unit] = kidEls(price);
       expect(textOf(amount)).toBe("€1–5");
       expect(textOf(unit)).toBe("per finger");
       expect(classes(unit)).toContain("text-small");
-      expect(textOf(kidEls(li)[2])).toBe("+5 min");
+      expect(textOf(kidEls(li)[1])).toBe("+5 min");
+    });
+
+    test("the leader and leader-host utilities have CSS: an inline-block on the baseline, clipped by its host (M1, DS §7.7)", () => {
+      const leader = rulesFor(".leader").join(";");
+      const host = rulesFor(".leader-host").join(";");
+      expect(leader).toMatch(/display:\s*inline-block/);
+      expect(leader).toMatch(/background-image:[^;]*radial-gradient/);
+      expect(leader).toMatch(/background-repeat:\s*repeat-x/);
+      expect(host).toMatch(/overflow-x:\s*clip/);
+      // The dots are the leader role, read through the scoped property.
+      expect(leader).toContain("var(--leader)");
     });
 
     test("the note is in the Nails panel only, once, before the list, rule aria-hidden (K5)", () => {

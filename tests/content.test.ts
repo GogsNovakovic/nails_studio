@@ -865,13 +865,14 @@ describe("F8.2: editing content/prices.ts (or offers.ts) updates every filled st
       };
       return [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => {
         const cells = topLevel(m[1]);
-        expect(cells).toHaveLength(4);
-        // name, leader (aria-hidden, empty), minutes, price cell.
-        expect(cells[1][0]).toContain('aria-hidden="true"');
-        expect(text(cells[1][1])).toBe("");
-        return [cells[0], cells[2], cells[3]]
-          .map(([, inner]) => text(inner))
-          .join(" | ");
+        expect(cells).toHaveLength(3);
+        // name cell (text, then the aria-hidden empty leader as its last
+        // child; M1), minutes, price cell.
+        expect(cells[0][0]).toContain("leader-host");
+        expect(cells[0][1]).toMatch(
+          /<span aria-hidden="true" class="leader"><\/span>$/,
+        );
+        return cells.map(([, inner]) => text(inner)).join(" | ");
       });
     }
 
