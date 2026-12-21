@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { copy } from "@/content/copy";
+
 import {
   AXE_WAIVER,
   TAB_IDS,
@@ -15,6 +17,8 @@ import {
  * `label-content-name-mismatch` on `a[data-prices-tab]`, applied node by
  * node in `axeScan`, never as a disabled rule or an excluded element.
  */
+
+const BUNDLE_LABELS = Object.values(copy.offers.toggles);
 
 for (const viewport of VIEWPORTS) {
   test.describe(`axe at ${viewport.width} × ${viewport.height}`, () => {
@@ -51,6 +55,33 @@ for (const viewport of VIEWPORTS) {
         expect(report.violations, `tab ${id}`).toEqual([]);
         expect(report.waived, "R1 never applies inside Prices").toEqual([]);
       }
+    });
+
+    test("Offers in all 8 bundle states (the page scan above sees only the resting hint)", async ({
+      page,
+    }) => {
+      await gotoHydrated(page);
+      const toggles = page.locator("#offers [data-bundle-toggle]");
+      const count = await toggles.count();
+      expect(count, "three bundle toggles").toBe(BUNDLE_LABELS.length);
+      const states = new Set<string>();
+      // A Gray code: one toggle per step, every combination once.
+      let mask = 0;
+      for (const next of [1, 3, 2, 6, 7, 5, 4]) {
+        await toggles.nth(Math.log2(mask ^ next)).click();
+        mask = next;
+        const state = await page
+          .locator("#offers [aria-live]")
+          .getAttribute("data-state");
+        states.add(state ?? "");
+        const report = await axeScan(page, "#offers");
+        expect(report.violations, `mask ${mask} (${state})`).toEqual([]);
+        expect(report.waived, "R1 never applies inside Offers").toEqual([]);
+      }
+      expect([...states].sort(), "discount and hint states scanned").toEqual([
+        "discount",
+        "hint",
+      ]);
     });
 
     test("the no-JS markup (K1): chunks blocked, the build's scripting: none rules applied", async ({

@@ -334,6 +334,23 @@
 }
 
 /*
+ * Offers numeral (DS §4.3 Numeral style, DS §7.11), capped at the width of
+ * its column (PRD §10, 21 Dec, S8): the result column is an inline-size
+ * container (`@container`), so `cqi` is a percentage of its width. "10%",
+ * the widest numeral, is 1.994 em wide, so 50cqi keeps it inside the
+ * column (DS §7.11: at 1024 px 131.7 px, "10%" 262.6 px in 263.4 px; the
+ * uncapped 135 px was 5.8 px too wide). The cap bites only from 1024 to
+ * 1055 px; elsewhere the Numeral size applies unchanged. The S5 stack uses
+ * the same utility, so the cell's height follows the capped size.
+ */
+@utility numeral-fit {
+  font-size: min(--theme(--text-numeral inline), 50cqi);
+  line-height: --theme(--text-numeral--line-height inline);
+  letter-spacing: --theme(--text-numeral--letter-spacing inline);
+  font-weight: --theme(--text-numeral--font-weight inline);
+}
+
+/*
  * Semantic roles are read with --theme(... inline), which compiles to the scoped
  * property (for example var(--focus)). A plain var(--color-focus) would resolve
  * once on :root and keep the light value inside [data-surface="plum"].
@@ -367,6 +384,16 @@
   ::selection {
     background-color: var(--color-blush-200);
     color: var(--color-ink-900);
+  }
+
+  /*
+   * DS §1.3, S13 (PRD §10, 21 Dec): on every bg-band surface the default
+   * blush-200 selection vanishes (1.00:1), so it is blush-300 there, ink
+   * 8.99:1. Keyed on the surface; specificity 0,1,1 beats the rule above.
+   */
+  .bg-band::selection,
+  .bg-band ::selection {
+    background-color: var(--color-blush-300);
   }
 
   /* §7.12 Focus ring. The bottom bar draws it inset (-outline-offset-4) in MobileActionBar. */
