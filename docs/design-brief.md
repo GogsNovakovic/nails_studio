@@ -9,6 +9,7 @@
 > 20 Dec 2026 (T2.2 plan, Goran, PRD §10, G1 to G6): (G1) §4.3 each Services row carries `data-prices-tab="{categoryId}"`; (G3) §5.8 adds `services.number`, "No. {nn}", shown from 768 px only and `aria-hidden`, and §2 lists the Services row position under `{nn}`; (G4) §4.3 the row hover, focus-visible and active fill is `bg-surface` (blush-100), no transition, inside the content box; (G5) §4.3 heading-block, row and icon spacing, §4.2 8 px between "See prices" and its Arrow, on the desktop link only; (G6) §4.3 the service name is a `<span>` in H3 style inside the row link, rows in a `<ul>`, so headings stay h1 then h2. Copy added: `services.number` only.
 > 21 Dec 2026 (T2.3 plan and spec gaps, Goran, PRD §10, K1, K4, K5, K10, L1, L2; DS v1.7 addendum): §4.4 spacing, measured to visible edges: intro to tab row 48 px below 1024 px, and from 1024 px the top edge of the tab buttons is level with the top of the eyebrow line (L1); without JS each panel's h3 is in Tab style, 24 px to its content, 48 px between panels (L2); the Nails note is a rule, 12 px, then the text, and 8 px to the first row; a wrapped price name carries the leader and price on its last line, at 375 too. T2.3 review (M1): the leader of a wrapped name starts right after its last word, with the 16 px minimum kept. §7.1 Prices: the underline slide and panel fade are T4.1 (hooks `data-tabs`, `data-tab-panel`); T2.3 ships a static underline per tab. No copy changed.
 > 21 Dec 2026 (T3.1 image decisions, Goran, PRD §10, W1 to W6): §5.7 new captions for G2 ("Silver glitter and gloss black, almond") and G6 ("Pink and milky white ombre, square") and new alt text for G2, G6 and G7, checked against the picked Pexels photos (W2); §6 the gallery mixes stock and AI: G2, G6 and G7 are Pexels photos, G1, G3, G4, G5 and G8 are AI from `ai-prompts.md` §E, so every gallery row names its source (W1, W6: G8 shows nails only); the studio plate is AI from §D plus the §E add-on, which drops the vase so `studio.imageAlt` stays verbatim (W4); the marble watermark may come from a free stock photo and is one non-repeating mask per surface, not a repeating tile (W3, DS §6). Copy changed: the G2 and G6 captions and the G2, G6 and G7 alt text only.
+> 21 Dec 2026 (T3.1 change of plan, Goran, PRD §10, Z1, replaces W1, W4 and W5): G1, G3, G4, G5, G8 and the studio plate are free Pexels photos, not AI (`image-credits.md`); `ai-prompts.md` §E is kept for the record but not used. §5.7 new captions and alt text for G1, G3, G4, G5 and G8, written against the picked photos (G8 still nails only, W6); §6 those rows and the studio plate row name the new source. The studio photo shows no towel, cream or polish bottles, so §5.8 has a new `studio.imageCaption` and `studio.imageAlt`, approved by Goran, 22 Dec. Copy changed: the G1, G3, G4, G5 and G8 captions and alt text, and `studio.imageCaption` and `studio.imageAlt`.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 
@@ -484,14 +485,14 @@ Quotes are stored without quote marks; the component adds the hanging mark. No q
 
 | Id | Caption | Alt text |
 |---|---|---|
-| G1 | Teal cat-eye, almond | Almond nails in deep teal cat-eye polish, a bright band of light running down each nail. |
+| G1 | Teal gloss with a pink accent, coffin | Coffin nails in glossy teal with a fine glitter fade at the tips, one nail pink with a painted teal leaf and one with pale silver flecks. |
 | G2 | Silver glitter and gloss black, almond | Almond nails alternating glossy black and silver glitter, on two hands folded over pale linen. |
-| G3 | Black and white French, almond | Almond nails with white French tips and fine black line details on a sheer nude base. |
-| G4 | Neon V French, coffin | Long coffin nails with V-shaped French tips in neon pink, green, yellow and orange. |
-| G5 | Lilac and sky French with 3D flowers, square | Square nails with lilac and sky-blue French tips and small raised pastel flowers on two nails. |
+| G3 | Red French and cherry gloss, almond | Almond nails on a sheer nude base, two with thin red French tips and two in glossy cherry red, the hand resting in folds of gold satin. |
+| G4 | Cobalt French, short round | Short rounded nails on a sheer nude base with bright cobalt blue French tips, on two hands resting side by side. |
+| G5 | Lilac gloss, short oval | Short oval nails in glossy lilac, the hand curled over the cuff of a pale blue cable-knit sleeve. |
 | G6 | Pink and milky white ombre, square | Square nails fading from soft pink to milky white at the tips, fine white and gold leaves painted on one hand. |
 | G7 | Leopard print and gloss black, long almond | Almond nails in glossy black, two of them with dark leopard print on a nude base. |
-| G8 | Magenta gloss, almond | Almond nails in glossy deep magenta polish, a soft highlight running down each nail. |
+| G8 | Magenta, pink and nude, almond | Almond nails on a hand laid flat on white, glossy magenta on the middle finger, shimmering orchid and pink either side, pale nude on the thumb and little finger. |
 
 Captions name what is shown (style, shape); they do not claim a client or a date. Final alt text is checked against the actual photo in T3.1 and edited there if the photo differs.
 
@@ -614,8 +615,8 @@ Captions name what is shown (style, shape); they do not claim a client or a date
 | `studio.p1` | Every hand treatment on the menu includes a hot towel and hand cream, from a {price:nails.file-polish} file and polish to a full ombre set. |
 | `studio.p2` | Appointments are booked by the minute, so a Shellac Manicure gets its full {time:nails.shellac-manicure} and nobody files your nails with one eye on the clock. |
 | `studio.p3` | Bring a photo, a colour you saw on a friend in Skerries, or no idea at all. Shape and finish get sorted before any polish goes on. |
-| `studio.imageCaption` | Hot towel, hand cream and polish at the nail desk |
-| `studio.imageAlt` | A nail desk with a white marble top, a folded warm towel, a jar of hand cream and three polish bottles in blush and magenta. |
+| `studio.imageCaption` | Brushes, files and cuticle oil at the nail desk |
+| `studio.imageAlt` | A white nail desk with a pot of small white flowers, a cup of nail art brushes and files, and a round bottle of cuticle oil with dried petals, blush chairs soft in the background. |
 
 **FAQ, 07**
 
@@ -749,15 +750,15 @@ Sources allowed: Goran's own, Unsplash or Pexels (licence allows commercial use)
 | Slot | Ratio | Desktop size (1440) | Mobile size (375) | Subject | Style reference (look only) | Source type | Alt text |
 |---|---|---|---|---|---|---|---|
 | Hero poster and video | 16:9 / 9:16 | full bleed | 375 × 300 crop | Existing (T3.2) | n/a | AI (done) | `hero.posterAlt` |
-| G1 | 4:5 | 384 × 480 | 335 × 419 | Teal cat-eye, almond | `nails-02.jpg` | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
+| G1 | 4:5 | 384 × 480 | 335 × 419 | Teal gloss with a pink accent, coffin | `nails-02.jpg` | Pexels 34971922 (T3.1, Z1, `image-credits.md`) | §5.7 |
 | G2 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Silver glitter and gloss black, almond | `nails-02.jpg` | Pexels 32334805 (T3.1, `image-credits.md`) | §5.7 |
-| G3 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Black and white French, almond | `nails-01.jpg` | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
-| G4 | 3:2 | 384 × 256 | 335 × 419 (4:5 crop) | Neon V French, coffin | `nails-04.jpg` | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
-| G5 | 4:5 | 384 × 480 | 159.5 × 199 | Lilac and sky French with 3D flowers, square | `nails-05.jpg` | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
+| G3 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Red French and cherry gloss, almond | `nails-01.jpg` | Pexels 15491629 (T3.1, Z1, `image-credits.md`) | §5.7 |
+| G4 | 3:2 | 384 × 256 | 335 × 419 (4:5 crop) | Cobalt French, short round | `nails-04.jpg` | Pexels 12653044 (T3.1, Z1, `image-credits.md`) | §5.7 |
+| G5 | 4:5 | 384 × 480 | 159.5 × 199 | Lilac gloss, short oval | `nails-05.jpg` | Pexels 14753641 (T3.1, Z1, `image-credits.md`) | §5.7 |
 | G6 | 3:2 | 384 × 256 | 159.5 × 199 (4:5 crop) | Pink and milky white ombre, square | `nails-06.jpg` | Pexels 17471377 (T3.1, `image-credits.md`) | §5.7 |
 | G7 | 4:5 | 384 × 480 | 159.5 × 199 | Leopard print and gloss black, long almond | `nails-03.jpg` | Pexels 34835300 (T3.1, `image-credits.md`) | §5.7 |
-| G8 | 4:5 | 384 × 480 | 159.5 × 199 | Magenta gloss, almond; nails only, no bottle | logo hand and hero bottle | AI (`ai-prompts.md` §E); no stock fit in T3.1 | §5.7 |
-| The studio plate | 4:5 desktop, 3:2 mobile (art-directed) | 588 × 735 | 335 × 223 | Nail desk still life, no people: marble top, folded towel, hand-cream jar, three blush and magenta bottles; no vase | `docs/ai-prompts.md` §D "The studio" plus the §E add-on | AI (§D plus the §E add-on, which drops the vase so `studio.imageAlt` stays verbatim) | `studio.imageAlt` |
+| G8 | 4:5 | 384 × 480 | 159.5 × 199 | Magenta, pink and nude, almond; nails only, no bottle | logo hand and hero bottle | Pexels 7482217 (T3.1, Z1, `image-credits.md`); crop above the wrist tattoo | §5.7 |
+| The studio plate | 4:5 desktop, 3:2 mobile (art-directed) | 588 × 735 | 335 × 223 | Nail desk, no people: white desk, a pot of small white flowers, a cup of nail art brushes and files, a bottle of cuticle oil, blush chairs soft behind | `docs/ai-prompts.md` §D "The studio" (mood only) | Pexels 7755452 (T3.1, Z1, `image-credits.md`); new `studio.imageCaption` and `studio.imageAlt` approved by Goran, 22 Dec | `studio.imageAlt` |
 | Marble watermark | one non-repeating mask per surface (`mask-size: cover`), not a tile | ≤ 30 KB AVIF | same file | Greyscale vein mask, veins light, stone black (DS §6) | `docs/ai-prompts.md` §D marble | Pexels 4709531 (T3.1, `image-credits.md`); stock, own or AI allowed | decorative, CSS only, no alt |
 | 3D fallback | 4:5 | 320 × 400 | 136 × 170 | The bottle in the niche, one per shade (DS §3.4) | `hero-desktop-poster.jpg` | Rendered from our own scene in T4.4 | `shadeStudio.bottleAlt` |
 | Visit map | 1:1 | 588 × 588 | 335 × 335 | Inline SVG drawing (§4.11) | none | Drawn by us | `visit.mapLabel` |
