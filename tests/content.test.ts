@@ -54,6 +54,7 @@ import {
 } from "@/content/shades";
 import { studio, type ClockTime, type HoursGroup } from "@/content/studio";
 import { testimonials } from "@/content/testimonials";
+import { getDiscount } from "@/lib/bundle";
 import { fill, withDerivedIds } from "@/lib/fill";
 import { visitStatus } from "@/lib/hours";
 import { lookLabels } from "@/lib/look";
@@ -907,6 +908,96 @@ describe("F8.2: editing content/prices.ts (or offers.ts) updates every filled st
       ["Classic Lashes | 90 min | €50", "Classic Lashes | 95 min | €50"],
     ]);
   });
+
+  test("the rendered Offers results follow an offers.ts edit with no other change (T2.4, F4.1 to F4.3, S1, S7)", async () => {
+    type Rendered = { live: string; layers: string[]; list: string[] };
+    /** The live region, the eight S5 layers and the no-JS list, as a reader hears them. */
+    async function renderedOffers(): Promise<Rendered> {
+      const { Offers } = await import("@/components/sections/Offers");
+      const { createElement } = await import("react");
+      const { renderToStaticMarkup } = await import("react-dom/server");
+      const html = renderToStaticMarkup(createElement(Offers));
+      const text = (frag: string) =>
+        frag
+          .replace(/<!-- -->/g, "")
+          .replace(/<[^>]+>/g, "")
+          .replace(/&amp;/g, "&")
+          .replace(/&#x27;/g, "'")
+          .replace(/\s+/g, " ")
+          .trim();
+      const lives = [
+        ...html.matchAll(/<div aria-live="polite"[^>]*>([\s\S]*?)<\/div>/g),
+      ];
+      expect(lives).toHaveLength(1);
+      const layers = [
+        ...html.matchAll(
+          /<div aria-hidden="true" class="invisible[^"]*">([\s\S]*?)<\/div>/g,
+        ),
+      ].map((m) => text(m[1]));
+      const ul = /<ul role="list"[^>]*>([\s\S]*?)<\/ul>/.exec(html);
+      expect(ul, "the no-JS list").not.toBeNull();
+      const list = [...ul![1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) =>
+        text(m[1]),
+      );
+      return { live: text(lives[0][1]), layers, list };
+    }
+
+    vi.resetModules();
+    const before = await renderedOffers();
+    // Masks: nails 1, feet 2, lashes 4 (S1); brief §5.3 filled.
+    expect(before).toStrictEqual({
+      live: "Pick two or more to see your discount.",
+      layers: [
+        "Pick two or more to see your discount.",
+        "Add feet for 10% off, or lashes for 10% off.",
+        "Add nails for 10% off.",
+        "10% off nails and feet. Add lashes for 15% off all three.",
+        "Add nails for 10% off.",
+        "10% off nails and lashes. Add feet for 15% off all three.",
+        "Feet and lashes have no bundle on their own. Add nails for 15% off all three.",
+        "15% off nails, feet and lashes.",
+      ],
+      list: [
+        "10% off nails and feet. Add lashes for 15% off all three.",
+        "10% off nails and lashes. Add feet for 15% off all three.",
+        "15% off nails, feet and lashes.",
+      ],
+    });
+
+    vi.doMock("@/content/offers", async (importOriginal) => {
+      const real = await importOriginal<typeof import("@/content/offers")>();
+      return {
+        ...real,
+        offers: real.offers.map((o) =>
+          o.id === "all-three"
+            ? { ...o, value: 20 }
+            : o.id === "nails-feet"
+              ? { ...o, value: 12 }
+              : o,
+        ),
+      };
+    });
+    vi.resetModules();
+    const after = await renderedOffers();
+    expect(after).toStrictEqual({
+      live: before.live,
+      layers: [
+        before.layers[0],
+        "Add feet for 12% off, or lashes for 10% off.",
+        "Add nails for 12% off.",
+        "12% off nails and feet. Add lashes for 20% off all three.",
+        before.layers[4],
+        "10% off nails and lashes. Add feet for 20% off all three.",
+        "Feet and lashes have no bundle on their own. Add nails for 20% off all three.",
+        "20% off nails, feet and lashes.",
+      ],
+      list: [
+        "12% off nails and feet. Add lashes for 20% off all three.",
+        "10% off nails and lashes. Add feet for 20% off all three.",
+        "20% off nails, feet and lashes.",
+      ],
+    });
+  });
 });
 
 /* ------------------------------------------------------------------------ */
@@ -1129,6 +1220,73 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
     expect(code("components/ui/PriceRow.tsx")).toContain(
       "formatPriceParts(item.price)",
     );
+  });
+
+  test("Offers.tsx and BundleCalculator.tsx type no €, minutes, % or Offers copy (T2.4, S1)", () => {
+    const files = [
+      "components/sections/Offers.tsx",
+      "components/ui/BundleCalculator.tsx",
+    ];
+    for (const file of files) expect(NON_CONTENT_CODE).toContain(file);
+    // Code only (comments stripped); "min" followed by "-" (min-w-*, …)
+    // and `min(` are CSS, not durations.
+    expect(
+      hits(files, /€|%|\bmins?\b(?![-(])|\bminutes?\b|\d+ ?min\b/, {
+        allow: [],
+      }),
+    ).toStrictEqual([]);
+    const typed = files.map((f) => [f, code(f)] as const);
+    // Every Offers string comes from content, filled at build time: the
+    // section copy, the toggle labels, the templates and their filled forms.
+    const templates = [
+      offerCopy.numeral,
+      ...Object.values(offerCopy.hint),
+      ...Object.values(offerCopy.result),
+    ];
+    const order = ["nails", "feet", "lashes"] as const;
+    const filled = Array.from({ length: 8 }, (_, mask) => {
+      const r = getDiscount(
+        order.filter((_, bit) => (mask & (1 << bit)) !== 0),
+      );
+      return r.kind === "discount" ? fill(r.line) : fill(r.hint);
+    });
+    const values = [
+      copy.offers.eyebrow,
+      copy.offers.heading.text,
+      copy.offers.intro,
+      copy.offers.groupLabel,
+      ...Object.values(copy.offers.toggles),
+      copy.offers.note,
+      copy.offers.call,
+      ...templates,
+      ...filled,
+      ...offers.map((o) => `${o.value}%`),
+    ];
+    const found = typed.flatMap(([f, text]) =>
+      values
+        .filter((v) =>
+          new RegExp(
+            `["'\`>]\\s*${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*["'\`<]`,
+          ).test(text),
+        )
+        .map((v) => `${f}: ${v}`),
+    );
+    expect(found).toStrictEqual([]);
+    // The sentence fragments do not appear at all, quoted or not.
+    for (const [f, text] of typed) {
+      for (const v of [...templates, ...filled].filter((s) => s.length > 12)) {
+        expect(text, `${f}: ${v}`).not.toContain(v);
+      }
+    }
+    // Results go through getDiscount and fill at build time, in the server
+    // file; the client island touches neither (S1).
+    const offersCode = code("components/sections/Offers.tsx");
+    expect(offersCode).toContain("getDiscount(");
+    expect(offersCode).toContain(
+      "fill(offerCopy.numeral, { value: result.value })",
+    );
+    const islandCode = code("components/ui/BundleCalculator.tsx");
+    expect(islandCode).not.toMatch(/\bgetDiscount\b|\bfill\(|offerCopy/);
   });
 
   test("no content sentence is typed into app/, components/ or lib/", () => {

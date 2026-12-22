@@ -8,7 +8,9 @@
  * their names, the bar last in the tab order (D14), the logos (D11), the
  * portfolio link rule (D10), the hero (T2.1: one h1 with its one `<em>`, the
  * poster `<picture>`, the two complementary poster preloads, its two links,
- * no video or button yet, DOM order h1, lead, CTA row), the fonts (the
+ * no video or button yet, DOM order h1, lead, CTA row), Offers (T2.4: the
+ * live region, the S5 stack, the no-JS list, P2, the T4.1 hooks, no Offers
+ * copy in any JS file, the band selection rule), the fonts (the
  * italic Bodoni shares the roman's family and is not preloaded, V2), that
  * every class in the HTML has CSS behind it (Tailwind source scan) and the
  * copy hygiene of the rendered text.
@@ -29,8 +31,10 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { copy, sections } from "@/content/copy";
+import { offerCopy, offers } from "@/content/offers";
 import { priceCategories, type CategoryId } from "@/content/prices";
 import { studio } from "@/content/studio";
+import { getDiscount } from "@/lib/bundle";
 import { fill, withDerivedIds } from "@/lib/fill";
 import { portfolioHref, sectionHref, telHref } from "@/lib/links";
 import { formatPrice, formatPriceParts } from "@/lib/price";
@@ -1235,17 +1239,29 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(intro).toHaveLength(1);
     });
 
-    test("page headings: h1, the Services h2, the Prices h2, then the four no-JS h3s (K1, L2)", () => {
+    test("page headings: h1, the Services h2, the Prices h2 with its four no-JS h3s, then the Offers h2 (K1, L2; T2.4)", () => {
       expect(byTag(body, "h2").map((h) => h.attrs.id)).toStrictEqual([
         "services-title",
         "prices-title",
+        "offers-title",
       ]);
       const headings = elements(main).filter((el) => /^h[1-6]$/.test(el.tag));
+      // Document order: the Prices h3s sit inside section#prices, so they
+      // come before the Offers h2. Offers adds no heading of its own below
+      // its h2 (the no-JS list has none, DS §7.11 S7).
       expect(headings.map((h) => h.tag)).toStrictEqual([
         "h1",
         "h2",
         "h2",
         ...IDS.map(() => "h3"),
+        "h2",
+      ]);
+      expect(headings.map((h) => h.attrs.id ?? "")).toStrictEqual([
+        expect.any(String),
+        "services-title",
+        "prices-title",
+        ...IDS.map(() => ""),
+        "offers-title",
       ]);
       // The h3s are the category labels, one per panel, each its panel's
       // first child, so they follow the Prices h2 in document order.
@@ -1558,6 +1574,432 @@ describe.skipIf(SKIP)(TITLE, () => {
         needles.filter((n) => text.includes(n)).map((n) => `${f}: ${n}`),
       );
       expect(found).toStrictEqual([]);
+    });
+  });
+
+  describe("T2.4 Offers (F4.1 to F4.5; DS §2 P2, §1.3, §7.11; brief §4.5, §5.3; PRD §10, 21 Dec, S1 to S14)", () => {
+    /** Bit order of the selection mask: nails 1, feet 2, lashes 4 (S1). */
+    const ORDER = ["nails", "feet", "lashes"] as const;
+
+    let main: El;
+    let offersEl: El;
+    let root: El;
+    let toggles: El[];
+    let live: El;
+    let layers: El[];
+    let list: El;
+    let call: El;
+    let css: string;
+
+    const kidEls = (el: El) =>
+      el.kids.filter((kid): kid is El => kid.kind === "el");
+    const classes = (el: El) => (el.attrs.class ?? "").split(/\s+/);
+    const byId = (id: string) => {
+      const found = all.filter((el) => el.attrs.id === id);
+      expect(found, `exactly one element with id "${id}"`).toHaveLength(1);
+      return found[0];
+    };
+    const within = (attr: string) =>
+      elements(offersEl).filter((el) => attr in el.attrs);
+
+    /** What `fill` builds for selection `mask`: [numeral or null, text] (S1). */
+    const expected = (mask: number): [string | null, string] => {
+      const result = getDiscount(
+        ORDER.filter((_, bit) => (mask & (1 << bit)) !== 0),
+      );
+      return result.kind === "discount"
+        ? [fill(offerCopy.numeral, { value: result.value }), fill(result.line)]
+        : [null, fill(result.hint)];
+    };
+    /** The sentence a reader hears: numeral, a space, the line; or the hint. */
+    const sentence = (mask: number) => {
+      const [numeral, text] = expected(mask);
+      return numeral === null ? text : `${numeral} ${text}`;
+    };
+    /** "0%" as a value of its own, not the end of "10%". */
+    const ZERO = /(?<![\d.])0 ?%/;
+
+    beforeAll(() => {
+      main = byTag(body, "main")[0];
+      offersEl = byId("offers");
+      const roots = all.filter((el) => "data-bundle" in el.attrs);
+      expect(roots).toHaveLength(1);
+      root = roots[0];
+      toggles = all.filter((el) => "data-bundle-toggle" in el.attrs);
+      const lives = elements(offersEl).filter(
+        (el) => el.attrs["aria-live"] !== undefined,
+      );
+      expect(lives).toHaveLength(1);
+      live = lives[0];
+      layers = kidEls(live.parent!).filter((el) => el !== live);
+      const lists = elements(offersEl).filter((el) => el.tag === "ul");
+      expect(lists).toHaveLength(1);
+      list = lists[0];
+      const calls = within("data-offers-call");
+      expect(calls).toHaveLength(1);
+      call = calls[0];
+      css = all
+        .filter((el) => el.tag === "link" && el.attrs.rel === "stylesheet")
+        .map((el) => readFileSync(join(REPO, "out", el.attrs.href), "utf8"))
+        .join("\n")
+        .replace(/\/\*[\s\S]*?\*\//g, "");
+    });
+
+    test("main holds the hero, Services, Prices, then section#offers labelled by its h2 with one <em>", () => {
+      const kids = kidEls(main);
+      expect(kids[1].attrs.id).toBe("services");
+      expect(kids[2].attrs.id).toBe("prices");
+      expect(kids[3]).toBe(offersEl);
+      expect(offersEl.tag).toBe("section");
+      expect(offersEl.attrs["aria-labelledby"]).toBe("offers-title");
+      const title = byId("offers-title");
+      expect(title.tag).toBe("h2");
+      expect(inside(title, offersEl)).toBe(true);
+      expect(textOf(title)).toBe(copy.offers.heading.text);
+      const ems = byTag(title, "em");
+      expect(ems).toHaveLength(1);
+      expect(textOf(ems[0])).toBe(copy.offers.heading.italic);
+      // Full-bleed blush-200 band (S3), anchor at --header-h + 16 px (R3).
+      expect(classes(offersEl)).toEqual(
+        expect.arrayContaining(["bg-band", "scroll-mt-2"]),
+      );
+      // The band is the section itself, so no wrapper paints over it.
+      expect(inside(root, offersEl)).toBe(true);
+    });
+
+    test("the eyebrow: section number 03 (aria-hidden), then offers.eyebrow; the intro follows the h2", () => {
+      const number = sections.find((s) => s.id === "offers")!.number;
+      expect(number).toBe("03");
+      const h2 = byId("offers-title");
+      const flat = elements(offersEl);
+      const before = flat.slice(0, flat.indexOf(h2));
+      const numberEls = before.filter(
+        (el) => el.kids.length === 1 && textOf(el) === number,
+      );
+      expect(numberEls).toHaveLength(1);
+      expect(numberEls[0].attrs["aria-hidden"]).toBe("true");
+      const label = kidEls(numberEls[0].parent!).filter(
+        (el) => textOf(el) === copy.offers.eyebrow,
+      );
+      expect(label).toHaveLength(1);
+      expect(label[0].attrs["aria-hidden"]).toBeUndefined();
+      const intro = flat
+        .slice(flat.indexOf(h2))
+        .filter((el) => el.tag === "p" && textOf(el) === copy.offers.intro);
+      expect(intro).toHaveLength(1);
+    });
+
+    test("P2, S3, S12: no primary or magenta-filled control in #offers; the focusables are the three toggles, then the secondary tel: Call", () => {
+      expect(elements(offersEl).filter(isFocusable)).toStrictEqual([
+        ...toggles,
+        call,
+      ]);
+      // No primary button anywhere in the band, at any width (DS §2, P2).
+      expect(
+        within("data-button").map((el) => el.attrs["data-button"]),
+      ).toStrictEqual(["secondary"]);
+      const magentaFill =
+        /^(?:[\w-]+:)*bg-(?:accent|magenta|primary)(?:-[\w-]+)?$/;
+      const filled = elements(offersEl).filter(
+        (el) =>
+          (el.tag === "a" || el.tag === "button" || isFocusable(el)) &&
+          classes(el).some((c) => magentaFill.test(c)),
+      );
+      expect(filled.map((el) => el.tag)).toStrictEqual([]);
+      // The toggles have no fills at all (S3).
+      for (const t of toggles) {
+        expect(classes(t).filter((c) => /(?:^|:)bg-/.test(c))).toStrictEqual(
+          [],
+        );
+      }
+      // S12: standard size, no icon, name "Call to book" with no suffix.
+      expect(call.tag).toBe("a");
+      expect(call.attrs.href).toBe(telHref());
+      expect(call.attrs["data-button"]).toBe("secondary");
+      expect(textOf(call)).toBe(copy.offers.call);
+      expect(call.attrs["aria-label"]).toBeUndefined();
+      expect(call.attrs["aria-labelledby"]).toBeUndefined();
+      expect(call.attrs["aria-describedby"]).toBeUndefined();
+      expect(byTag(call, "svg")).toStrictEqual([]);
+      expect(classes(call)).toEqual(expect.arrayContaining(["h-12", "px-6"]));
+    });
+
+    test("S2, S4: three type=button toggles, aria-pressed false, in a role=group labelled by offers.groupLabel, box and tick aria-hidden", () => {
+      expect(toggles).toHaveLength(3);
+      const groups = elements(offersEl).filter(
+        (el) => el.attrs.role === "group",
+      );
+      expect(groups).toHaveLength(1);
+      const group = groups[0];
+      expect(kidEls(group)).toStrictEqual(toggles);
+      expect(textOf(byId(group.attrs["aria-labelledby"]))).toBe(
+        copy.offers.groupLabel,
+      );
+      expect(group.attrs["aria-label"]).toBeUndefined();
+      expect(toggles.map(textOf)).toStrictEqual(
+        ORDER.map((id) => copy.offers.toggles[id]),
+      );
+      for (const t of toggles) {
+        expect(t.tag).toBe("button");
+        expect(t.attrs.type).toBe("button");
+        // Nothing selected at rest, in the static HTML too (S4).
+        expect(t.attrs["aria-pressed"]).toBe("false");
+        expect(inside(t, root)).toBe(true);
+        const svgs = byTag(t, "svg");
+        expect(svgs).toHaveLength(1);
+        expect(svgs[0].attrs["aria-hidden"]).toBe("true");
+        // S11: the square box, then the inline tick, in one 24 px SVG.
+        expect(svgs[0].attrs.viewbox).toBe("0 0 24 24");
+        const rect = byTag(svgs[0], "rect");
+        expect(rect).toHaveLength(1);
+        expect(rect[0].attrs).toMatchObject({
+          x: "0.625",
+          y: "0.625",
+          width: "22.75",
+          height: "22.75",
+        });
+        expect(rect[0].attrs.rx).toBeUndefined();
+      }
+    });
+
+    test("F4.5, S6: one aria-live=polite aria-atomic region holding a single <p> with the filled offers.hint.none; nothing interactive inside", () => {
+      expect(
+        all.filter((el) => el.attrs["aria-live"] !== undefined),
+      ).toStrictEqual([live]);
+      expect(live.attrs["aria-live"]).toBe("polite");
+      expect(live.attrs["aria-atomic"]).toBe("true");
+      expect(inside(live, root)).toBe(true);
+      const ps = kidEls(live);
+      expect(ps.map((p) => p.tag)).toStrictEqual(["p"]);
+      // In the static HTML with the starting hint, so nothing is announced
+      // on load (S6).
+      expect(textOf(live)).toBe(fill(offerCopy.hint.none));
+      expect(sentence(0)).toBe(fill(offerCopy.hint.none));
+      // Toggles, group label, note and Call sit outside the region (S6).
+      expect(elements(live).filter(isFocusable)).toStrictEqual([]);
+      for (const t of toggles) expect(inside(t, live)).toBe(false);
+      expect(inside(call, live)).toBe(false);
+      for (const note of within("data-offers-note")) {
+        expect(inside(note, live)).toBe(false);
+      }
+      expect(textOf(live)).not.toContain(copy.offers.groupLabel);
+    });
+
+    test("S5: the eight aria-hidden stack layers share the live region's cell and equal getDiscount + fill for masks 0 to 7", () => {
+      expect(layers).toHaveLength(8);
+      const cell = live.parent!;
+      expect(classes(cell)).toContain("grid");
+      expect(classes(live)).toEqual(
+        expect.arrayContaining(["col-start-1", "row-start-1", "self-start"]),
+      );
+      for (const [mask, layer] of layers.entries()) {
+        expect(layer.attrs["aria-hidden"], `layer ${mask}`).toBe("true");
+        expect(classes(layer)).toEqual(
+          expect.arrayContaining([
+            "invisible",
+            "col-start-1",
+            "row-start-1",
+            "self-start",
+          ]),
+        );
+        expect(layer.attrs["aria-live"]).toBeUndefined();
+        expect(kidEls(layer).map((p) => p.tag)).toStrictEqual(["p"]);
+        expect(textOf(layer), `layer ${mask}`).toBe(sentence(mask));
+        const [numeral] = expected(mask);
+        const numerals = elements(layer).filter((el) =>
+          classes(el).includes("numeral-fit"),
+        );
+        // F4.3: a hint state carries no numeral, never "0%".
+        expect(numerals.map(textOf), `layer ${mask}`).toStrictEqual(
+          numeral === null ? [] : [numeral],
+        );
+        if (numeral !== null) {
+          expect(classes(numerals[0])).toEqual(
+            expect.arrayContaining(["text-accent", "lining-nums"]),
+          );
+        }
+      }
+      // Layer 0 is the resting state, the same text as the live region.
+      expect(textOf(layers[0])).toBe(textOf(live));
+      // F4.1, F4.2 in the filled strings.
+      expect(expected(3)[0]).toBe("10%");
+      expect(expected(5)[0]).toBe("10%");
+      expect(expected(7)[0]).toBe("15%");
+      for (const mask of [0, 1, 2, 4, 6]) expect(expected(mask)[0]).toBeNull();
+    });
+
+    test("S7: the no-JS list holds the three offer results in offer order, H3 ink numerals, no heading, no hint", () => {
+      expect(list.attrs.role).toBe("list");
+      expect(classes(list)).toEqual(
+        expect.arrayContaining(["hidden", "noscript:block"]),
+      );
+      expect("hidden" in list.attrs).toBe(false);
+      expect(inside(list, root)).toBe(true);
+      const items = kidEls(list);
+      expect(items.map((li) => li.tag)).toStrictEqual(offers.map(() => "li"));
+      for (const [i, offer] of offers.entries()) {
+        const result = getDiscount(offer.categories);
+        expect(result.kind).toBe("discount");
+        if (result.kind !== "discount") continue;
+        expect(result.offerId).toBe(offer.id);
+        const numeral = fill(offerCopy.numeral, { value: offer.value });
+        const line = fill(result.line);
+        const spans = kidEls(items[i]);
+        expect(spans.map((s) => s.tag)).toStrictEqual(["span", "span"]);
+        expect(spans.map(textOf)).toStrictEqual([numeral, line]);
+        expect(textOf(items[i])).toBe(`${numeral} ${line}`);
+        // H3 style in ink, not the magenta Numeral (DS §7.11 S7).
+        expect(classes(spans[0])).toEqual(
+          expect.arrayContaining(["block", "font-display", "text-h3"]),
+        );
+        expect(
+          classes(spans[0]).filter((c) =>
+            /text-accent|numeral-fit|text-numeral/.test(c),
+          ),
+        ).toStrictEqual([]);
+        expect(classes(spans[1])).toEqual(
+          expect.arrayContaining(["block", "text-body"]),
+        );
+      }
+      expect(byTag(offersEl, "h3")).toStrictEqual([]);
+      // The group and the result cell are hidden without JS.
+      const group = elements(offersEl).find((el) => el.attrs.role === "group")!;
+      expect(
+        ancestors(group).some((a) => classes(a).includes("noscript:hidden")),
+      ).toBe(true);
+      expect(classes(live.parent!)).toContain("noscript:hidden");
+      // The note and the Call stay.
+      for (const kept of [...within("data-offers-note"), call]) {
+        expect(
+          ancestors(kept).some((a) => classes(a).includes("noscript:hidden")),
+        ).toBe(false);
+      }
+    });
+
+    test('F4.3: no "0%" anywhere in #offers, in text or attributes', () => {
+      expect(textOf(offersEl)).not.toMatch(ZERO);
+      for (const el of elements(offersEl)) {
+        for (const [name, value] of Object.entries(el.attrs)) {
+          if (name === "class" || name === "d" || name === "style") continue;
+          expect(value, `${el.tag}[${name}]`).not.toMatch(ZERO);
+        }
+      }
+      // The regex bites: it finds a lone 0% but not the end of 10%.
+      expect("off 0% today").toMatch(ZERO);
+      expect("10% off").not.toMatch(ZERO);
+    });
+
+    test("S14: the T4.1 hooks are in place, tick and underline in the DOM at opacity 0", () => {
+      expect(within("data-bundle")).toStrictEqual([root]);
+      expect(toggles.every((t) => inside(t, offersEl))).toBe(true);
+      const ticks = elements(offersEl).filter(
+        (el) => el.attrs["data-part"] === "tick",
+      );
+      expect(ticks).toHaveLength(3);
+      for (const [i, tick] of ticks.entries()) {
+        expect(tick.tag).toBe("path");
+        expect(tick.attrs.pathlength).toBe("1");
+        expect(tick.attrs.d).toBe("M7 12.5L10.5 16L17 8");
+        expect(tick.attrs["stroke-linecap"]).toBe("round");
+        expect(tick.attrs["stroke-linejoin"]).toBe("round");
+        expect(classes(tick)).toEqual(
+          expect.arrayContaining(["text-accent", "opacity-0"]),
+        );
+        expect(inside(tick, toggles[i])).toBe(true);
+      }
+      const underlines = within("data-bundle-underline");
+      expect(underlines).toHaveLength(3);
+      for (const [i, u] of underlines.entries()) {
+        expect(u.attrs["aria-hidden"]).toBe("true");
+        expect(inside(u, toggles[i])).toBe(true);
+        expect(classes(u)).toEqual(
+          expect.arrayContaining(["h-0.5", "bg-accent", "opacity-0"]),
+        );
+        expect(u.kids).toStrictEqual([]);
+      }
+      expect(within("data-bundle-result")).toStrictEqual([live]);
+      expect(live.attrs["data-state"]).toBe("hint");
+      const notes = within("data-offers-note");
+      expect(notes).toHaveLength(1);
+      expect(textOf(notes[0])).toBe(copy.offers.note);
+      const gifts = byTag(notes[0], "svg");
+      expect(gifts).toHaveLength(1);
+      expect(gifts[0].attrs["data-icon"]).toBe("gift");
+      expect(gifts[0].attrs["aria-hidden"]).toBe("true");
+      expect(within("data-offers-call")).toStrictEqual([call]);
+    });
+
+    test("S1: no Offers copy reaches any JS file in the export (searched by content); the island's own chunk is among those searched", () => {
+      const files: string[] = [];
+      const walk = (dir: string) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+          const full = join(dir, entry.name);
+          if (entry.isDirectory()) walk(full);
+          else if (/\.m?js$/.test(entry.name)) files.push(full);
+        }
+      };
+      walk(join(REPO, "out", "_next"));
+      const js = files.map((f) => [f, readFileSync(f, "utf8")] as const);
+      expect(js.length).toBeGreaterThan(0);
+      // Positive control: the BundleCalculator chunk is in the set.
+      expect(
+        js.filter(([, text]) => text.includes("data-bundle-toggle")).length,
+      ).toBeGreaterThan(0);
+      const templates = [
+        offerCopy.numeral,
+        ...Object.values(offerCopy.hint),
+        ...Object.values(offerCopy.result),
+      ];
+      const needles = [
+        copy.offers.intro,
+        copy.offers.groupLabel,
+        copy.offers.note,
+        ...Array.from({ length: 8 }, (_, mask) => expected(mask)[1]),
+        ...templates,
+      ];
+      expect(new Set(needles).size).toBeGreaterThan(10);
+      const found = js.flatMap(([f, text]) =>
+        needles
+          .filter((n) => text.includes(n))
+          .map((n) => `${f.slice(REPO.length + 1)}: ${n}`),
+      );
+      expect(found).toStrictEqual([]);
+    });
+
+    test("S13: .bg-band ::selection is blush-300 in the built CSS; S8: numeral-fit caps at 50cqi inside an @container", () => {
+      const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+      const selection = rules.filter((m) =>
+        m[1]
+          .split(",")
+          .map((s) => s.trim())
+          .includes(".bg-band ::selection"),
+      );
+      expect(selection).toHaveLength(1);
+      // Both the band itself and its descendants (DS §1.3).
+      expect(
+        selection[0][1]
+          .split(",")
+          .map((s) => s.trim())
+          .sort(),
+      ).toStrictEqual([".bg-band ::selection", ".bg-band::selection"]);
+      expect(selection[0][2].replace(/\s+/g, "").replace(/;$/, "")).toBe(
+        "background-color:var(--color-blush-300)",
+      );
+      const fit = rules.filter((m) => m[1].trim() === ".numeral-fit");
+      expect(fit).toHaveLength(1);
+      expect(fit[0][2]).toMatch(/font-size:\s*min\([^;]*,\s*50cqi\)/);
+      expect(fit[0][2]).toMatch(/line-height:\s*\.9\b|line-height:\s*0\.9\b/);
+      const container = rules.filter((m) => m[1].trim() === ".\\@container");
+      expect(container).toHaveLength(1);
+      expect(container[0][2]).toMatch(/container-type:\s*inline-size/);
+      // Every numeral-fit span sits inside the @container column.
+      for (const span of elements(offersEl).filter((el) =>
+        classes(el).includes("numeral-fit"),
+      )) {
+        expect(
+          ancestors(span).some((a) => classes(a).includes("@container")),
+        ).toBe(true);
+      }
     });
   });
 
