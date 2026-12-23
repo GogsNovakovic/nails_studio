@@ -574,8 +574,15 @@ describe.skipIf(SKIP)(TITLE, () => {
   describe("T2.1 hero (F2.2, F12.4; brief §4.2; Tech §7; PRD §10, 19 Dec, H1 to H8)", () => {
     // Poster sources and their media queries are spec values (Tech §7, H2),
     // not copy; the text and labels come from content/ and lib/.
-    const MOBILE_POSTER = "/video/hero-mobile-poster.jpg";
-    const DESKTOP_POSTER = "/video/hero-desktop-poster.jpg";
+    // Since T3.1 each poster ships as AVIF, WebP and the original JPG, same
+    // size (PRD §10, 22 Dec, Z6; Tech §7).
+    const poster = (name: string) => ({
+      avif: `/video/${name}.avif`,
+      webp: `/video/${name}.webp`,
+      jpg: `/video/${name}.jpg`,
+    });
+    const MOBILE_POSTER = poster("hero-mobile-poster");
+    const DESKTOP_POSTER = poster("hero-desktop-poster");
     const MOBILE_MEDIA = "(orientation: portrait) and (width < 48rem)";
 
     let main: El;
@@ -671,20 +678,53 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(byTag(hero, "em")).toHaveLength(1);
     });
 
-    test("one <picture>: mobile <source>, then the desktop <img> (Tech §7, H2)", () => {
+    test("one <picture>: mobile AVIF, WebP, JPG <source>s, desktop AVIF, WebP <source>s, then the JPG <img> (Tech §7, H2, Z6)", () => {
       const pictures = byTag(hero, "picture");
       expect(pictures).toHaveLength(1);
       const kids = kidEls(pictures[0]);
-      expect(kids.map((el) => el.tag)).toStrictEqual(["source", "img"]);
-      const [source, img] = kids;
-      expect(source.attrs).toMatchObject({
-        media: MOBILE_MEDIA,
-        srcset: MOBILE_POSTER,
-        width: "720",
-        height: "1280",
-      });
+      expect(kids.map((el) => el.tag)).toStrictEqual([
+        "source",
+        "source",
+        "source",
+        "source",
+        "source",
+        "img",
+      ]);
+      const sources = kids.slice(0, 5);
+      const img = kids[5];
+      // [srcset, type, media] in document order; the browser takes the first
+      // match, so mobile (art direction) comes first, each format best first.
+      // `null` means the attribute must be absent: the mobile JPG has no
+      // type (every browser decodes it), the desktop sources have no media
+      // (they apply whenever the mobile query does not).
+      const expected: [string, string | null, string | null][] = [
+        [MOBILE_POSTER.avif, "image/avif", MOBILE_MEDIA],
+        [MOBILE_POSTER.webp, "image/webp", MOBILE_MEDIA],
+        [MOBILE_POSTER.jpg, null, MOBILE_MEDIA],
+        [DESKTOP_POSTER.avif, "image/avif", null],
+        [DESKTOP_POSTER.webp, "image/webp", null],
+      ];
+      expect(
+        sources.map((s) => [
+          s.attrs.srcset,
+          s.attrs.type ?? null,
+          s.attrs.media ?? null,
+        ]),
+      ).toStrictEqual(expected);
+      // One URL per srcset (no w/x descriptors): the poster is one file per format.
+      for (const s of sources) {
+        expect(s.attrs.srcset).not.toMatch(/[\s,]/);
+        expect("sizes" in s.attrs).toBe(false);
+      }
+      // Intrinsic size on every source, so the art-directed box has no CLS.
+      for (const s of sources.slice(0, 3)) {
+        expect([s.attrs.width, s.attrs.height]).toStrictEqual(["720", "1280"]);
+      }
+      for (const s of sources.slice(3)) {
+        expect([s.attrs.width, s.attrs.height]).toStrictEqual(["1920", "1080"]);
+      }
       expect(img.attrs).toMatchObject({
-        src: DESKTOP_POSTER,
+        src: DESKTOP_POSTER.jpg,
         alt: copy.hero.posterAlt,
         width: "1920",
         height: "1080",
@@ -693,13 +733,15 @@ describe.skipIf(SKIP)(TITLE, () => {
       });
       expect("srcset" in img.attrs).toBe(false);
       expect(byTag(hero, "img")).toStrictEqual([img]);
-      for (const src of [MOBILE_POSTER, DESKTOP_POSTER]) {
-        expect(existsSync(join(REPO, "public", src))).toBe(true);
-        expect(existsSync(join(REPO, "out", src))).toBe(true);
+      for (const files of [MOBILE_POSTER, DESKTOP_POSTER]) {
+        for (const src of Object.values(files)) {
+          expect(existsSync(join(REPO, "public", src)), src).toBe(true);
+          expect(existsSync(join(REPO, "out", src)), src).toBe(true);
+        }
       }
     });
 
-    test("two poster preloads in head, imagesrcset, high priority, media of the <source> (R4, H2)", () => {
+    test("exactly two poster preloads in head, AVIF with type, imagesrcset, high priority, media of the <source> (R4, H2, V1, Z6)", () => {
       const head = byTag(doc, "head")[0];
       const preloads = posterPreloads();
       expect(preloads).toHaveLength(2);
@@ -707,22 +749,43 @@ describe.skipIf(SKIP)(TITLE, () => {
         expect(inside(link, head)).toBe(true);
         expect(link.attrs.as).toBe("image");
         expect(link.attrs.fetchpriority).toBe("high");
+        // Z6: only the AVIF is preloaded, and `type` makes a browser without
+        // AVIF skip it (its <picture> then fetches one WebP).
+        expect(link.attrs.type).toBe("image/avif");
+        expect(link.attrs.imagesrcset).toMatch(/\.avif$/);
         // An href-only high-priority preload becomes an HTTP Link header,
-        // which a static export never serves (PRD §10, 19 Dec).
+        // which a static export never serves (PRD §10, 19 Dec); and with
+        // imagesrcset a browser that cannot read it skips the preload
+        // instead of fetching a second poster (V1).
         expect("href" in link.attrs).toBe(false);
         expect((link.attrs.media ?? "").trim()).not.toBe("");
       }
-      const source = byTag(hero, "source")[0];
-      const img = byTag(hero, "img")[0];
+      // The preload must name exactly the file the <picture> picks in an
+      // AVIF browser, or the poster downloads twice: the first AVIF <source>
+      // with the mobile media, and the first AVIF <source> without media.
+      const sources = byTag(hero, "source");
+      const mobileSource = sources.find(
+        (s) => s.attrs.type === "image/avif" && s.attrs.media === MOBILE_MEDIA,
+      )!;
+      const desktopSource = sources.find(
+        (s) => s.attrs.type === "image/avif" && !("media" in s.attrs),
+      )!;
+      expect(mobileSource.attrs.srcset).toBe(MOBILE_POSTER.avif);
+      expect(desktopSource.attrs.srcset).toBe(DESKTOP_POSTER.avif);
       const mobile = preloads.filter(
-        (l) => l.attrs.imagesrcset === source.attrs.srcset,
+        (l) => l.attrs.imagesrcset === mobileSource.attrs.srcset,
       );
       const desktop = preloads.filter(
-        (l) => l.attrs.imagesrcset === img.attrs.src,
+        (l) => l.attrs.imagesrcset === desktopSource.attrs.srcset,
       );
       expect(mobile).toHaveLength(1);
       expect(desktop).toHaveLength(1);
-      expect(mobile[0].attrs.media).toBe(source.attrs.media);
+      expect(mobile[0].attrs.media).toBe(mobileSource.attrs.media);
+      expect(desktop[0].attrs.media).not.toBe(MOBILE_MEDIA);
+      // No preload for the WebP or JPG posters in any form.
+      for (const link of preloads) {
+        expect(link.attrs.imagesrcset).not.toMatch(/\.(webp|jpe?g)\b/);
+      }
     });
 
     test("the two preload media are complementary: exactly one matches at any size", () => {
