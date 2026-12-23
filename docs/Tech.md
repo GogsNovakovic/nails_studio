@@ -103,6 +103,7 @@ Everything is a Server Component by default. `"use client"` only for:
 - `Header` (active nav item, from T2.12; a Server Component until then). `MobileActionBar` stays a Server Component: three plain links that never hide (PRD §10, 17 Dec)
 - `Hero` video controller (source choice, pause/play)
 - `Tabs` (Prices), `BundleCalculator` (Offers), `Lightbox`. `BundleCalculator` lives in `components/ui/`, imports only React and receives the group label, the three labels and the 8 filled results from the Server Component `Offers`, which calls `getDiscount` and `fill` at build time, so no prices, offers or copy enter client JS (PRD §10, 21 Dec, S1). `Tabs` also selects the tab named by a clicked `a[data-prices-tab]` (the Services rows, T2.2) with one delegated listener, leaving the hash scroll to the browser (PRD §10, 20 Dec, G1). `Tabs` lives in `components/ui/`, imports only React and receives `label`, `idPrefix`, `items` (`id`, `label`, server-rendered `panel`) and `linkAttribute` as props, so prices and copy stay in the HTML and RSC payload, not in client JS; modified clicks and unknown ids are ignored. Without JS, `noscript:` styles (`@media (scripting: none)`) hide the tablist and show every panel with an h3 label (PRD §10, 21 Dec, K1, K8)
+- `Lightbox` (Gallery, T2.5) lives in `components/ui/`, imports only React and receives the 8 server-rendered slides, the captions, the filled counters, the labels and the Close and Chevron icons from the Server Component `Gallery`. It is a native `<dialog>` in the static HTML, opened by one delegated listener on the plate links; modified clicks are ignored, and without JS the links open the image file (PRD §10, 23 Dec, E1 to E9)
 - `VisitStatus` (Open now)
 - `ShadeProvider`, `NailHand`, `ShadePicker`, `ShapePicker`, `FinishPicker`, `LookSummary`
 - `PolishBottleScene`
@@ -246,8 +247,8 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 | Image | `sizes` |
 |---|---|
 | Gallery plate, desktop source (every plate) | `(width >= 87rem) 384px, (width >= 64rem) calc((100vw - 232px) / 3), calc(50vw - 50px)` |
-| Gallery `-mobile` source, large plates G1 and G4 | `calc(100vw - 40px)` |
-| Gallery `-mobile` source, paired plates G2, G3, G5, G6, G7, G8 | `calc(50vw - 28px)` |
+| Gallery `-mobile` source, large plate G4 | `calc(100vw - 40px)` |
+| Gallery `-mobile` source, paired plates G2, G3, G6 | `calc(50vw - 28px)` |
 | Plate with no `-mobile` source (one list) | G1: `(width < 48rem) calc(100vw - 40px), ` + the desktop list; G5, G7, G8: `(width < 48rem) calc(50vw - 28px), ` + the desktop list |
 | Studio, mobile 3:2 source | `calc(100vw - 40px)` |
 | Studio, desktop source | `(width >= 87rem) 588px, (width >= 64rem) calc(50vw - 106px), calc(50vw - 50px)` |

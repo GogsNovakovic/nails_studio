@@ -32,7 +32,7 @@
 - [x] **T2.3** [FE] Prices with ARIA tabs and durations; DS v1.7 secondary hover and pressed roles land first (PRD §10, 17 Dec, R5); plan K1 to K11 (PRD §10, 21 Dec); verifies the F3.3 scroll and tab change with scratch Playwright scripts (K9) · *F3.1–F3.4*
 - [x] **T2.3b** [QA] Chore: `e2e/` suite with `@playwright/test` and `@axe-core/playwright` (both pre-approved), ports T2.3's F3.2 and F3.3 checks; axe excludes only `label-content-name-mismatch` on `a[data-prices-tab]` (PRD §10, 20 Dec, R1; 21 Dec, K9)
 - [x] **T2.4** [FE] Offers / Build your bundle: Server Component `Offers` passes the 8 filled results to the React-only client `BundleCalculator`; plan S1 to S14, review Y1 to Y3 (PRD §10, 21 Dec); `e2e/offers.spec.ts` · *F4.1–F4.5*
-- [ ] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images) · *F5.1–F5.4*
+- [~] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images) · *F5.1–F5.4*
 - [ ] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet) · *F10.1–F10.4, F10.7–F10.9*
 - [ ] **T2.7** [FE] The studio
 - [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
