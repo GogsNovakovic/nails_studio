@@ -82,7 +82,7 @@ soft blush light, calm and elegant, editorial beauty photography, shallow depth 
 
 ## E. Gallery and studio plate (T3.1, Goran, PRD §10, 21 Dec, W1, W4 to W6): superseded, not used
 
-> **Superseded by stock photos (Goran, 21 Dec 2026, PRD §10, Z1, replacing W1, W4 and W5).** G1, G3, G4, G5, G8 and the studio plate are free Pexels photos (`docs/image-credits.md`, brief §5.7 and §6), so none of the prompts below was run and nothing in this site is credited "AI generated: ChatGPT" for these slots. The text stays for the record only; do not generate from it.
+> **Superseded by stock photos (Goran, 22 Dec 2026, PRD §10, Z1, replacing W1, W4 and W5).** G1, G3, G4, G5, G8 and the studio plate are free Pexels photos (`docs/image-credits.md`, brief §5.7 and §6), so none of the prompts below was run and nothing in this site is credited "AI generated: ChatGPT" for these slots. The text stays for the record only; do not generate from it.
 
 G2, G6 and G7 are Pexels photos (`docs/image-credits.md`). The five AI gallery slots share one base prompt so they look like one set. Build each prompt as: **slot line, then the shared base, then the ratio line.** Captions and alt text are in `docs/design-brief.md` §5.7; the image must show exactly what they say.
 

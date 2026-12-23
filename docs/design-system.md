@@ -999,6 +999,8 @@ Desktop rows re-measured on 11 Dec for v1.2, in one run, after the safe box wide
 
 Compared with T0.2 (poster only): sampling the frames found two things the poster hid. The falling drop's reflection makes the mobile lower half darker (2.85:1, not 3.7:1), which confirms the menu-card layout on mobile; and the desktop marble edge dips to 4.30:1, which is why the safe box for small text stops at y 70%.
 
+T3.1 re-check (PRD §10, 22 Dec, Z6): the AVIF posters measure 5.62, 5.05 and 4.34:1 in the three desktop zones (x 50 to 94%; y 15 to 62%, 62 to 70% and 70 to 82%), against the JPG's 5.62, 5.04 and 4.30:1. Pause/play zones: 4.56:1 (768 to 1023 px and portrait), 5.04:1 (landscape phone) and 6.03:1 (mobile top-right corner). Same method (downsampling as above, darkest pixel by relative luminance), measured 22 Dec by a11y-perf-auditor. No rule changes.
+
 ---
 
 ## 11. Self-check
