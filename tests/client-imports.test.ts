@@ -336,6 +336,45 @@ describe("BundleCalculator is the only Offers client island and reaches no repo 
   });
 });
 
+describe("Lightbox is the only Gallery client island and reaches no repo file (T2.5; Tech §2; PRD §10, 23 Dec, E9)", () => {
+  const ISLAND = "components/ui/Lightbox.tsx";
+  const GALLERY = "components/sections/Gallery.tsx";
+  const { clientFiles } = scan(REPO, ["tests/fixtures"]);
+
+  test("the guard finds components/ui/Lightbox.tsx as a client file", () => {
+    expect(existsSync(join(REPO, ISLAND))).toBe(true);
+    expect(clientFiles).toContain(ISLAND);
+  });
+
+  test("Gallery.tsx and the icons it passes are not client files", () => {
+    expect(existsSync(join(REPO, GALLERY))).toBe(true);
+    expect(clientFiles).not.toContain(GALLERY);
+    expect(clientFiles).not.toContain("components/icons/Close.tsx");
+    expect(clientFiles).not.toContain("components/icons/Chevron.tsx");
+  });
+
+  test("Lightbox imports only the react package: nothing in content/, lib/ or any other repo file", () => {
+    expect(reachable(REPO, ISLAND)).toStrictEqual([]);
+    const packages = parseSource(join(REPO, ISLAND)).specifiers.filter(
+      (spec) => resolveSpecifier(spec, join(REPO, ISLAND), REPO) === null,
+    );
+    expect([...new Set(packages)]).toStrictEqual(["react"]);
+  });
+
+  test("the reachability walk bites: the Gallery server tree does reach the island, the icons, content and lib/fill", () => {
+    expect(reachable(REPO, GALLERY)).toEqual(
+      expect.arrayContaining([
+        ISLAND,
+        "components/icons/Chevron.tsx",
+        "components/icons/Close.tsx",
+        "content/copy.ts",
+        "content/gallery.ts",
+        "lib/fill.ts",
+      ]),
+    );
+  });
+});
+
 describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
   const result = scan(FIXTURE);
 

@@ -10,7 +10,8 @@
  * poster `<picture>`, the two complementary poster preloads, its two links,
  * no video or button yet, DOM order h1, lead, CTA row), Offers (T2.4: the
  * live region, the S5 stack, the no-JS list, P2, the T4.1 hooks, no Offers
- * copy in any JS file, the band selection rule), the fonts (the
+ * copy in any JS file, the band selection rule), the Gallery and the closed
+ * Lightbox (T2.5: plates, sources, Tech §7 `sizes`, slides, labels), the fonts (the
  * italic Bodoni shares the roman's family and is not preloaded, V2), that
  * every class in the HTML has CSS behind it (Tailwind source scan) and the
  * copy hygiene of the rendered text.
@@ -28,9 +29,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { isValidElement, type ComponentProps, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, test } from "vitest";
 
+import { Gallery } from "@/components/sections/Gallery";
+import { Lightbox } from "@/components/ui/Lightbox";
 import { copy, sections } from "@/content/copy";
+import { gallery, type GalleryImage, type ImageRatio } from "@/content/gallery";
 import { offerCopy, offers } from "@/content/offers";
 import { priceCategories, type CategoryId } from "@/content/prices";
 import { studio } from "@/content/studio";
@@ -42,6 +48,8 @@ import { formatPrice, formatPriceParts } from "@/lib/price";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const INDEX = join(REPO, "out", "index.html");
 const REQUIRED = process.env.BUILT_HTML === "required";
+
+type LightboxProps = ComponentProps<typeof Lightbox>;
 
 /* ------------------------------------------------------------------------ */
 /* Is there a fresh build?                                                   */
@@ -1302,21 +1310,23 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(intro).toHaveLength(1);
     });
 
-    test("page headings: h1, the Services h2, the Prices h2 with its four no-JS h3s, then the Offers h2 (K1, L2; T2.4)", () => {
+    test("page headings: h1, the Services h2, the Prices h2 with its four no-JS h3s, then the Offers and Gallery h2s (K1, L2; T2.4, T2.5)", () => {
       expect(byTag(body, "h2").map((h) => h.attrs.id)).toStrictEqual([
         "services-title",
         "prices-title",
         "offers-title",
+        "gallery-title",
       ]);
       const headings = elements(main).filter((el) => /^h[1-6]$/.test(el.tag));
       // Document order: the Prices h3s sit inside section#prices, so they
       // come before the Offers h2. Offers adds no heading of its own below
-      // its h2 (the no-JS list has none, DS §7.11 S7).
+      // its h2 (the no-JS list has none, DS §7.11 S7); the Gallery has only its h2.
       expect(headings.map((h) => h.tag)).toStrictEqual([
         "h1",
         "h2",
         "h2",
         ...IDS.map(() => "h3"),
+        "h2",
         "h2",
       ]);
       expect(headings.map((h) => h.attrs.id ?? "")).toStrictEqual([
@@ -1325,6 +1335,7 @@ describe.skipIf(SKIP)(TITLE, () => {
         "prices-title",
         ...IDS.map(() => ""),
         "offers-title",
+        "gallery-title",
       ]);
       // The h3s are the category labels, one per panel, each its panel's
       // first child, so they follow the Prices h2 in document order.
@@ -1826,8 +1837,14 @@ describe.skipIf(SKIP)(TITLE, () => {
     });
 
     test("F4.5, S6: one aria-live=polite aria-atomic region holding a single <p> with the filled offers.hint.none; nothing interactive inside", () => {
+      // The only live region outside a dialog; the closed Lightbox has its own
+      // (T2.5, PRD §10, 23 Dec, E5), checked in the T2.5 block.
       expect(
-        all.filter((el) => el.attrs["aria-live"] !== undefined),
+        all.filter(
+          (el) =>
+            el.attrs["aria-live"] !== undefined &&
+            !ancestors(el).some((a) => a.tag === "dialog"),
+        ),
       ).toStrictEqual([live]);
       expect(live.attrs["aria-live"]).toBe("polite");
       expect(live.attrs["aria-atomic"]).toBe("true");
@@ -2062,6 +2079,347 @@ describe.skipIf(SKIP)(TITLE, () => {
         expect(
           ancestors(span).some((a) => classes(a).includes("@container")),
         ).toBe(true);
+      }
+    });
+  });
+
+  describe("T2.5 Gallery and Lightbox (F5.1 to F5.4; DS §7.18; brief §4.6, §5.7; Tech §7; PRD §10, 22 Dec, Z9; 23 Dec, E1 to E11)", () => {
+    let main: El;
+    let galleryEl: El;
+    let plates: El[];
+    let dialog: El;
+    /** Props the Server Component gives the island, slides included. */
+    let props: LightboxProps;
+    /** Each slide's markup, rendered from those props and parsed. */
+    let slides: El[];
+    /** The RSC payload in the built HTML: what the browser mounts slides from. */
+    let payload: string;
+    /** Tech §7 `sizes`, parsed from the document. */
+    let spec: {
+      plate: string;
+      large: string;
+      pair: string;
+      narrow: string;
+      wide: Record<ImageRatio, string>;
+    };
+
+    const LARGE = ["g1", "g4"];
+    const photos: readonly GalleryImage[] = gallery;
+    const kidEls = (el: El) =>
+      el.kids.filter((kid): kid is El => kid.kind === "el");
+    const classes = (el: El) => (el.attrs.class ?? "").split(/\s+/);
+    const within = (root: El, attr: string) =>
+      elements(root).filter((el) => attr in el.attrs);
+    const largest = (set: string) =>
+      set
+        .split(", ")
+        .map((entry) => entry.split(" "))
+        .sort((a, b) => parseInt(b[1]) - parseInt(a[1]))[0][0];
+
+    beforeAll(() => {
+      main = byTag(body, "main")[0];
+      const sectionsFound = all.filter((el) => el.attrs.id === "gallery");
+      expect(sectionsFound).toHaveLength(1);
+      galleryEl = sectionsFound[0];
+      plates = within(galleryEl, "data-lightbox-open");
+      const dialogs = all.filter((el) => el.tag === "dialog");
+      expect(dialogs).toHaveLength(1);
+      dialog = dialogs[0];
+
+      const found: LightboxProps[] = [];
+      const walk = (node: ReactNode) => {
+        if (Array.isArray(node)) node.forEach(walk);
+        else if (isValidElement<{ children?: ReactNode }>(node)) {
+          if (node.type === Lightbox) {
+            found.push(node.props as unknown as LightboxProps);
+          }
+          walk(node.props.children);
+        }
+      };
+      walk(Gallery());
+      expect(found).toHaveLength(1);
+      props = found[0];
+      slides = props.items.map(({ slide }) =>
+        parseDocument(renderToStaticMarkup(slide)),
+      );
+
+      payload = all
+        .filter((el) => el.tag === "script")
+        .flatMap((el) => el.kids)
+        .map((kid) => (kid.kind === "text" ? kid.text : ""))
+        .flatMap((text) => {
+          const push = /^self\.__next_f\.push\((\[[\s\S]*\])\)$/.exec(text);
+          return push ? [(JSON.parse(push[1]) as unknown[])[1]] : [];
+        })
+        .filter((chunk) => typeof chunk === "string")
+        .join("");
+      expect(payload.length).toBeGreaterThan(0);
+
+      const tech = readFileSync(join(REPO, "docs", "Tech.md"), "utf8");
+      const cell = (label: string) => {
+        const rows = tech
+          .split("\n")
+          .filter((line) => line.startsWith(`| ${label}`));
+        expect(rows, `Tech §7 row "${label}"`).toHaveLength(1);
+        const code = [
+          ...rows[0]
+            .split(" | ")
+            .at(-1)!
+            .matchAll(/`([^`]+)`/g),
+        ];
+        expect(code).toHaveLength(1);
+        return code[0][1];
+      };
+      spec = {
+        plate: cell("Gallery plate, desktop source"),
+        large: cell("Gallery `-mobile` source, large plate"),
+        pair: cell("Gallery `-mobile` source, paired plates"),
+        narrow: cell("Lightbox, below 768 px"),
+        wide: {
+          "4:5": cell("Lightbox, desktop 4:5 source"),
+          "3:2": cell("Lightbox, desktop 3:2 source"),
+        },
+      };
+    });
+
+    /** One `<picture>` against its content entry and its Tech §7 `sizes`. */
+    function expectPicture(
+      root: El,
+      photo: GalleryImage,
+      narrow: string,
+      wide: string,
+    ) {
+      const pictures = byTag(root, "picture");
+      expect(pictures, photo.id).toHaveLength(1);
+      const { image, mobile } = photo;
+      const list = mobile ? wide : `${narrow}, ${wide}`;
+      const kids = kidEls(pictures[0]);
+      const sources = kids.slice(0, -1).map(({ tag, attrs }) => [tag, attrs]);
+      const mobileNarrow = narrow.replace(/^\(width < 48rem\) (?=calc)/, "");
+      expect(sources, photo.id).toStrictEqual([
+        ...(mobile
+          ? (["avif", "webp"] as const).map((format) => [
+              "source",
+              {
+                media: "(width < 48rem)",
+                type: `image/${format}`,
+                srcset: mobile.srcSet[format],
+                sizes: mobileNarrow,
+                width: String(mobile.width),
+                height: String(mobile.height),
+              },
+            ])
+          : []),
+        [
+          "source",
+          { type: "image/avif", srcset: image.srcSet.avif, sizes: list },
+        ],
+      ]);
+      const img = kids.at(-1)!;
+      expect(img.tag).toBe("img");
+      expect(img.attrs).toMatchObject({
+        alt: photo.alt,
+        width: String(image.width),
+        height: String(image.height),
+        loading: "lazy",
+        decoding: "async",
+        srcset: image.srcSet.webp,
+        sizes: list,
+        src: largest(image.srcSet.webp),
+      });
+      expect(photo.alt).not.toBe("");
+      expect(Object.keys(img.attrs)).not.toContain("fetchpriority");
+      // Every file named exists in the export.
+      for (const el of kids) {
+        for (const entry of el.attrs.srcset.split(", ")) {
+          const url = entry.split(" ")[0];
+          expect(existsSync(join(REPO, "out", url)), url).toBe(true);
+        }
+      }
+    }
+
+    test("section#gallery follows Offers in main, labelled by its h2 with one <em>; number 04, eyebrow and intro from content", () => {
+      const kids = kidEls(main);
+      expect(kids[3].attrs.id).toBe("offers");
+      expect(kids[4]).toBe(galleryEl);
+      expect(galleryEl.tag).toBe("section");
+      expect(classes(galleryEl)).toContain("scroll-mt-2");
+      const h2s = byTag(galleryEl, "h2");
+      expect(h2s).toHaveLength(1);
+      expect(galleryEl.attrs["aria-labelledby"]).toBe(h2s[0].attrs.id);
+      expect(textOf(h2s[0])).toBe(copy.gallery.heading.text);
+      expect(byTag(h2s[0], "em").map(textOf)).toStrictEqual([
+        copy.gallery.heading.italic,
+      ]);
+      const number = sections.find((s) => s.id === "gallery")!.number;
+      expect(number).toBe("04");
+      const lines = byTag(galleryEl, "p").map(textOf);
+      expect(lines[0]).toBe(`${number}${copy.gallery.eyebrow}`);
+      expect(lines[1]).toBe(copy.gallery.intro);
+    });
+
+    test("E2: eight plates in G1 to G8 order, each a link to its largest desktop WebP with aria-haspopup=dialog, named by the alt alone", () => {
+      expect(plates).toHaveLength(8);
+      expect(plates.map((a) => a.attrs["data-lightbox-open"])).toStrictEqual(
+        photos.map((_, i) => String(i)),
+      );
+      for (const [i, a] of plates.entries()) {
+        const photo = photos[i];
+        expect(a.tag).toBe("a");
+        expect(a.attrs.href).toBe(largest(photo.image.srcSet.webp));
+        expect(a.attrs.href).toMatch(
+          photo.id === "g6" ? /g6-1200\.webp$/ : /-1920\.webp$/,
+        );
+        expect(existsSync(join(REPO, "out", a.attrs.href))).toBe(true);
+        expect(a.attrs["aria-haspopup"]).toBe("dialog");
+        for (const name of ["aria-label", "aria-labelledby", "target"]) {
+          expect(Object.keys(a.attrs)).not.toContain(name);
+        }
+        expect(textOf(a)).toBe("");
+        // The Caption is a sibling, outside the link.
+        const figure = a.parent!;
+        expect(figure.tag).toBe("figure");
+        expect(kidEls(figure).map((el) => el.tag)).toStrictEqual([
+          "a",
+          "figcaption",
+        ]);
+        expect(textOf(kidEls(figure)[1])).toBe(photo.caption);
+        // No hover state (E8).
+        for (const el of [figure, a, ...elements(a)]) {
+          expect(classes(el).filter((c) => /hover/.test(c))).toStrictEqual([]);
+        }
+      }
+    });
+
+    test("F5.4: every plate's <picture>: AVIF then WebP, art-directed -mobile files, Tech §7 sizes, lazy, real files", () => {
+      for (const [i, a] of plates.entries()) {
+        const narrow = LARGE.includes(photos[i].id) ? spec.large : spec.pair;
+        expectPicture(a, photos[i], `(width < 48rem) ${narrow}`, spec.plate);
+      }
+    });
+
+    test("F5.4, E7: every lightbox slide: the same art direction, the lightbox sizes of Tech §7, and it is in the built payload", () => {
+      expect(slides).toHaveLength(8);
+      for (const [i, slide] of slides.entries()) {
+        const { image, mobile, alt } = photos[i];
+        expectPicture(slide, photos[i], spec.narrow, spec.wide[image.ratio]);
+        expect(byTag(slide, "img")[0].attrs.draggable).toBe("false");
+        for (const text of [alt, image.srcSet.avif, mobile?.srcSet.avif]) {
+          if (text !== undefined) expect(payload).toContain(text);
+        }
+      }
+      for (const text of [spec.narrow, spec.wide["4:5"], spec.wide["3:2"]]) {
+        expect(payload).toContain(text);
+      }
+    });
+
+    test("captions, filled counters, ratios and caps reach the island and the payload", () => {
+      expect(
+        props.items.map(({ caption, counter, ratio, maxWidth }) => ({
+          caption,
+          counter,
+          ratio,
+          maxWidth,
+        })),
+      ).toStrictEqual(
+        photos.map((photo, i) => ({
+          caption: photo.caption,
+          counter: `${i + 1} of 8`,
+          ratio: photo.image.ratio === "4:5" ? "4 / 5" : "3 / 2",
+          maxWidth: photo.id === "g6" ? 1200 : 1920,
+        })),
+      );
+      for (const { counter } of props.items) {
+        expect(payload).toContain(`"${counter}"`);
+      }
+    });
+
+    test("E1, E6: one closed <dialog> named by lightbox.label on the plum surface, with no image until it opens", () => {
+      expect(inside(dialog, galleryEl)).toBe(true);
+      expect(Object.keys(dialog.attrs)).not.toContain("open");
+      expect(dialog.attrs["aria-label"]).toBe(copy.lightbox.label);
+      expect(dialog.attrs["data-surface"]).toBe("plum");
+      // Without scripting a browser ignores loading="lazy", so an <img> here
+      // would download for every no-JS visitor.
+      expect(byTag(dialog, "img")).toStrictEqual([]);
+      expect(byTag(dialog, "source")).toStrictEqual([]);
+    });
+
+    test("E3, E4, E6: Close, Previous, Next in that order, named from content, 24 px plum icons, never disabled", () => {
+      const buttons = elements(dialog).filter(isFocusable);
+      expect(
+        buttons.map((b) => [b.tag, b.attrs.type, b.attrs["aria-label"]]),
+      ).toStrictEqual([
+        ["button", "button", copy.lightbox.close],
+        ["button", "button", copy.lightbox.previous],
+        ["button", "button", copy.lightbox.next],
+      ]);
+      const icons = buttons.map((b) => byTag(b, "svg")[0].attrs);
+      expect(
+        icons.map((svg) => [svg["data-icon"], svg["data-variant"]]),
+      ).toStrictEqual([
+        ["close", undefined],
+        ["chevron", "left"],
+        ["chevron", undefined],
+      ]);
+      for (const b of buttons) {
+        expect(Object.keys(b.attrs)).not.toContain("disabled");
+        expect(Object.keys(b.attrs)).not.toContain("aria-disabled");
+      }
+    });
+
+    test("E5: one polite atomic live region in the dialog, counter then caption, no control inside", () => {
+      const live = within(dialog, "aria-live");
+      expect(live).toHaveLength(1);
+      expect(live[0].attrs["aria-live"]).toBe("polite");
+      expect(live[0].attrs["aria-atomic"]).toBe("true");
+      expect(kidEls(live[0]).map((el) => el.tag)).toStrictEqual(["p", "p"]);
+      expect(elements(live[0]).filter(isFocusable)).toStrictEqual([]);
+    });
+
+    test("F5.2: the page scroll lock is in the built CSS and hangs on the open dialog", () => {
+      const css = all
+        .filter((el) => el.tag === "link" && el.attrs.rel === "stylesheet")
+        .map((el) => readFileSync(join(REPO, "out", el.attrs.href), "utf8"))
+        .join("\n");
+      expect(css).toMatch(
+        /html:has\(\[data-lightbox\]\[open\]\)\s*\{\s*overflow:\s*hidden/,
+      );
+      // A closed dialog must stay display: none, so grid needs [open].
+      expect(css).toMatch(/\[data-lightbox\]\[open\]\s*\{\s*display:\s*grid/);
+    });
+
+    test("no gallery or lightbox copy reaches a JS file; the island's chunk is among those searched", () => {
+      const dir = join(REPO, "out", "_next", "static", "chunks");
+      const js = readdirSync(dir)
+        .filter((f) => f.endsWith(".js"))
+        .map((f) => [f, readFileSync(join(dir, f), "utf8")] as const);
+      expect(
+        js.filter(([, text]) => text.includes("data-lightbox-slide")).length,
+      ).toBeGreaterThan(0);
+      const needles = [
+        ...Object.values(copy.lightbox),
+        copy.gallery.intro,
+        ...photos.flatMap((photo) => [photo.caption, photo.alt]),
+      ];
+      const found = js.flatMap(([f, text]) =>
+        needles.filter((n) => text.includes(n)).map((n) => `${f}: ${n}`),
+      );
+      expect(found).toStrictEqual([]);
+    });
+
+    test("F5.4, N6: every image file on show has a row in docs/image-credits.md", () => {
+      const credits = readFileSync(
+        join(REPO, "docs", "image-credits.md"),
+        "utf8",
+      );
+      for (const { id } of photos) {
+        const rows = credits
+          .split("\n")
+          .filter((line) => line.startsWith(`| \`public/images/${id}-*.`));
+        expect(rows, id).toHaveLength(1);
+        expect(rows[0]).toMatch(/https:\/\/www\.pexels\.com\/photo\//);
+        expect(rows[0]).toContain("Pexels Licence");
       }
     });
   });

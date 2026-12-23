@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { copy } from "@/content/copy";
+import { gallery } from "@/content/gallery";
 
 import {
   AXE_WAIVER,
@@ -82,6 +83,29 @@ for (const viewport of VIEWPORTS) {
         "discount",
         "hint",
       ]);
+    });
+
+    test("the Gallery with every plate loaded, and the open viewer on all 8 photos (contrast axe cannot decide is measured in gallery.spec.ts)", async ({
+      page,
+    }) => {
+      await gotoHydrated(page);
+      const plates = page.locator("#gallery a[data-lightbox-open]");
+      await expect(plates).toHaveCount(gallery.length);
+      const section = await axeScan(page, "#gallery");
+      expect(section.violations).toEqual([]);
+      expect(section.incomplete, "nothing left undecided").toEqual([]);
+      await plates.first().click();
+      for (const { alt } of gallery) {
+        await expect(
+          page
+            .getByRole("dialog", { name: copy.lightbox.label })
+            .getByRole("img", { name: alt, exact: true }),
+        ).toBeVisible();
+        const report = await axeScan(page);
+        expect(report.violations, alt).toEqual([]);
+        expect(report.waived, "R1 never applies in the viewer").toEqual([]);
+        await page.keyboard.press("ArrowRight");
+      }
     });
 
     test("the no-JS markup (K1): chunks blocked, the build's scripting: none rules applied", async ({

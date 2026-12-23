@@ -103,6 +103,12 @@ Everything is a Server Component by default. `"use client"` only for:
 - `Header` (active nav item, from T2.12; a Server Component until then). `MobileActionBar` stays a Server Component: three plain links that never hide (PRD §10, 17 Dec)
 - `Hero` video controller (source choice, pause/play)
 - `Tabs` (Prices), `BundleCalculator` (Offers), `Lightbox`. `BundleCalculator` lives in `components/ui/`, imports only React and receives the group label, the three labels and the 8 filled results from the Server Component `Offers`, which calls `getDiscount` and `fill` at build time, so no prices, offers or copy enter client JS (PRD §10, 21 Dec, S1). `Tabs` also selects the tab named by a clicked `a[data-prices-tab]` (the Services rows, T2.2) with one delegated listener, leaving the hash scroll to the browser (PRD §10, 20 Dec, G1). `Tabs` lives in `components/ui/`, imports only React and receives `label`, `idPrefix`, `items` (`id`, `label`, server-rendered `panel`) and `linkAttribute` as props, so prices and copy stay in the HTML and RSC payload, not in client JS; modified clicks and unknown ids are ignored. Without JS, `noscript:` styles (`@media (scripting: none)`) hide the tablist and show every panel with an h3 label (PRD §10, 21 Dec, K1, K8)
+- `Lightbox` (Gallery, T2.5) lives in `components/ui/`, imports only React and receives the 8 server-rendered slides, the captions, the filled counters, the labels and the Close and Chevron icons from the Server Component `Gallery`. It is a native `<dialog>` in the static HTML, opened by one delegated listener on the plate links; modified clicks are ignored, and without JS, or before hydration, the links open the image file (PRD §10, 23 Dec, E1 to E13)
+  - The slides mount on the first open: until then the HTML holds no lightbox `<img>` (so none is requested) and the counter and caption are empty. After that the inactive slides stay mounted, `hidden` and lazy
+  - The counter and caption block is the live region and also the dialog's `aria-describedby`, filled before `showModal()`, so reopening the same photo announces it again
+  - The page scroll lock is CSS on `html:has([data-lightbox][open])`. On open the island sets `data-gutter` on the dialog when the page's scrollbar takes space; CSS then keeps that strip reserved (`scrollbar-gutter: stable`) and paints it in the scrim's colour, because the dialog cannot cover it
+  - `touch-action` is `pan-y pinch-zoom`, so a sideways swipe changes the photo; while `visualViewport.scale` is above 1.01 it is `auto`, so a zoomed photo pans in every direction and never swipes
+  - It adds no history entry: Back does not close it (E13)
 - `VisitStatus` (Open now)
 - `ShadeProvider`, `NailHand`, `ShadePicker`, `ShapePicker`, `FinishPicker`, `LookSummary`
 - `PolishBottleScene`
@@ -246,12 +252,16 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 | Image | `sizes` |
 |---|---|
 | Gallery plate, desktop source (every plate) | `(width >= 87rem) 384px, (width >= 64rem) calc((100vw - 232px) / 3), calc(50vw - 50px)` |
-| Gallery `-mobile` source, large plates G1 and G4 | `calc(100vw - 40px)` |
-| Gallery `-mobile` source, paired plates G2, G3, G5, G6, G7, G8 | `calc(50vw - 28px)` |
+| Gallery `-mobile` source, large plate G4 | `calc(100vw - 40px)` |
+| Gallery `-mobile` source, paired plates G2, G3, G6 | `calc(50vw - 28px)` |
 | Plate with no `-mobile` source (one list) | G1: `(width < 48rem) calc(100vw - 40px), ` + the desktop list; G5, G7, G8: `(width < 48rem) calc(50vw - 28px), ` + the desktop list |
+| Lightbox, below 768 px (every source on show is 4:5) | `(width < 48rem) and (orientation: portrait) min(calc(100vw - 40px), calc(80vh - 136px)), (width < 48rem) min(calc(100vw - 160px), calc(80vh - 73px))` |
+| Lightbox, desktop 4:5 source | `(width >= 64rem) min(calc(100vw - 328px), calc(80vh - 108px)), min(calc(100vw - 200px), calc(80vh - 82px))` |
+| Lightbox, desktop 3:2 source | `(width >= 64rem) min(calc(100vw - 328px), calc(150vh - 204px)), min(calc(100vw - 200px), calc(150vh - 154px))` |
 | Studio, mobile 3:2 source | `calc(100vw - 40px)` |
 | Studio, desktop source | `(width >= 87rem) 588px, (width >= 64rem) calc(50vw - 106px), calc(50vw - 50px)` |
 
+  The lightbox strings come from the image box formulas in DS §7.18 (E1, E7). `min()` and `vh` inside `sizes` were checked in Chromium and WebKit (23 Dec); Firefox follows in T5.3. A `-mobile` `<source>` uses the first lightbox row; a plate without one puts that row before its desktop list.
   The range syntax matches the hero `<source media>` and needs Safari 16.4 or later (checked in T5.3). If the T2.5 or T2.7 layout differs from DS §5.2, re-derive the strings rather than copying them.
 - **Skip video entirely** when `prefers-reduced-motion: reduce` or `navigator.connection?.saveData` is true. No video bytes are downloaded.
 - **Pause/play button:** bottom-right corner of the hero on desktop, top-right corner of the poster on mobile (the falling drop crosses the lower right edge; see `docs/design-system.md` §9), 44×44 px hit area, icon swaps Play/Pause, `aria-label` "Pause background video" / "Play background video". Required because the loop runs for more than 5 seconds (WCAG 2.2.2).
