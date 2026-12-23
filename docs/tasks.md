@@ -33,13 +33,13 @@
 - [x] **T2.3b** [QA] Chore: `e2e/` suite with `@playwright/test` and `@axe-core/playwright` (both pre-approved), ports T2.3's F3.2 and F3.3 checks; axe excludes only `label-content-name-mismatch` on `a[data-prices-tab]` (PRD §10, 20 Dec, R1; 21 Dec, K9)
 - [x] **T2.4** [FE] Offers / Build your bundle: Server Component `Offers` passes the 8 filled results to the React-only client `BundleCalculator`; plan S1 to S14, review Y1 to Y3 (PRD §10, 21 Dec); `e2e/offers.spec.ts` · *F4.1–F4.5*
 - [x] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images); decisions E1 to E13 (PRD §10, 23 Dec); `e2e/gallery.spec.ts` · *F5.1–F5.4*
-- [ ] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet) · *F10.1–F10.4, F10.7–F10.9*
+- [ ] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet); client JS cap 3.7 KB (PRD §10, 23 Dec, J2) · *F10.1–F10.4, F10.7–F10.9*
 - [ ] **T2.7** [FE] The studio
 - [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
 - [ ] **T2.9** [FE] Testimonials
-- [ ] **T2.10** [FE] Visit: hours, Open now, SVG map · *F6.1–F6.3*
+- [ ] **T2.10** [FE] Visit: hours, Open now, SVG map; client JS cap 1.5 KB (PRD §10, 23 Dec, J2) · *F6.1–F6.3*
 - [ ] **T2.11** [FE] 404, with the bottom bar below 768 px (D22) and the footer with the fictional-brand note (AGENTS rule 6); no route ships without the note (PRD §10, 17 Dec, R7), so the built-HTML checks for the note, `noindex` and `tel:` run over every `out/**/*.html` · *F9.1*
-- [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); JS scrolling must apply `scroll-padding-top` (`--header-h` + 8 px) plus the 8 px `scroll-margin-top` itself · *F1.1, F1.2, F1.4*
+- [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); fix the sideways page overflow with enlarged text on phones (Header, Services, Prices) and add a mobile-emulation lightbox test, QA (PRD §10, 23 Dec, J1); JS scrolling must apply `scroll-padding-top` (`--header-h` + 8 px) plus the 8 px `scroll-margin-top` itself; client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *F1.1, F1.2, F1.4*
 
 ## Phase 3: Assets
 
@@ -51,10 +51,10 @@
 
 ## Phase 4: Motion and 3D (only once everything static is done)
 
-- [ ] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions · *N3 (reduced motion)*
-- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.5%, y 6.7 to 26.5% at the `50% 14%` crop, brief §4.2) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4) · *F12.1–F12.3*
-- [ ] **T4.3** [MO] ScrollLottie · *F7.1–F7.4*
-- [ ] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback · *F10.1, F10.3, F10.5, F10.6, F10.10*
+- [ ] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions; client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *N3 (reduced motion)*
+- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.5%, y 6.7 to 26.5% at the `50% 14%` crop, brief §4.2) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4); client JS cap 1.0 KB (PRD §10, 23 Dec, J2) · *F12.1–F12.3*
+- [ ] **T4.3** [MO] ScrollLottie; client JS cap 0.9 KB for the loader; propose the lazy Lottie budget once measured (PRD §10, 23 Dec, J2) · *F7.1–F7.4*
+- [ ] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback; client JS cap 0.8 KB for the loader (PRD §10, 23 Dec, J2) · *F10.1, F10.3, F10.5, F10.6, F10.10*
 
 ## Phase 5: Styleguide, case study, SEO, verification
 

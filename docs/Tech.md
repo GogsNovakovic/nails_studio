@@ -276,7 +276,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 | Lighthouse mobile | ≥ 90 Performance, 100 Accessibility, 100 Best Practices, 100 SEO (except the noindex warning) |
 | LCP | < 2.5 s (4G) |
 | CLS | < 0.05 |
-| Client JS | ≤ 145 KB gzip initial, measured as the chunks a modern browser downloads (the `noModule` polyfill chunk excluded), each `gzip -9 < file`, summed; 3D chunk ≤ 250 KB gzip, loaded later (PRD §10, 21 Dec, M3) |
+| Client JS | ≤ 150 KB gzip (150,000 B) initial, measured as the chunks a modern browser downloads (the `noModule` polyfill chunk excluded), each `gzip -9 < file`, summed; 3D chunk ≤ 250 KB gzip, loaded later; the Lottie player and JSON get their own lazy budget in T4.3. Caps per task, on top of 139,976 B after T2.5: T2.6 3.7 KB, T2.10 1.5, T2.12 0.9, T4.1 0.9, T4.2 1.0, T4.3 loader 0.9, T4.4 loader 0.8; over a cap, ask Goran first (PRD §10, 21 Dec, M3; 23 Dec, J2) |
 | Contrast | WCAG 2.2 AA, measured |
 
 ## 9. Scripts
