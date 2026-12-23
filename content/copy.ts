@@ -171,9 +171,9 @@ export const copy = {
 
   gallery: {
     eyebrow: "Gallery",
-    heading: em("Chrome, cat-eye and French", "French"),
+    heading: em("Glitter, leopard and French", "French"),
     intro:
-      "Almond, coffin and square, close up. Open any photo to see it larger.",
+      "Long almond to short round, close up. Open any photo to see it larger.",
   },
 
   lightbox: {
@@ -208,9 +208,9 @@ export const copy = {
     p1: "Every hand treatment on the menu includes a hot towel and hand cream, from a {price:nails.file-polish} file and polish to a full ombre set.",
     p2: "Appointments are booked by the minute, so a Shellac Manicure gets its full {time:nails.shellac-manicure} and nobody files your nails with one eye on the clock.",
     p3: "Bring a photo, a colour you saw on a friend in Skerries, or no idea at all. Shape and finish get sorted before any polish goes on.",
-    imageCaption: "Hot towel, hand cream and polish at the nail desk",
+    imageCaption: "Brushes, files and cuticle oil at the nail desk",
     imageAlt:
-      "A nail desk with a white marble top, a folded warm towel, a jar of hand cream and three polish bottles in blush and magenta.",
+      "A white nail desk with a pot of small white flowers, a cup of nail art brushes and files, and a round bottle of cuticle oil with dried petals, blush chairs soft in the background.",
   },
 
   faq: {

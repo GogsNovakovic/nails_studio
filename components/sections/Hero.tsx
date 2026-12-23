@@ -34,12 +34,30 @@ import { sectionHref, telHref } from "@/lib/links";
  * is the T4.1 hook for the arrow slide.
  */
 
-/** Same query on the `<source>` and its preload; the desktop preload is its exact complement (H2). */
+/** Same query on the `<source>`s and their preload; the desktop preload is its exact complement (H2). */
 const MOBILE_MEDIA = "(orientation: portrait) and (width < 48rem)";
 const DESKTOP_MEDIA = "(orientation: landscape), (width >= 48rem)";
 
+/**
+ * Each poster in AVIF, WebP and the original JPG (`pnpm images`, same size;
+ * PRD §10, 19 Dec, H3). The `<picture>` offers them in that order; only the
+ * AVIF is preloaded, with `type`, so a browser without AVIF skips the
+ * preload and the `<picture>` fetches its WebP: one poster per viewport
+ * either way (V1; PRD §10, 22 Dec, Z6; tasks.md T3.1).
+ */
+const AVIF = "image/avif";
+const WEBP = "image/webp";
+const posterFiles = (name: string) => ({
+  avif: `/video/${name}.avif`,
+  webp: `/video/${name}.webp`,
+  jpg: `/video/${name}.jpg`,
+});
+const MOBILE_POSTER = posterFiles("hero-mobile-poster");
+const DESKTOP_POSTER = posterFiles("hero-desktop-poster");
+
 // getImageProps renders next/image's <img> props without its client
-// component; with images.unoptimized the URLs stay as given (JPG until T3.1, H3).
+// component; with images.unoptimized the URLs stay as given. The <img> is
+// the JPG fallback; the <source>s above it carry AVIF and WebP.
 const shared = {
   alt: copy.hero.posterAlt,
   loading: "eager",
@@ -47,13 +65,13 @@ const shared = {
 } as const;
 const mobilePoster = getImageProps({
   ...shared,
-  src: "/video/hero-mobile-poster.jpg",
+  src: MOBILE_POSTER.jpg,
   width: 720,
   height: 1280,
 }).props;
 const desktopPoster = getImageProps({
   ...shared,
-  src: "/video/hero-desktop-poster.jpg",
+  src: DESKTOP_POSTER.jpg,
   width: 1920,
   height: 1080,
 }).props;
@@ -63,18 +81,21 @@ const ON_VIDEO_FOCUS = "lg:landscape:focus-visible:outline-focus-media";
 
 export function Hero() {
   // React 19 does not preload an <img> inside <picture> (PRD §10, 17 Dec, R4).
-  // imageSrcSet mirrors the <source srcSet>; a browser without imagesrcset
-  // support skips the preload, where with href one that ignores media would
-  // fetch both posters (PRD §10, 19 Dec, V1).
-  preload(mobilePoster.src, {
+  // imageSrcSet mirrors the AVIF <source srcSet>; a browser without
+  // imagesrcset support skips the preload, where with href one that ignores
+  // media would fetch both posters (PRD §10, 19 Dec, V1). `type` makes a
+  // browser without AVIF skip it too (H3; PRD §10, 22 Dec, Z6).
+  preload(MOBILE_POSTER.avif, {
     as: "image",
-    imageSrcSet: mobilePoster.src,
+    imageSrcSet: MOBILE_POSTER.avif,
+    type: AVIF,
     media: MOBILE_MEDIA,
     fetchPriority: "high",
   });
-  preload(desktopPoster.src, {
+  preload(DESKTOP_POSTER.avif, {
     as: "image",
-    imageSrcSet: desktopPoster.src,
+    imageSrcSet: DESKTOP_POSTER.avif,
+    type: AVIF,
     media: DESKTOP_MEDIA,
     fetchPriority: "high",
   });
@@ -98,12 +119,33 @@ export function Hero() {
         className="relative h-[clamp(180px,calc(100svh_-_270px),300px)] overflow-hidden md:aspect-video md:h-auto lg:landscape:absolute lg:landscape:inset-0 lg:landscape:aspect-auto lg:landscape:h-full"
       >
         <picture>
-          <source
-            media={MOBILE_MEDIA}
-            srcSet={mobilePoster.src}
-            width={mobilePoster.width}
-            height={mobilePoster.height}
-          />
+          {/* Mobile first (art direction), each format best first. */}
+          {[
+            { type: AVIF, srcSet: MOBILE_POSTER.avif },
+            { type: WEBP, srcSet: MOBILE_POSTER.webp },
+            { type: undefined, srcSet: mobilePoster.src },
+          ].map(({ type, srcSet }) => (
+            <source
+              key={srcSet}
+              media={MOBILE_MEDIA}
+              type={type}
+              srcSet={srcSet}
+              width={mobilePoster.width}
+              height={mobilePoster.height}
+            />
+          ))}
+          {[
+            { type: AVIF, srcSet: DESKTOP_POSTER.avif },
+            { type: WEBP, srcSet: DESKTOP_POSTER.webp },
+          ].map(({ type, srcSet }) => (
+            <source
+              key={srcSet}
+              type={type}
+              srcSet={srcSet}
+              width={desktopPoster.width}
+              height={desktopPoster.height}
+            />
+          ))}
           {/* <img> inside <picture> is allowed by @next/next/no-img-element. */}
           <img
             {...desktopPoster}
