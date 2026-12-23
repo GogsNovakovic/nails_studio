@@ -1,11 +1,11 @@
 # Session handoff
 
-> Written 23 Dec 2026 (T2.5 close-out) by the orchestrator session so a fresh session can continue without the chat.
+> Written 23 Dec 2026 (after the T2.5 merge and decisions J1, J2) by the orchestrator session so a fresh session can continue without the chat.
 > Read this after `AGENTS.md`, `docs/tasks.md` and `docs/agents-playbook.md`. Overwrite it at the next handoff.
 
 ## 1. Where we are
 
-**Phase 0, Phase 1, T2.1 to T2.4 (with T2.3b), T3.1, T3.2, T3.3 and T3.3b are merged** (`main` at `1bb293b`: PR #18 T3.1, PR #19 subagents pinned to Opus 5.6; CI green). **T2.5 Gallery + lightbox is done** on `feat/t2.5-gallery`: decisions E1 to E13 (PRD §10, 23 Dec), one fix round, QA pass (unit 1083, built-HTML 99, e2e 205), spec-reviewer approve with nits (closed), a11y-perf-auditor no blockers. Waiting for Goran to push, open the PR and merge. Next: the JS budget decision and the phone text-size decision (§7), then the T2.6 Shade studio plan.
+**Phase 0, Phase 1, T2.1 to T2.5 (with T2.3b), T3.1, T3.2, T3.3 and T3.3b are merged** (`main` at `6dd552e`, PR #20 T2.5; CI green including e2e on Linux). Decisions J1 (enlarged text on phones is fixed in T2.12) and J2 (JS budget 150 KB with a cap per task) are on `chore/t2.5-decisions`, docs only. Next: the T2.6 Shade studio plan, only after Goran's ok to start.
 
 | Task | Status | Notes |
 |---|---|---|
@@ -17,25 +17,25 @@
 | T2.3, T2.3b | `[x]` | Merged (PRs #15, #16). As built: §12 |
 | T2.4 | `[x]` | Merged (PR #17). As built: §13 |
 | T3.1 | `[x]` | Merged (PR #18). As built: §14 |
-| T2.5 | `[x]` | Done on `feat/t2.5-gallery`, not merged yet. As built: §15 |
+| T2.5 | `[x]` | Merged (PR #20). As built: §15 |
 | All others | `[ ]` | |
 
 ## 2. Branches and git
 
 | Branch | Base | State |
 |---|---|---|
-| `main` | | `1bb293b`, local and `origin` equal on 23 Dec. After Goran's GitHub merges run `git fetch origin` before trusting local `main` |
-| `feat/t2.5-gallery` | `main` | Main tree. T2.5 complete and committed (docs, feat, test, close-out). **Not pushed**: Goran pushes and opens the PR |
+| `main` | | `6dd552e`, local and `origin` equal on 23 Dec. After Goran's GitHub merges run `git fetch origin` before trusting local `main` |
+| `chore/t2.5-decisions` | `main` | Main tree. Docs only: J1 and J2 in PRD §10, Tech §8, tasks, this file. **Not pushed**: Goran pushes and merges |
 
 Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the commands and PR text. `gh` is not installed; read CI from `curl -s "https://api.github.com/repos/GogsNovakovic/nails_studio/actions/runs?per_page=4"`.
 
-**Worktrees:** the main tree and the builder worktree `agent-aacf5a6bab9d22fc0` (T2.5 fix round, files already copied back); remove it after the merge with `git worktree remove --force` plus `git branch -D worktree-agent-aacf5a6bab9d22fc0`. Another session may be open on this repo: check `ListAgents` and `git log` before committing.
+**Worktrees:** only the main tree. Merged local branches `feat/t2.3-prices`, `feat/t2.4-offers` and `feat/t3.1-images` still exist. Another session may be open on this repo: check `ListAgents` and `git log` before committing.
 
 **Harness quirks:** agents with `isolation: worktree` get their own worktree from `origin/main` and **can write only inside it**. For work on a branch, tell the builder to `cp` the branch's files from the main tree first, edit there, never run git; then diff, copy the files back, run the gates and commit. Its copies of `docs/` go stale: never copy them back. **`pnpm exec` or any `pnpm <script>` in a worktree without `node_modules` silently installs one.** **Never symlink `node_modules`** (Turbopack `next build` fails and pnpm re-links the main tree); use `cp -cR /Users/gogs/Developer/nails_studio/node_modules <worktree>/node_modules`. A plan-only run leaves the worktree unchanged, so the harness deletes it when the agent stops. Checkers that build use their own scratch copy; only QA works in the main tree and writes only `e2e/` and `tests/`. Everyone stops only the servers they started, by PID. Agent definitions are cached per session: after editing `.claude/agents/*.md` reload the window and check the model ID a subagent reports (`claude-opus-5-6`). The 5-hour usage limit can stop agents mid-run; resume them with SendMessage.
 
 **Tooling:** pnpm 12.29.0 from the nvm Node (`export PATH="$HOME/.nvm/versions/node/v26.14.0/bin:$PATH"`). Gates before every commit: `format:check`, `lint`, `typecheck`, `test`, `build`, `BUILT_HTML=required pnpm exec vitest run tests/built-html.test.ts`, `pnpm e2e` (Playwright serves `out/` itself, Chromium headless shell, refuses a stale `out/`). Never run two at once that write `.next/` or `out/`. CI runs the same sequence. Prettier ignores `docs/`. Evidence screenshots land in `test-results/` (not committed).
 
-**Checks in the repo:** `pnpm test` runs `lib/*.test.ts` and `tests/` (content vs PRD/DS/brief, F8.1 scans, F8.2 mutation, hygiene, icons, images, the client-import guard: `Tabs`, `BundleCalculator` and `Lightbox` are the only client islands and import only React). `tests/built-html.test.ts` (99 checks) runs strict with `BUILT_HTML=required`. `e2e/` (205 tests): `prices`, `offers`, `gallery` (107), `images`, `page`, `a11y` (axe, only the R1 waiver, asserted). `gotoHydrated` waits for every island in `HYDRATION_PROBES` (`e2e/helpers.ts`); **every new client island adds its probe there**. The larger-text e2e tests use desktop emulation, so they do not see a widened phone viewport (§7). Still manual: the icon bbox check, US spellings and AI-filler words, screen-reader listening (T5.3).
+**Checks in the repo:** `pnpm test` runs `lib/*.test.ts` and `tests/` (content vs PRD/DS/brief, F8.1 scans, F8.2 mutation, hygiene, icons, images, the client-import guard: `Tabs`, `BundleCalculator` and `Lightbox` are the only client islands and import only React). `tests/built-html.test.ts` (99 checks) runs strict with `BUILT_HTML=required`. `e2e/` (205 tests): `prices`, `offers`, `gallery` (107), `images`, `page`, `a11y` (axe, only the R1 waiver, asserted). `gotoHydrated` waits for every island in `HYDRATION_PROBES` (`e2e/helpers.ts`); **every new client island adds its probe there**. The larger-text e2e tests use desktop emulation, so they do not see a widened phone viewport (§7, J1). Still manual: the icon bbox check, US spellings and AI-filler words, screen-reader listening (T5.3).
 
 ## 3. Decisions from these sessions (all in PRD §10)
 
@@ -62,6 +62,7 @@ Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the 
 - 21 and 22 Dec: T3.1 W1 to W6, then Z1 (every gallery photo and the studio plate are Pexels stock, no AI), Z2 (G3 and G4 consecutive on mobile, never side by side), Z3 (gallery heading "Glitter, leopard and *French*" and new intro), Z4 (marble mask is luminance, every use sets `mask-mode: luminance`), Z5 (`-mobile` sources stop at 1200 px), Z6 (AVIF/WebP posters, both preloads AVIF with `type`), Z7 (G2 refocused, G6 crop accepted, G7 credit corrected), Z8 (G3 quality override AVIF q42 / WebP q65), Z9 (gallery and studio `sizes` in Tech §7).
 - 16 Dec: T3.3 re-review: Hand, Lash and Wax are used at 32 px and up; the PolishBottle tilts at most 8° (10° ceiling) in T4.1; `DrawOnView` removes its draw class once the draw-on ends; `nail-shapes.ts` takes its ids from `ShapeId` in `content/shades.ts` (type-only import).
 - 23 Dec: T2.5 E1 to E9 (full-viewport plum `<dialog>` that is its own scrim, plates are links to the largest WebP, focus on Close, Previous and Next wrap, one live region, native `showModal()` plus a Tab wrap, same art direction as the plate, gallery spacing, React-only island), E10 (uneven stacks accepted), E11 (counter and caption in the bottom row below 768 px), E12 (G7's caption may take three lines under its plate at 320 px), E13 (Back does not close the lightbox).
+- 23 Dec, after T2.5: J1 (the sideways page overflow with enlarged text on phones is fixed in T2.12, with a mobile-emulation lightbox test), J2 (client JS ≤ 150 KB gzip with a cap per task, a separate lazy budget for Lottie).
 
 ## 4. The logo (T0.5), in one place
 
@@ -93,7 +94,7 @@ All are in DS §12 unless noted.
 
 - **Every task:** `pnpm format` on touched files; `format:check` is in CI (since T1.4). **Tailwind scans source text:** never put a class flush against a template expression (`lg:px-24${x}` is never generated); build class lists as arrays joined with spaces, and keep bare utility words (`transition`, `ring`, `static`) out of comments. `tests/built-html.test.ts` fails on any class without CSS. Components use semantic utilities (`bg-page`, `text-fg`, …), never palette names or hex; plum components never use roles marked "(not used)" on plum (band, leader, focus-media, open, closed, marble-vein), which inherit light values there. Never `outline-none`/`outline-hidden` on focusable elements (DS §7.12); QA greps for it in T5.3.
 - **Before any deploy:** do not connect Cloudflare auto-deploy until the layout has `noindex` and the fictional-brand footer note (AGENTS rule 6; T1.5 / T5.2). `layout.tsx` still carries create-next-app metadata (T5.2 replaces it from `content/`).
-- **Performance (Tech §8, PRD §10, 21 Dec, M3):** the client JS target is **≤ 145 KB gzip**: every `<script src>` in `out/index.html` except the `noModule` one, deduplicated, each `gzip -9 < file | wc -c` (stdin, so no file name in the header), summed. **After T2.5: 139,976 B, 5,024 B left** (T2.5 cost 1,218 B; `main` before it 138,758 B). React is about 76 KB, the Next client runtime about 54 KB. The 3D chunk keeps its own ≤ 250 KB lazy budget. `index.html` 21,643 B and CSS 9,778 B gzip. Every new client island reports its bytes. Budget decision: §7. Two fonts are preloaded (Figtree, Bodoni roman), the italic is not (V2); it works only because both `Bodoni_Moda` calls register the family "Bodoni Moda" (a built-HTML test guards it).
+- **Performance (Tech §8, PRD §10, 21 Dec, M3; 23 Dec, J2):** the client JS target is **≤ 150 KB gzip (150,000 B)**, with a cap per task in Tech §8 and `docs/tasks.md`; over a cap, ask Goran first. Measured as: every `<script src>` in `out/index.html` except the `noModule` one, deduplicated, each `gzip -9 < file | wc -c` (stdin, so no file name in the header), summed. **After T2.5: 139,976 B, 10,024 B left, of which the caps use 9,700** (T2.5 cost 1,218 B; `main` before it 138,758 B). React is about 76 KB, the Next client runtime about 54 KB. The 3D chunk keeps its own ≤ 250 KB lazy budget. `index.html` 21,643 B and CSS 9,778 B gzip. Every new client island reports its bytes. Two fonts are preloaded (Figtree, Bodoni roman), the italic is not (V2); it works only because both `Bodoni_Moda` calls register the family "Bodoni Moda" (a built-HTML test guards it).
 - **Typography (T1.5, decided 17 Dec):** Tailwind's default font families are reset in T1.5 (`--font-*: initial`), only `font-display` and `font-body` remain; no global `antialiased`, revisit for light text on plum in T2.6.
 - **T4.1 motion:** add the `prefers-reduced-motion` override for the `--duration-*` tokens together with the component rules (DS §8.2). Icon motion per Tech §5: hidden state `1 2` / `1.001` from a class `DrawOnView` adds after hydration and removes when done; transforms in viewBox units (Gift's 3 px lift at 24 px is 6 units); bottle tilt ≤ 8°; Lash blink stops at `scaleY(0.15)`; a 6° finger flex opens the Hand's knuckle joints by 0.65 px at 32 px (under the line width, accepted).
 - **T5.1 styleguide:** Tailwind drops unused theme variables from the output, so the styleguide must reference every token (or use `@theme static`) to show them all (F11.1); demo `contour` inside a plum wrapper only. Icons at 20 to 48 px (brief §4.15): Hand, Lash and Wax read poorly below 32 px and the tipped bottle's drop blurs into the cap at 20 px; that is expected, they are used at 32 px and up (tipped at 96 px).
@@ -112,9 +113,8 @@ All are in DS §12 unless noted.
 
 ## 7. Open items and what waits on Goran
 
-- **Waiting on Goran: merge T2.5.** Push `feat/t2.5-gallery`, open the PR, merge (PR text in the 23 Dec chat).
-- **Waiting on Goran: enlarged text on phones (found by QA, 23 Dec, not decided).** Mobile emulation, 375 × 667, `html{font-size:200%}`, open G7: the lightbox is 555 px wide, Previous is off-screen. Cause: Header, Services and Prices overflow sideways, which widens the phone's layout viewport; with only the Gallery on the page the lightbox is right. Also at 375 px with 150% text, and at 320 px with 130% text or WCAG 1.4.12 spacing. Until it is fixed, DS §7.18's "up to 200%" does not hold on phones. Recommended: fix the page overflow in T2.12 and add a mobile-emulation lightbox test there.
-- **Waiting on Goran: the JS budget (M3), before T2.6.** 5,024 B are left. Estimated remaining islands: T2.6 2.5 to 3.7 KB, T2.10 1.2 to 1.5, T2.12 0.5 to 0.9, T4.1 0.5 to 0.9, T4.2 0.6 to 1.0, T4.3 loader 0.4 to 0.9, T4.4 loader 0.4 to 0.8; together 6.1 to 9.7 KB. Options: (A, recommended) 150 KB with a cap per task and a separate lazy budget for Lottie; (B) keep 145 KB and load Shade studio with `import()`; (C) decide after T2.6 is measured.
+- **Waiting on Goran:** push and merge `chore/t2.5-decisions`; the ok to start T2.6.
+- **Enlarged text on phones (J1, fix in T2.12):** mobile emulation, 375 × 667, `html{font-size:200%}`, open G7: the lightbox is 555 px wide and Previous is off-screen. Header, Services and Prices overflow sideways, which widens the phone's layout viewport; with only the Gallery on the page the lightbox is right. Also at 375 px with 150% text, and at 320 px with 130% text or WCAG 1.4.12 spacing. Until then DS §7.18's "up to 200%" does not hold on phones.
 - **Waiting on Goran, before T4.1:** the Arrow slide easing (recommendation `--ease-out`). Optional: `actions/cache` v5.1.0 to v6.1.0 (one line in CI).
 - **Open:** Goran's portfolio URL is `TODO(link)` (`studio.portfolioUrl`, `footer.portfolio`); left out until he supplies it, T5.2 at the latest.
 - **Still manual from T1.5:** the badge hand line on a real 1x screen; the bottom bar on a real iPhone. The page title is still "Create Next App" (T5.2), so no deploy before then.
@@ -128,9 +128,9 @@ All are in DS §12 unless noted.
 
 ## 8. Next 3 steps
 
-1. **After Goran merges T2.5:** `git fetch origin`, check CI (including e2e), switch the main tree to an up-to-date `main`, delete `feat/t2.5-gallery`, remove the builder worktree and its branch.
-2. **Get the two decisions in §7:** the JS budget (A to C) and the phone text-size fix. Record them in PRD §10 and Tech §8 first.
-3. **T2.6 Shade studio** (frontend-engineer, plan first, only after Goran's ok to start). Free decision letters: **J, Q, T, U** (used: C, D, E, G, H, K, L, M, P, R, S, V, W, X, Y, Z).
+1. **After Goran merges `chore/t2.5-decisions`:** `git fetch origin`, check CI, switch the main tree to an up-to-date `main`, delete the branch.
+2. **T2.6 Shade studio** (frontend-engineer, plan first, only after Goran's ok to start): client JS cap 3.7 KB (J2), F10.1 to F10.4 and F10.7 to F10.9, no 3D yet.
+3. Decide the Arrow slide easing before T4.1. Free decision letters: **Q, T, U**; J continues at J3.
 
 ## 9. T1.5 as delivered (17 Dec)
 
