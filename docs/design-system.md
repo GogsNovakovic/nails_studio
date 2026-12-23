@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
 > Status: **v1.7, approved by Goran, 20 Dec 2026.** Owner: design-lead. Date: 20 Dec 2026.
+> v1.7 addendum (T2.5 plan, Goran, PRD §10, 23 Dec 2026, E1 to E9): §7.18 lightbox written in full: the opener is an `<a>` plate to its largest desktop WebP with `aria-haspopup="dialog"`, no hover state, the standard focus ring (E2, E8); the dialog is the scrim, a bare-scrim click closes it (E1); three layouts (below 768 px portrait and landscape with Previous, the counter and caption, and Next in one bottom row; from 768 px Previous and Next beside the image, the counter and caption under it), the image box formula `min(Wb, Hb * r, cap)` with safe areas, the cap at the largest file (1920 px, 1200 px for G6 and `-mobile`), the fit measured from 320 × 568 to 1920 × 1080, 200% text and long captions, and widths for the Tech §7 `sizes` (E1, E7); buttons in the plum icon variant with 24 px icons, focus on Close, Tab wrap, no disabled state (E3, E4, E6); one live region for counter and caption (E5); no motion until T4.1. §7.5: the plum disabled style is `/styleguide` only (E4). §7.12 and §10.3: rose-300 ring on the lightbox scrim measured, 8.14:1, and the cream-100 border on the scrim listed, 13.39:1. No version bump: no new token, colour or copy, no contrast below AA, no budget change (the lightbox holds no magenta). E9 is code structure only.
 > v1.7 addendum (T3.1 FE half, Goran, PRD §10, 22 Dec, Z4): §6 marble watermark: the mask file is greyscale with light veins and no alpha, so every `mask-image` that uses it sets `mask-mode: luminance` (Tech §7). No version bump: no token, colour, opacity, contrast or budget changes.
 > v1.7 addendum (T2.4 plan, Goran, PRD §10, 21 Dec, S4, S5, S7 to S14): §7.11 bundle toggle and result: nothing selected at rest, the hint `offers.hint.none` shows (S4); an invisible `aria-hidden` stack of all 8 results fixes the result cell's height (S5); without JS a static list of the three discount results replaces the group and the result, style set here (S7); the numeral is capped at its column with `min(var(--text-numeral), 50cqi)`, measured (S8); from 1024 px the whole result column is right-aligned, the Gift on the note's aligned edge (S9); spacing confirmed on the scale (S10); square box, inline tick and the underline at the word box's bottom (S11); the Offers Call is the standard secondary, no icon, name "Call to book" (S12); T2.4 ships no motion, T4.1 hooks (S14). §4.1 rule 4 names the Offers result column as the third right-aligned exception (S9). §1.1, §1.3, §10.1, §10.3: `::selection` on every `bg-band` surface is blush-300, ink 8.99:1 (S13). No version bump: the convention bumps for a new token or role (v1.6, v1.7), and this adds none; blush-300 gains one use. No new token, no copy, no contrast below AA, no budget increase (the S8 cap and the no-JS list only lower magenta).
 > v1.7 addendum (T3.1 image decisions, Goran, PRD §10, 21 Dec, W3): §6 marble watermark: the vein mask may come from a free stock photo (Unsplash or Pexels) as well as own or AI work, and it is one non-repeating mask per surface (`mask-size: cover`), not a repeating tile. No version bump: no token, colour, opacity, contrast or budget changes.
@@ -655,7 +656,7 @@ Visual 40 px circle inside a 44 px hit area, 24 px icon.
 |---|---|---|---|---|
 | Light | transparent, 1 px ink-900 border, ink-900 icon | `--color-secondary-hover` fill (blush-100) | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (3.10:1, inactive, exempt) |
 | On media (hero pause/play) | solid porcelain-50 fill, ink-900 icon (15.01:1), no border | `--color-secondary-hover` fill (blush-100) | `scale(0.94)` | Never disabled |
-| On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | `--color-secondary-hover` fill (plum-800) | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (6.45:1); for example "previous" on the first image if the lightbox does not wrap |
+| On plum (lightbox close, prev, next) | transparent, 1 px cream-100 border, cream-100 icon | `--color-secondary-hover` fill (plum-800) | `scale(0.94)` | border `--color-disabled-border`, icon `--color-disabled-fg-outline` (6.45:1); `/styleguide` only: the lightbox wraps, so Previous and Next are never disabled (PRD §10, 23 Dec, E4) |
 
 Focus-visible in every context: the standard focus ring (§7.12). Every icon button has an `aria-label`; pause/play swaps both icon and label.
 
@@ -771,7 +772,7 @@ Three `<button aria-pressed>` words, Nails, Feet, Lashes, in Bodoni at H3 size, 
 |---|---|---|
 | Light sections | magenta-600 | porcelain 6.61, blush-100 5.95, blush-200 5.07 |
 | Over the hero video | ink-900 (`--color-focus-media`) | worst video pixel in the CTA zone 4.30, bottom-right corner 4.28, lowest anywhere in the text zones 3.37 |
-| Plum | rose-300 | plum-950 8.96, plum-900 8.11 |
+| Plum | rose-300 | plum-950 8.96, plum-900 8.11, lightbox scrim `#321D28` 8.14 |
 | Inside the bottom bar (cells are flush) | inset (`outline-offset: -4px`): magenta-600 on porcelain cells, porcelain-50 on the Call cell | 6.61 both |
 
 ### 7.13 Accordion (FAQ, native `<details>`)
@@ -816,6 +817,64 @@ What the header holds at each width (Goran, 11 Dec, PRD §10):
 ### 7.18 Lightbox
 
 Scrim plum-950 at 96% opacity (composite measured as `#321D28`), image centred with radius 2 px, caption in Small cream-100 (13.39:1), counter in Meta plum-300 (8.00:1), icon buttons in the plum variant. Same `data-surface="plum"` scope as Shade studio.
+
+Layout below: PRD §10, 23 Dec, E1 to E8 (T2.5). Every gap is a §5.1 step; 44 px is the target size. No new token, colour or copy; the one new text or UI pair, the rose-300 ring on the scrim, is measured (8.14:1, §10.3).
+
+**The opener: the gallery plate (E2, E8).**
+- Each plate is an `<a>`, not a `<button>`. Its `href` is the plate's largest desktop WebP (`/images/g1-1920.webp`; G6 has no 1920, so `/images/g6-1200.webp`), with `aria-haspopup="dialog"`. Its accessible name is the `<img>` alt text (brief §5.7); the Caption is a sibling outside the link, so it is not part of the name. The lightbox takes over an unmodified primary click; a modified click (new tab, new window, download) and every click without JS open the file.
+- The link is `display: block` and exactly the image box. **No hover state** at any width: no fill, no zoom, no colour change.
+- Focus-visible: the standard ring (§7.12), 2 px `--color-focus` (magenta-600 in the light scope, 6.61:1 on porcelain) at 3 px offset, radius 2 px, drawn round the image only. It reaches 5 px past the plate, so it stays 3 px clear of the Caption 8 px below, leaves 6 px between the two plates of a mobile pair (16 px gap), and may enter the right margin by the 5 px allowance (§5.2).
+- Plate spacing (8 px to the Caption, 24 px to the next plate, 16 px between a mobile pair): brief §4.6.
+
+**The dialog.** Native `<dialog>` opened with `showModal()` (E6), named by `lightbox.label`. It fills the viewport (`inset: 0`, width and height 100%, the UA `max-width`, `max-height`, margin, border and padding reset) and is itself the scrim: its own background is plum-950 at 96%, and `::backdrop` is transparent. `overflow-y: auto`, `overscroll-behavior: contain`, never a horizontal scroll. A click whose target is the dialog element itself (its padding and the empty space between the parts) closes it; the image, the counter and caption block and the three buttons are not scrim.
+
+Padding: top `calc(env(safe-area-inset-top) + P)`, bottom `calc(env(safe-area-inset-bottom) + P)`, left `var(--outer-left)`, right `var(--outer-right)` (§5.1, so landscape notches are already in), with **P = 16 px below 1024 px and 32 px from 1024 px**. "Content edge" below means the inner edge of this padding.
+
+Values used in the formulas (computed in CSS, not tokens):
+- **C1**, the counter and one caption line: `calc(0.75rem * 1.35 + 4px + 1.5 * var(--text-small))`, 41.2 px at 375, 42.7 px at 1440.
+- **C2**, the counter and two caption lines: `calc(0.75rem * 1.35 + 4px + 3 * var(--text-small))`, 62.2 px at 375, 63.3 px at 768, 64.0 px at 1024, 65.2 px at 1440.
+- **r**, the ratio of the source on show: 4/5 or 3/2. Below 768 px every source on show is 4:5, because G2, G3, G4 and G6 show their `-mobile` crop there (E7) and the other four are 4:5 already; 3:2 appears only from 768 px.
+- **cap**, the width of the largest file of that source: 1920 px for desktop sources, **1200 px for G6** and for every `-mobile` source. The image is never shown wider than its file (no upscaling).
+
+**Image box:** `width: min(Wb, Hb * r, cap)`, `aspect-ratio: r`, `height: auto`, radius 2 px (`--radius-xs`), no frame, no shadow. Wb and Hb per layout:
+
+| | Below 768 px, portrait: `(width < 48rem) and (orientation: portrait)` | Below 768 px, landscape: `(width < 48rem) and (orientation: landscape)` | 768 px and up |
+|---|---|---|---|
+| Close | Its own top row: the 44 px box's top on the top padding, its right edge on the right content edge | Top right, beside the image: top on the top padding, right edge on the right content edge | Same corner, at the top of the Next column |
+| Image | 16 px under the Close row, centred across the content width, and centred vertically between the Close row and the bottom row | Top on the top padding, centred across the content width | Centred between Previous and Next; the image and the counter and caption block are centred vertically as one stack |
+| Counter and caption | In the bottom row, between Previous and Next, 12 px from each | Same | 8 px under the image, left edge on the image's left edge, as wide as the image |
+| Previous and Next | One bottom row, 16 px under the image, resting on the bottom padding: `grid-template-columns: 44px 1fr 44px`, column gap 12 px, Previous on the left content edge, Next on the right, buttons and text top-aligned (with a one-line caption the text block, 41.2 px, sits level with the 40 px circle) | Same, 16 px under the image | On the left and right content edges, each centred vertically on the image box, **G** = 16 px (768 to 1023) or 24 px (from 1024) from the image |
+| Reserved row or block height | C2 (above 44 px) | `max(44px, C1)`: measured, every caption sets in one line wherever this layout occurs (text width 416 px at 568 × 320, 515 px at 667 × 375) | C2 under the image |
+| Wb | `100vw - var(--outer-left) - var(--outer-right)` | `100vw - var(--outer-left) - var(--outer-right) - 120px` (a 44 px Close plus 16 px kept free on both sides, so the centred image never meets Close) | `100vw - var(--outer-left) - var(--outer-right) - 2 * (44px + G)` |
+| Hb | `100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 108px - C2` (16 + 44 + 16 above, 16 + C2 + 16 below) | `100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 48px - max(44px, C1)` (16 above, 16 + row + 16 below) | `100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 * P - 8px - C2` |
+
+The counter and caption are one block and one `aria-live="polite"` `aria-atomic="true"` region (E5): the counter first (`lightbox.counter`, Meta, plum-300, 8.00:1; Meta's uppercase gives "3 OF 8" on screen, the DOM text stays "3 of 8"), 4 px, then the caption (the plate's Caption text from brief §5.7, Small, cream-100, 13.39:1), both left-aligned. The block keeps the reserved height above even when the caption is shorter, so the image does not move from one photo to the next.
+
+**Buttons.** Close, Previous and Next are the §7.5 icon button, "On plum" row: 44 × 44 px target, 40 px visual circle, **24 px icon** (`Close`; `Chevron` with `direction="left"` for Previous and `"right"` for Next). Default: transparent, 1 px `--color-border-strong` (cream-100) border and cream-100 icon, 13.39:1 on the scrim. Hover (`@media (hover: hover)`): `--color-secondary-hover` fill (plum-800), icon 11.19:1. Pressed: `scale(0.94)`. Focus-visible: the §7.12 ring in `--color-focus`, which is rose-300 in the plum scope, 8.14:1 on the scrim. **No disabled state:** Previous and Next wrap, 8 to 1 and 1 to 8 (E4). Names: `lightbox.close`, `lightbox.previous`, `lightbox.next`. Every button sits at least 16 px from the image, so a 5 px ring stays 11 px clear of it; at 844 × 390, the tightest case, the top of Next's box is 66.7 px below the bottom of Close's.
+
+**Focus and order.** Focus moves to Close on open (E3). DOM and Tab order: Close, Previous, Next; Tab from Next returns to Close and Shift+Tab from Close goes to Next (E6). The image and the live region are not focusable. Esc and Close shut the dialog, and focus returns to the plate that opened it (F5.3).
+
+**Fit, measured** (formulas above, 1rem = 16 px, safe-area insets 0 unless noted; caption lines measured in Chromium with the Figtree file at the Small size of each width). Everything fits without scrolling; "spare" is the unused height in the image's slot.
+
+| Viewport | Layout | 4:5 box | 3:2 box (G6 the same unless noted) | Caption lines, longest caption |
+|---|---|---|---|---|
+| 320 × 568 | Portrait below 768 | 280 × 350 (width-bound, 47.8 spare) | n/a | 2 (text width 168 px) |
+| 375 × 667 | Portrait below 768 | 335 × 418.8 (width-bound, 78 spare) | n/a | 2 (223 px) |
+| 375 × 548 (a 667 px phone with the browser bars shown) | Portrait below 768 | 302.2 × 377.8 (height-bound) | n/a | 2 |
+| 667 × 375 | Landscape below 768 | 226.4 × 283 (height-bound) | n/a | 1 (515 px) |
+| 568 × 320 | Landscape below 768 | 182.4 × 228 | n/a | 1 (416 px) |
+| 844 × 390, insets left and right 47, bottom 21 | 768 and up | 212.4 × 265.5 | 398.2 × 265.5 | 2 under the 4:5 image (212 px), 1 under 3:2 |
+| 844 × 390, no insets | 768 and up | 229.2 × 286.5 | 429.7 × 286.5 | 2 / 1 |
+| 768 × 1024 | 768 and up | 568 × 710 | 568 × 378.7 | 1 |
+| 1024 × 768 | 768 and up | 505.6 × 632 | 696 × 464 | 1 |
+| 1440 × 900 | 768 and up | 610.2 × 762.8 | 1112 × 741.3 | 1 |
+| 1920 × 1080 | 768 and up | 754.2 × 942.8 | 1414.2 × 942.8; **G6 capped at 1200 × 800** | 1 |
+
+**Larger text and long captions.** C1 and C2 are in rem, so with 200% text size the reserve grows with the text (C2 is 120.4 px) and the image shrinks to keep room for it. Where a caption then needs more lines than reserved (measured at 200%: the longest takes 3 lines at 223 px), the block grows, the content becomes taller than the viewport and the dialog scrolls vertically, while the page behind stays locked (F5.2). The same holds for any future caption longer than two lines. Close scrolls with the content and stays first in the Tab order.
+
+**For Tech §7 `sizes` (E7).** The rendered width is `min(Wb, Hb * r, cap)`. With insets taken as 0, `vh` in place of `svh` and the constants rounded down, these never come out smaller than the box: below 768 px, portrait `min(calc(100vw - 40px), calc(80vh - 136px))`, landscape `min(calc(100vw - 160px), calc(80vh - 73px))`; 768 to 1023 px, 4:5 `min(calc(100vw - 200px), calc(80vh - 82px))` and 3:2 `min(calc(100vw - 200px), calc(150vh - 154px))`; from 1024 px, 4:5 `min(calc(100vw - 328px), calc(80vh - 108px))` and 3:2 `min(calc(100vw - 328px), calc(150vh - 204px))`. The cap needs no `sizes` term, because no file wider than the cap exists. Whether every target browser accepts `min()` and `vh` inside `sizes` is for the auditor to check when the strings go into Tech §7.
+
+**Motion.** None in T2.5: the dialog opens and closes, photos change and states switch instantly. T4.1 adds the open fade, the image cross-fade, the Close quarter turn and the Chevron nudge (brief §7.1).
 
 ---
 
@@ -943,6 +1002,8 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Closed ring (stone-500) | porcelain-50 | 6.04:1 | pass |
 | Bottom bar Call inset focus ring (porcelain-50) | magenta-600 | 6.61:1 | pass |
 | Focus ring and selected ring (rose-300) | plum-950 / plum-900 | 8.96 / 8.11:1 | pass |
+| Lightbox focus ring (rose-300, T2.5) | lightbox scrim `#321D28` | 8.14:1 | pass |
+| Lightbox icon button border and icon (cream-100, T2.5) | lightbox scrim `#321D28` | 13.39:1 | pass |
 | Secondary-on-plum border, hand line, nail contour (cream-100) | plum-950 | 14.73:1 | pass |
 | Swatch contour ring (plum-400 `#B596A5`) | plum-950 / plum-900 | 6.45 / 5.84:1 | pass |
 | Inactive shape outline (plum-300) | plum-950 | 8.80:1 | pass |
