@@ -2,7 +2,7 @@
 name: motion-3d-engineer
 description: Creative developer for motion, Lottie, icons and 3D. Use for T3.3 (SVG icon set), T3.4 (Lottie generator script), T4.1–T4.4 (reveal and icon animations, hero video controller with pause button, scroll-linked Lottie, React Three Fiber polish bottle) and any performance work on those.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: xhigh
 isolation: worktree
 color: purple

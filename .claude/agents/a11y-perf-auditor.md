@@ -2,7 +2,7 @@
 name: a11y-perf-auditor
 description: Read-only accessibility and performance auditor. Use before merging any visual or motion task and in T5.3 to run Lighthouse, measure colour contrast, check WCAG 2.2 AA, Core Web Vitals, bundle sizes and video/image weight against the targets in Tech.md §8. Reports findings, never edits code.
 tools: Read, Grep, Glob, Bash
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 permissionMode: plan
 color: yellow
