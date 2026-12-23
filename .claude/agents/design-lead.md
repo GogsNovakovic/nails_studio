@@ -2,7 +2,7 @@
 name: design-lead
 description: Design lead and copywriter. Use for Phase 0 tasks (T0.2 design directions, T0.3 design-system.md, T0.4 design-brief.md with final copy, T0.5 logo vectorisation) and any change to tokens, palette, layout or site copy. Writes docs and SVG assets, never application code.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, WebSearch
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 color: pink
 ---

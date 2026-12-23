@@ -8,13 +8,13 @@ The main Claude Code session is the **tech lead / orchestrator**. It reads the s
 
 | Agent | Model / effort | Writes code? | Owns | Works in |
 |---|---|---|---|---|
-| `design-lead` | Opus 5.5 / high | Docs + SVG only | T0.2–T0.5, tokens, palette, layout, all copy | main tree |
-| `frontend-engineer` | Opus 5.5 / high | Yes | T1.x, T2.x: layout, sections, content wiring, tabs, calculator, lightbox, FAQ, SVG hand, URL state | own worktree |
-| `motion-3d-engineer` | Opus 5.5 / xhigh | Yes | T3.3, T3.4, T4.x: icons, Lottie generator, reveals, hero video controller, R3F bottle | own worktree |
-| `qa-engineer` | Opus 5.5 / high | Tests only | AC verification, Vitest, Playwright, screenshots, T5.3 | main tree |
-| `a11y-perf-auditor` | Opus 5.5 / high | No (plan mode) | Lighthouse, contrast, WCAG, bundle and media weight | read-only |
-| `security-compliance` | Opus 5.5 / high | No (plan mode) | Headers/CSP, dependencies, secrets, rights, fictional-brand rules | read-only |
-| `spec-reviewer` | Opus 5.5 / high | No (plan mode) | Diff vs spec before every merge | read-only |
+| `design-lead` | Opus 5.6 / high | Docs + SVG only | T0.2–T0.5, tokens, palette, layout, all copy | main tree |
+| `frontend-engineer` | Opus 5.6 / high | Yes | T1.x, T2.x: layout, sections, content wiring, tabs, calculator, lightbox, FAQ, SVG hand, URL state | own worktree |
+| `motion-3d-engineer` | Opus 5.6 / xhigh | Yes | T3.3, T3.4, T4.x: icons, Lottie generator, reveals, hero video controller, R3F bottle | own worktree |
+| `qa-engineer` | Opus 5.6 / high | Tests only | AC verification, Vitest, Playwright, screenshots, T5.3 | main tree |
+| `a11y-perf-auditor` | Opus 5.6 / high | No (plan mode) | Lighthouse, contrast, WCAG, bundle and media weight | read-only |
+| `security-compliance` | Opus 5.6 / high | No (plan mode) | Headers/CSP, dependencies, secrets, rights, fictional-brand rules | read-only |
+| `spec-reviewer` | Opus 5.6 / high | No (plan mode) | Diff vs spec before every merge | read-only |
 
 There is no backend agent because there is no backend.
 
@@ -125,7 +125,7 @@ my ok before any agent changes code.
 - **Read-only agents stay read-only.** That is what keeps their reviews honest.
 - **Fresh context per task.** Subagents start clean, so they only see the spec and the task. Keep the docs current and they stay accurate.
 - **Spec first.** If an agent keeps asking the same question, the answer belongs in the docs, not in the chat.
-- **Model and effort:** every agent is pinned to `model: claude-opus-5-5` with `effort: high`; `motion-3d-engineer` runs at `effort: xhigh` because 3D, shaders and the Lottie generator need the deepest reasoning. Change `model:` or `effort:` in any agent file to trade cost for quality (`effort` accepts low, medium, high, xhigh, max). The main session's model and effort are set separately with `/model` in Claude Code.
+- **Model and effort:** every agent is pinned to `model: claude-opus-5-6` with `effort: high`; `motion-3d-engineer` runs at `effort: xhigh` because 3D, shaders and the Lottie generator need the deepest reasoning. Change `model:` or `effort:` in any agent file to trade cost for quality (`effort` accepts low, medium, high, xhigh, max). The main session's model and effort are set separately with `/model` in Claude Code.
 
 ## 7. Packages the agents may install without asking
 `lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`), `vite` (dev, pinned, Vitest's peer). Anything else: ask Goran.

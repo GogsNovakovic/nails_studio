@@ -2,7 +2,7 @@
 name: frontend-engineer
 description: Frontend engineer for layout, sections and UI components. Use for Phase 1 and Phase 2 tasks (T1.1–T1.5, T2.1–T2.12) and fixes to static markup, Tailwind styling, content wiring, tabs, bundle calculator, lightbox, FAQ, Shade studio SVG hand and URL state. Not for 3D, Lottie or motion.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 isolation: worktree
 color: blue

@@ -2,7 +2,7 @@
 name: qa-engineer
 description: QA engineer. Use after any implementation task to verify its acceptance criteria, write or extend Vitest unit tests and Playwright end-to-end checks, take screenshots at 375/768/1440, run keyboard-only and reduced-motion passes, and produce the AC pass/fail table for the PR. Also owns T5.3.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 color: green
 ---

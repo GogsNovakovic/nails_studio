@@ -2,7 +2,7 @@
 name: spec-reviewer
 description: Read-only code reviewer that checks a branch or PR against the spec. Use before every merge to compare the diff with the task's acceptance criteria, AGENTS.md rules, Tech.md architecture and the design brief, and to catch scope creep, hard-coded content, AI-slop copy and generic AI visuals. Reports findings, never edits code.
 tools: Read, Grep, Glob, Bash
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 permissionMode: plan
 color: orange
