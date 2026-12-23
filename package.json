@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -31,6 +32,7 @@
     "prettier": "3.10.2",
     "prettier-plugin-tailwindcss": "0.8.1",
     "serve": "14.2.8",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite": "8.4.4",

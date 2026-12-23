@@ -1664,7 +1664,7 @@ describe("brief §5 → content: every keyed row is in content, verbatim", () =>
           : asBrief(get(caseStudy, p));
       pairs.push([key, c[1], v]);
     }
-    // §5.7 gallery moves to T3.1 (PRD §10 14 Dec decision 3).
+    // §5.7 gallery: checked both ways in tests/images.test.ts (T3.1).
   }
 
   test("the deck parses into every subsection", () => {

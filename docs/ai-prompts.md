@@ -80,5 +80,49 @@ Extreme macro close-up of a closed eye with soft, natural-looking volume eyelash
 soft blush light, calm and elegant, editorial beauty photography, shallow depth of field. No makeup glitter, no text.
 ```
 
+## E. Gallery and studio plate (T3.1, Goran, PRD §10, 21 Dec, W1, W4 to W6): superseded, not used
+
+> **Superseded by stock photos (Goran, 22 Dec 2026, PRD §10, Z1, replacing W1, W4 and W5).** G1, G3, G4, G5, G8 and the studio plate are free Pexels photos (`docs/image-credits.md`, brief §5.7 and §6), so none of the prompts below was run and nothing in this site is credited "AI generated: ChatGPT" for these slots. The text stays for the record only; do not generate from it.
+
+G2, G6 and G7 are Pexels photos (`docs/image-credits.md`). The five AI gallery slots share one base prompt so they look like one set. Build each prompt as: **slot line, then the shared base, then the ratio line.** Captions and alt text are in `docs/design-brief.md` §5.7; the image must show exactly what they say.
+
+**Shared base (every gallery slot):**
+```
+Close-up beauty photograph of a woman's hands only, no face, no arms above the wrist. Natural skin with
+fine texture and knuckle creases, five fingers on each hand, relaxed realistic joints, every nail sitting
+straight on its nail bed. Nails pin-sharp, background soft. Plain warm blush-pink backdrop (matte paper or
+soft linen), soft diffused daylight from the upper left, gentle shadow, 100 mm macro lens, shallow depth of
+field, editorial nail portfolio photo, true-to-life colour. No text, no logos, no brand names, no rings or
+bracelets, no props, no watermark.
+```
+
+**Ratio lines:**
+- 3:2 slots (G3, G4): `Landscape 3:2 composition. Keep every nail inside the central half of the frame width, so a 4:5 crop from the centre still shows all of them.`
+- 4:5 slots (G1, G5, G8): `Portrait 4:5 composition, the hand filling about two thirds of the frame.`
+
+**Negative prompt** (if the tool supports it):
+`extra fingers, missing fingers, fused fingers, twisted or broken joints, distorted nails, nails off the nail bed, uneven nail lengths, text, letters, logo, watermark, face, jewellery, glitter background, neon lighting, plastic skin, CGI look, oversaturated`
+
+**Slot lines:**
+- **G1** (4:5), Teal cat-eye, almond: `One relaxed hand, fingers gently curved towards the camera, medium-length almond nails in deep teal cat-eye gel polish: a narrow, bright band of shimmering light runs down the middle of each nail over a dark glossy teal. All five nails the same.`
+- **G3** (3:2), Black and white French, almond: `One hand, fingers slightly fanned, medium almond nails on a sheer nude-pink base with crisp white French tips, and one or two very fine black hand-painted lines following the smile line on each nail. Minimal and graphic.`
+- **G4** (3:2), Neon V French, coffin: `One hand, fingers slightly fanned, long coffin-shaped nails on a sheer nude base with deep V-shaped French tips, each tip a different neon: hot pink, lime green, bright yellow and orange. High gloss.`
+- **G5** (4:5), Lilac and sky French with 3D flowers, square: `One hand, fingers together, short to medium square nails on a sheer nude base with French tips alternating soft lilac and pale sky blue. Two of the nails carry a small raised 3D gel flower in pastel pink and white, five petals with a tiny centre. High gloss.`
+- **G8** (4:5), Magenta gloss, almond, nails only (W6): `One relaxed hand, fingers gently curved, medium almond nails in a glossy deep magenta polish (a berry magenta, between raspberry and plum), with a soft highlight running down each nail. All five nails the same.`
+
+**The studio plate (W4):** §D "The studio" verbatim, then this add-on:
+```
+Close crop on the tabletop, eye level, the objects grouped in the middle band of the frame so both a 4:5
+and a 3:2 crop keep them. The three polish bottles have square glass bodies and plain blush-pink caps, no
+labels, like the bottle in the hero. Portrait 4:5. Leave out the vase, so the picture matches the alt text.
+```
+The studio plate does not use the shared gallery base.
+
+**How to generate**
+- Tool: ChatGPT (W5). Generate 3 to 4 variants per slot and keep the best one.
+- Reject any variant with a wrong finger count, a bent or doubled joint, a nail off its nail bed, uneven nail lengths, text, a logo, or a look that differs from the caption and alt text (brief §5.7, §6). For the studio plate, also reject labels on the bottles or a vase.
+- Export at least 1920 px on the long side. If the tool's largest size is smaller, export the largest it offers and tell FE, so `pnpm images` stops at that width instead of upscaling. If the tool has no 4:5 option, use portrait 2:3 with the hand centred; the 4:5 crop is made in the FE half of T3.1.
+- Save as PNG, named by slot, in `assets-src/images/` (gitignored): `g1.png`, `g3.png`, `g4.png`, `g5.png`, `g8.png`, `studio.png`. Note the date; design-lead adds the `docs/image-credits.md` rows ("AI generated: ChatGPT", date, prompt reference "ai-prompts.md §E") once the files exist.
+
 ## Rights
 Record AI-generated images and video in `docs/image-credits.md` as "AI generated (tool, date)". Check each tool's terms for commercial / portfolio use on your plan.
