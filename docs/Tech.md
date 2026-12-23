@@ -250,9 +250,13 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 | Gallery `-mobile` source, large plate G4 | `calc(100vw - 40px)` |
 | Gallery `-mobile` source, paired plates G2, G3, G6 | `calc(50vw - 28px)` |
 | Plate with no `-mobile` source (one list) | G1: `(width < 48rem) calc(100vw - 40px), ` + the desktop list; G5, G7, G8: `(width < 48rem) calc(50vw - 28px), ` + the desktop list |
+| Lightbox, below 768 px (every source on show is 4:5) | `(width < 48rem) and (orientation: portrait) min(calc(100vw - 40px), calc(80vh - 136px)), (width < 48rem) min(calc(100vw - 160px), calc(80vh - 73px))` |
+| Lightbox, desktop 4:5 source | `(width >= 64rem) min(calc(100vw - 328px), calc(80vh - 108px)), min(calc(100vw - 200px), calc(80vh - 82px))` |
+| Lightbox, desktop 3:2 source | `(width >= 64rem) min(calc(100vw - 328px), calc(150vh - 204px)), min(calc(100vw - 200px), calc(150vh - 154px))` |
 | Studio, mobile 3:2 source | `calc(100vw - 40px)` |
 | Studio, desktop source | `(width >= 87rem) 588px, (width >= 64rem) calc(50vw - 106px), calc(50vw - 50px)` |
 
+  The lightbox strings come from the image box formulas in DS §7.18 (E1, E7). A `-mobile` `<source>` uses the first lightbox row; a plate without one puts that row before its desktop list.
   The range syntax matches the hero `<source media>` and needs Safari 16.4 or later (checked in T5.3). If the T2.5 or T2.7 layout differs from DS §5.2, re-derive the strings rather than copying them.
 - **Skip video entirely** when `prefers-reduced-motion: reduce` or `navigator.connection?.saveData` is true. No video bytes are downloaded.
 - **Pause/play button:** bottom-right corner of the hero on desktop, top-right corner of the poster on mobile (the falling drop crosses the lower right edge; see `docs/design-system.md` §9), 44×44 px hit area, icon swaps Play/Pause, `aria-label` "Pause background video" / "Play background video". Required because the loop runs for more than 5 seconds (WCAG 2.2.2).
