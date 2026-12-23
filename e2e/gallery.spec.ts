@@ -184,8 +184,10 @@ for (const viewport of VIEWPORTS) {
       context,
     }) => {
       await gotoHydrated(page);
-      context.on("page", (popup) => void popup.close());
-      // On window, after the island's document listener has run.
+      // On window, after the island's document listener has run: note whether
+      // the island took the click, then stop the browser's own action. That
+      // action depends on the platform (Meta+click opens a tab on macOS, but
+      // follows the link in this tab on Linux) and could unload the page.
       await page.evaluate(() => {
         const w = window as unknown as { __clicks: string[] };
         w.__clicks = [];
@@ -195,6 +197,7 @@ for (const viewport of VIEWPORTS) {
             w.__clicks.push(
               `${type} ${link?.dataset.lightboxOpen} ${event.defaultPrevented ? "taken" : "left"}`,
             );
+            event.preventDefault();
           });
         }
       });
@@ -221,6 +224,7 @@ for (const viewport of VIEWPORTS) {
       await openPlate(page, G.g1);
       expect(await events()).toEqual(["click 0 taken"]);
       await expect(page).toHaveURL(/\/$/);
+      expect(context.pages(), "no tab or window opened").toHaveLength(1);
     });
 
     test("F5.2, E4, E5: Left, Right, Previous and Next walk all eight photos and wrap both ways; one live region", async ({
