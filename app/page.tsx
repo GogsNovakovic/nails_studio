@@ -1,6 +1,7 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
+import { Gallery } from "@/components/sections/Gallery";
 import { Hero } from "@/components/sections/Hero";
 import { Offers } from "@/components/sections/Offers";
 import { Prices } from "@/components/sections/Prices";
@@ -18,6 +19,7 @@ export default function Home() {
         <Services />
         <Prices />
         <Offers />
+        <Gallery />
       </main>
       <Footer />
       <MobileActionBar />
