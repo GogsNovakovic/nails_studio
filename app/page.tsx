@@ -6,6 +6,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Offers } from "@/components/sections/Offers";
 import { Prices } from "@/components/sections/Prices";
 import { Services } from "@/components/sections/Services";
+import { ShadeStudio } from "@/components/sections/ShadeStudio";
 
 // Sections arrive in T2.x, in PRD §6 order, from the Hero (T2.1). The bar
 // comes last in the DOM and tab order (D14). <main> has no tabindex: the skip
@@ -20,6 +21,7 @@ export default function Home() {
         <Prices />
         <Offers />
         <Gallery />
+        <ShadeStudio />
       </main>
       <Footer />
       <MobileActionBar />

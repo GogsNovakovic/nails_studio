@@ -375,6 +375,67 @@ describe("Lightbox is the only Gallery client island and reaches no repo file (T
   });
 });
 
+describe("the four Shade studio islands import only React, each other and lib/look-url.ts (T2.6; Tech §2; PRD §10, 24 Dec, J3)", () => {
+  const ISLANDS = [
+    "components/shade/LookButton.tsx",
+    "components/shade/LookSummary.tsx",
+    "components/shade/NailHand.tsx",
+    "components/shade/ShadeProvider.tsx",
+  ];
+  const LOOK_URL = "lib/look-url.ts";
+  const SECTION = "components/sections/ShadeStudio.tsx";
+  const { clientFiles } = scan(REPO, ["tests/fixtures"]);
+  /** Specifiers of `file` that are packages. */
+  const packagesOf = (file: string) =>
+    parseSource(join(REPO, file)).specifiers.filter(
+      (spec) => resolveSpecifier(spec, join(REPO, file), REPO) === null,
+    );
+
+  test("they are the only client files in components/shade: the hand and the pickers are Server Components", () => {
+    expect(
+      clientFiles.filter((f) => f.startsWith("components/shade/")),
+    ).toStrictEqual(ISLANDS);
+    for (const file of [
+      SECTION,
+      "components/shade/HandArt.tsx",
+      "components/shade/ShadePicker.tsx",
+      "components/shade/ShapePicker.tsx",
+      "components/shade/FinishPicker.tsx",
+      "components/ui/Swatch.tsx",
+    ]) {
+      expect(existsSync(join(REPO, file)), file).toBe(true);
+      expect(clientFiles).not.toContain(file);
+    }
+  });
+
+  test.each(ISLANDS)(
+    "%s reaches nothing else: no content/, lib/fill or MetaLine",
+    (island) => {
+      const allowed = new Set([...ISLANDS, LOOK_URL]);
+      expect(
+        reachable(REPO, island).filter((f) => !allowed.has(f)),
+      ).toStrictEqual([]);
+      expect([...new Set(packagesOf(island))]).toStrictEqual(["react"]);
+    },
+  );
+
+  test("lib/look-url.ts has no import at all", () => {
+    expect(parseSource(join(REPO, LOOK_URL)).specifiers).toStrictEqual([]);
+  });
+
+  test("the reachability walk bites: the section's server tree does reach the islands, content/shades, lib/fill and lib/look-url", () => {
+    expect(reachable(REPO, SECTION)).toEqual(
+      expect.arrayContaining([
+        ...ISLANDS,
+        "content/copy.ts",
+        "content/shades.ts",
+        "lib/fill.ts",
+        LOOK_URL,
+      ]),
+    );
+  });
+});
+
 describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
   const result = scan(FIXTURE);
 

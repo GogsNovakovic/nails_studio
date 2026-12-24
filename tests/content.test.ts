@@ -1132,7 +1132,7 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
     ).toStrictEqual([]);
   });
 
-  test("no 'NN min' or 'NN%' in code outside content/ (the parser's error message and the hero's layout percentages excepted, by exact line)", () => {
+  test("no 'NN min' or 'NN%' in code outside content/ (the parser's error message, the hero's and the Shade studio stage's layout percentages excepted, by exact line)", () => {
     expect(
       hits(NON_CONTENT_CODE, /\b\d+ ?(min|mins|minutes)\b/, {
         allow: [
@@ -1142,12 +1142,16 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
     ).toStrictEqual([]);
     // Layout percentages in the hero (poster crops, text top 16%) are
     // allowed by exact line: F8.1 is about content numbers, not layout
-    // (PRD §10, 19 Dec, V3).
+    // (PRD §10, 19 Dec, V3). The Shade studio stage has two more: the ledge
+    // is the niche's bottom 18% (DS §3.1) and the forearm fade starts at 58%
+    // of the hand's box + 143 px (DS §3.3).
     expect(
       hits(NON_CONTENT_CODE, /\d+ ?%/, {
         allow: [
           'components/sections/Hero.tsx: className="size-full object-cover max-md:portrait:object-[50%_8%] max-md:landscape:object-[50%_14%]"',
           'components/sections/Hero.tsx: className="relative lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:top-[16%]"',
+          'components/sections/ShadeStudio.tsx: <div className="absolute inset-x-0 bottom-0 h-[18%] bg-ledge" />',
+          'components/shade/HandArt.tsx: "md:mask-[linear-gradient(to_right,var(--color-cream-100)_calc(58%+143px),transparent)]",',
         ],
       }),
     ).toStrictEqual([]);
@@ -1287,6 +1291,54 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
     );
     const islandCode = code("components/ui/BundleCalculator.tsx");
     expect(islandCode).not.toMatch(/\bgetDiscount\b|\bfill\(|offerCopy/);
+  });
+
+  test("the Shade studio files type no €, minutes, shade, shape or finish label or section copy (T2.6, J3)", () => {
+    const files = SITE.filter(
+      (f) =>
+        f.startsWith("components/shade/") ||
+        f === "components/sections/ShadeStudio.tsx" ||
+        f === "components/ui/Swatch.tsx",
+    );
+    // The eight shade modules, the section and the swatch: none missed.
+    expect(files).toHaveLength(10);
+    // Code only (comments stripped); "min" followed by "-" (min-w-*, …)
+    // and `minmax(` are CSS. The two "%" are covered by exact line above.
+    expect(
+      hits(files, /€|\bmins?\b(?!-)|\bminutes?\b|\d+ ?min\b/, { allow: [] }),
+    ).toStrictEqual([]);
+    const values = [
+      ...shades.map((s) => s.name),
+      ...shapes.map((s) => s.label),
+      ...finishes.map((f) => f.label),
+      shadeNumber,
+      copy.shadeStudio.eyebrow,
+      copy.shadeStudio.heading.text,
+      copy.shadeStudio.intro,
+      copy.shadeStudio.groupShade,
+      copy.shadeStudio.groupShape,
+      copy.shadeStudio.groupFinish,
+      copy.shadeStudio.dragHint,
+      copy.shadeStudio.summaryLabel,
+      copy.shadeStudio.summary,
+      copy.shadeStudio.call,
+      copy.shadeStudio.note,
+    ];
+    const found = files.flatMap((f) => {
+      // Import lines name the icon modules ("…/icons/Almond").
+      const text = code(f)
+        .split("\n")
+        .filter((line) => !/^\s*(import|\} from)\b/.test(line))
+        .join("\n");
+      return values
+        .filter((v) =>
+          new RegExp(
+            `["'\`>]\\s*${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*["'\`<]`,
+          ).test(text),
+        )
+        .map((v) => `${f}: ${v}`);
+    });
+    expect(found).toStrictEqual([]);
   });
 
   test("no content sentence is typed into app/, components/ or lib/", () => {

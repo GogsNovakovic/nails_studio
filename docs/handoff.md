@@ -1,11 +1,11 @@
 # Session handoff
 
-> Written 24 Dec 2026 (T2.6 plan approved, hand sketch waiting for Goran) by the orchestrator session so a fresh session can continue without the chat.
+> Written 24 Dec 2026 (T2.6 done, waiting for Goran's push and merge) by the orchestrator session so a fresh session can continue without the chat.
 > Read this after `AGENTS.md`, `docs/tasks.md` and `docs/agents-playbook.md`. Overwrite it at the next handoff.
 
 ## 1. Where we are
 
-**Phase 0, Phase 1, T2.1 to T2.5 (with T2.3b), T3.1, T3.2, T3.3 and T3.3b are merged** (`main` at `843d8b6`, PR #21 decisions J1 and J2; CI green). **T2.6 Shade studio is in progress** on `feat/t2.6-shade-studio`: plan approved (J3 to J10, PRD §10, 24 Dec), docs committed, no application code yet. The hand sketch waits for Goran's approval (§16).
+**Phase 0, Phase 1, T2.1 to T2.5 (with T2.3b), T3.1, T3.2, T3.3 and T3.3b are merged** (`main` at `843d8b6`, PR #21 decisions J1 and J2; CI green). **T2.6 Shade studio is done** on `feat/t2.6-shade-studio`, approved by Goran, and waits for his push and merge (§16).
 
 | Task | Status | Notes |
 |---|---|---|
@@ -18,7 +18,7 @@
 | T2.4 | `[x]` | Merged (PR #17). As built: §13 |
 | T3.1 | `[x]` | Merged (PR #18). As built: §14 |
 | T2.5 | `[x]` | Merged (PR #20). As built: §15 |
-| T2.6 | `[~]` | Plan approved, sketch drawn, build not started: §16 |
+| T2.6 | `[x]` | Committed, not merged yet. As built: §16 |
 | All others | `[ ]` | |
 
 ## 2. Branches and git
@@ -26,7 +26,7 @@
 | Branch | Base | State |
 |---|---|---|
 | `main` | | `843d8b6`, local and `origin` equal on 24 Dec. After Goran's GitHub merges run `git fetch origin` before trusting local `main` |
-| `feat/t2.6-shade-studio` | `main` | Main tree. Docs only so far (PRD, Tech, DS v1.8, brief, tasks, this file). Not pushed |
+| `feat/t2.6-shade-studio` | `main` | Main tree. T2.6 complete: docs, code, tests. Not pushed |
 
 Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the commands and PR text. `gh` is not installed; read CI from `curl -s "https://api.github.com/repos/GogsNovakovic/nails_studio/actions/runs?per_page=4"`.
 
@@ -36,7 +36,7 @@ Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the 
 
 **Tooling:** pnpm 12.29.0 from the nvm Node (`export PATH="$HOME/.nvm/versions/node/v26.14.0/bin:$PATH"`). Gates before every commit: `format:check`, `lint`, `typecheck`, `test`, `build`, `BUILT_HTML=required pnpm exec vitest run tests/built-html.test.ts`, `pnpm e2e` (Playwright serves `out/` itself, Chromium headless shell, refuses a stale `out/`). Never run two at once that write `.next/` or `out/`. CI runs the same sequence. Prettier ignores `docs/`. Evidence screenshots land in `test-results/` (not committed).
 
-**Checks in the repo:** `pnpm test` runs `lib/*.test.ts` and `tests/` (content vs PRD/DS/brief, F8.1 scans, F8.2 mutation, hygiene, icons, images, the client-import guard: `Tabs`, `BundleCalculator` and `Lightbox` are the only client islands and import only React). `tests/built-html.test.ts` (99 checks) runs strict with `BUILT_HTML=required`. `e2e/` (205 tests): `prices`, `offers`, `gallery` (107), `images`, `page`, `a11y` (axe, only the R1 waiver, asserted). `gotoHydrated` waits for every island in `HYDRATION_PROBES` (`e2e/helpers.ts`); **every new client island adds its probe there**. The larger-text e2e tests use desktop emulation, so they do not see a widened phone viewport (§7, J1). Still manual: the icon bbox check, US spellings and AI-filler words, screen-reader listening (T5.3).
+**Checks in the repo:** `pnpm test` runs `lib/*.test.ts` and `tests/` (content vs PRD/DS/brief, F8.1 scans, F8.2 mutation, hygiene, icons, images, the client-import guard: `Tabs`, `BundleCalculator` and `Lightbox` import only React; the four Shade studio islands only React, each other and `lib/look-url.ts`). `tests/built-html.test.ts` (108 checks) runs strict with `BUILT_HTML=required`. `e2e/` (284 tests): `prices`, `offers`, `gallery` (107), `shade-studio`, `images`, `page`, `a11y` (axe, only the R1 waiver, asserted). `gotoHydrated` waits for every island in `HYDRATION_PROBES` (`e2e/helpers.ts`); **every new client island adds its probe there**. The larger-text e2e tests use desktop emulation, so they do not see a widened phone viewport (§7, J1). Still manual: the icon bbox check, US spellings and AI-filler words, screen-reader listening (T5.3).
 
 ## 3. Decisions from these sessions (all in PRD §10)
 
@@ -96,8 +96,8 @@ All are in DS §12 unless noted.
 
 - **Every task:** `pnpm format` on touched files; `format:check` is in CI (since T1.4). **Tailwind scans source text:** never put a class flush against a template expression (`lg:px-24${x}` is never generated); build class lists as arrays joined with spaces, and keep bare utility words (`transition`, `ring`, `static`) out of comments. `tests/built-html.test.ts` fails on any class without CSS. Components use semantic utilities (`bg-page`, `text-fg`, …), never palette names or hex; plum components never use roles marked "(not used)" on plum (band, leader, focus-media, open, closed, marble-vein), which inherit light values there. Never `outline-none`/`outline-hidden` on focusable elements (DS §7.12); QA greps for it in T5.3.
 - **Before any deploy:** do not connect Cloudflare auto-deploy until the layout has `noindex` and the fictional-brand footer note (AGENTS rule 6; T1.5 / T5.2). `layout.tsx` still carries create-next-app metadata (T5.2 replaces it from `content/`).
-- **Performance (Tech §8, PRD §10, 21 Dec, M3; 23 Dec, J2):** the client JS target is **≤ 150 KB gzip (150,000 B)**, with a cap per task in Tech §8 and `docs/tasks.md`; over a cap, ask Goran first. Measured as: every `<script src>` in `out/index.html` except the `noModule` one, deduplicated, each `gzip -9 < file | wc -c` (stdin, so no file name in the header), summed. **After T2.5: 139,976 B, 10,024 B left, of which the caps use 9,700** (T2.5 cost 1,218 B; `main` before it 138,758 B). React is about 76 KB, the Next client runtime about 54 KB. The 3D chunk keeps its own ≤ 250 KB lazy budget. `index.html` 21,643 B and CSS 9,778 B gzip. Every new client island reports its bytes. Two fonts are preloaded (Figtree, Bodoni roman), the italic is not (V2); it works only because both `Bodoni_Moda` calls register the family "Bodoni Moda" (a built-HTML test guards it).
-- **Typography (T1.5, decided 17 Dec):** Tailwind's default font families are reset in T1.5 (`--font-*: initial`), only `font-display` and `font-body` remain; no global `antialiased`, revisit for light text on plum in T2.6.
+- **Performance (Tech §8, PRD §10, 21 Dec, M3; 23 Dec, J2):** the client JS target is **≤ 150 KB gzip (150,000 B)**, with a cap per task in Tech §8 and `docs/tasks.md`; over a cap, ask Goran first. Measured as: every `<script src>` in `out/index.html` except the `noModule` one, deduplicated, each `gzip -9 < file | wc -c` (stdin, so no file name in the header), summed. **After T2.6: 140,841 B, 9,159 B left** (T2.6 cost 865 B of its 3.7 KB cap; after T2.5 it was 139,976 B). React is about 76 KB, the Next client runtime about 54 KB. The 3D chunk keeps its own ≤ 250 KB lazy budget. `index.html` 31,300 B and CSS 10,821 B gzip. Every new client island reports its bytes. Two fonts are preloaded (Figtree, Bodoni roman), the italic is not (V2); it works only because both `Bodoni_Moda` calls register the family "Bodoni Moda" (a built-HTML test guards it).
+- **Typography (T1.5, decided 17 Dec):** Tailwind's default font families are reset in T1.5 (`--font-*: initial`), only `font-display` and `font-body` remain; no global `antialiased`; only `[data-surface="plum"]` has it (J10).
 - **T4.1 motion:** add the `prefers-reduced-motion` override for the `--duration-*` tokens together with the component rules (DS §8.2). Icon motion per Tech §5: hidden state `1 2` / `1.001` from a class `DrawOnView` adds after hydration and removes when done; transforms in viewBox units (Gift's 3 px lift at 24 px is 6 units); bottle tilt ≤ 8°; Lash blink stops at `scaleY(0.15)`; a 6° finger flex opens the Hand's knuckle joints by 0.65 px at 32 px (under the line width, accepted).
 - **T5.1 styleguide:** Tailwind drops unused theme variables from the output, so the styleguide must reference every token (or use `@theme static`) to show them all (F11.1); demo `contour` inside a plum wrapper only. Icons at 20 to 48 px (brief §4.15): Hand, Lash and Wax read poorly below 32 px and the tipped bottle's drop blurs into the cap at 20 px; that is expected, they are used at 32 px and up (tipped at 96 px).
 - **Using `lib/` in T2.x:** Offers fills `getDiscount()`'s `line`/`hint` templates (and `offerCopy.numeral` with `{ value }`) with `fill`; VisitStatus calls `fill(copy.visit.status[key], runtime)` from `visitStatus(now)`; LookSummary fills `shadeStudio.summary` with `lookLabels(look)`; `services.meta`, `visit.status.*` and the summary go through `splitMeta` (dot `aria-hidden`, `sr-only` comma in the component); FAQ renders `faq.more` with `fillParts(text, {}, { keep: ["phone"] })` and wraps the phone part in the `tel:` link; Services runs `withDerivedIds(meta, categoryId)` before `fill`. **Measure in T2.3 and T2.10** the client chunks of Offers and VisitStatus: `fill.ts` pulls prices, offers and studio, and `hours.ts` pulls `content/copy.ts`; if heavy, the server parent passes filled strings (PRD §10, 16 Dec review). The registry guard is vacuous until the first `"use client"` file lands; then add an assertion that it found client files. `faq.lash-time` relies on both Russian Volume sets being 120 min. Footer badge `alt` uses `studio.name` (brief §4.12).
@@ -115,7 +115,8 @@ All are in DS §12 unless noted.
 
 ## 7. Open items and what waits on Goran
 
-- **Waiting on Goran: the T2.6 hand sketch** (§16).
+- **Waiting on Goran: a new background for the Shade studio.** He finds plum-950 tiring and the H2 hard to read (24 Dec). Tokens are design-lead's; every contrast pair on plum and the lightbox scrim must be re-measured.
+- **Waiting on Goran: a lighter process from T2.7 on** (portfolio, not a client job): the orchestrator drafts changes to `AGENTS.md`, the playbook and `docs/tasks.md` after the T2.6 merge, for his approval.
 - **Waiting on Goran, before T4.4:** where the drag hint goes on phones; the brief gives it no place below 768 px. Design-lead proposes two lines in the free 50 px above the niche.
 - **Enlarged text on phones (J1, fix in T2.12):** mobile emulation, 375 × 667, `html{font-size:200%}`, open G7: the lightbox is 555 px wide and Previous is off-screen. Header, Services and Prices overflow sideways, which widens the phone's layout viewport; with only the Gallery on the page the lightbox is right. Also at 375 px with 150% text, and at 320 px with 130% text or WCAG 1.4.12 spacing. Until then DS §7.18's "up to 200%" does not hold on phones.
 - **Waiting on Goran, before T4.1:** the Arrow slide easing (recommendation `--ease-out`). Optional: `actions/cache` v5.1.0 to v6.1.0 (one line in CI).
@@ -131,8 +132,8 @@ All are in DS §12 unless noted.
 
 ## 8. Next 3 steps
 
-1. **Goran approves the hand sketch** or asks for changes (§16). Changes: frontend-engineer, in `assets-src/sketches/t26-hand/` only, using `source/`.
-2. **Build T2.6** (frontend-engineer, `isolation: worktree`, copy the branch's `docs/` in first), then QA, spec-reviewer and a11y-perf-auditor in parallel, fix round if needed, gates, commit, close-out, PR text for Goran.
+1. **Goran pushes and merges T2.6**; then check CI, remove the build worktree and its branch.
+2. **The Shade studio background** (§7) and **the lighter process** (§7), each in its own docs-first change, for Goran's approval.
 3. T2.7 The studio, plan first. Decide the Arrow slide easing before T4.1. Free decision letters: **Q, T, U**; J continues at J12.
 
 ## 9. T1.5 as delivered (17 Dec)
@@ -179,17 +180,14 @@ Fix round after the first review: text over 100% overlapped the photo and the di
 
 Measured on the final build: client JS 139,976 B, CSS 9,778 B, `index.html` 21,643 B gzip; 0 overlaps, cut-offs or sideways scrolls in 800 layouts per engine (Chromium and WebKit, desktop emulation; 8 photos, 10 viewports, text 100 to 200% with and without 1.4.12 spacing; the old build fails 378); axe 0 violations in the open dialog; counter 7.99:1, caption 13.37:1, focus ring 8.13:1; no lightbox image requested before the first open. Measured before the fix round and not repeated: Lighthouse mobile 100/100/100, LCP 1.28 s (was 1.13 s: the document needs one more round trip), CLS 0.0008.
 
-## 16. T2.6 in progress (24 Dec)
+## 16. T2.6 as delivered (24 Dec)
 
-**Decisions** (PRD §10, 24 Dec; Tech §2, §6; DS v1.8; brief §4.7): J3 server-rendered markup, client code only holds the look, data-free `lib/look-url.ts`; J4 `useSyncExternalStore`, separate hidden live region that is empty until the first pick; J5 a pick also writes `#shade-studio`, other query params kept; J6 empty CSS niche and ledge until T4.4; J7 one hand drawing, fingers-up and cropped at the wrist below 768 px; J8 instant changes with hooks, motion in T4.1; J9 pickers hidden without JS; J10 `antialiased` on plum, lightbox included, confirmed by a side-by-side screenshot; J11 layout values by design-lead, for Goran to review with the built section.
+Decisions J3 to J11 are in PRD §10 (24 Dec); Tech §2 and §6; DS v1.8 §3.3, §7.8 to §7.10; brief §4.7. Files: `components/sections/ShadeStudio.tsx` and, in `components/shade/`, the server parts `HandArt`, `ShadePicker`, `ShapePicker`, `FinishPicker` and the client islands `ShadeProvider`, `LookButton`, `NailHand`, `LookSummary`; `components/ui/Swatch.tsx`; `lib/look-url.ts` (data-free, with tests; `lib/look.ts` delegates to it); `app/globals.css` (niche and ledge roles, nail layer switches, smoothing on plum); `content/shades.ts` (cat-eye fade stops); `e2e/shade-studio.spec.ts`, plus updates in `e2e/` and `tests/`.
 
-**Sketch** (gitignored, only on Goran's Mac): `assets-src/sketches/t26-hand/`: `preview.html`, `hand.svg`, `desktop-1440.png`, `mobile-375.png`, `sheet.png`, `README.md` (build notes), `source/` (generator and crop check). Nails uncropped in all five boxes, 3 shapes and 4 finishes, Chromium and WebKit. Orchestrator's view: the phone version is strong; on desktop the two forearm lines stop abruptly at the right edge, the one thing worth refining.
+- **The hand:** the approved sketch, unchanged (`assets-src/sketches/t26-hand/`, gitignored, only on Goran's Mac). One nail with every shape and finish as a layer, cloned with `<use>`; inherited CSS variables switch the layers. The forearm fades out through a CSS mask on the box, from 768 px only.
+- **For T4.1:** hooks `data-shape`, `data-finish`, `data-look-option`, `data-swatch`, `data-look-underline`, `data-look-summary`, `data-look-call`. `transition: fill` does nothing under gloss, chrome and cat-eye (gradients), and the shapes switch with `display`, which cannot fade (Tech §6).
+- **For T4.4:** `data-bottle-niche` (keep it as the loading placeholder) and `data-drag-hint` (its line is reserved from 768 px).
+- **URL writes:** `pick` passes `history.state` to `replaceState`; with `null` the Next router writes twice and Safari (100 writes per 10 s) takes the page down after about 50 quick picks. After a plain hash link the first pick still writes twice (accepted, not reachable by hand).
+- **Fix round after review:** the Call's label spilled out of the button at 200% text on phones; selected underline and swatch fills vanished in forced colours; "Cat-eye" broke at its hyphen in the summary.
 
-**For the build:**
-- Files: client `ShadeProvider`, `LookButton`, `NailHand`, `LookSummary`; server `components/sections/ShadeStudio.tsx`, `HandArt`, `ShadePicker`, `ShapePicker`, `FinishPicker`, `components/ui/Swatch.tsx`; `lib/look-url.ts` with tests; `app/page.tsx`; `app/globals.css` (niche and ledge roles, smoothing, its "v1.7" comment). Client files never import `content/`, `lib/fill` or `MetaLine`.
-- Cap 3.7 KB over 139,976 B; the prototype measured 625 B. `index.html` grows from 21.6 to about 28.8 KB gzip: check LCP.
-- Selectors such as `[data-shape] .x` do not match inside `<use>`: use inherited CSS variables or inline the nails. The lying and upright hand need different `viewBox` values.
-- The cat-eye band's fade stops (0, 1/3, 2/3, 1) go into `content/shades.ts`.
-- Small doc gaps to close with the build: Tech §6 says `mask` for the French tip, the sketch uses `clipPath`; DS §3.3 gives no path or width for the gloss highlight (sketch: 1.75 px), design-lead confirms; the `lib/` list and the URL sync line in `AGENTS.md` do not name `lib/look-url.ts` yet (needs Goran's ok).
-- QA: probe `#shade-studio [data-look-option]`; three existing built-HTML checks need an update (heading list, page-wide `aria-live` count, the `NN%` check against the ledge's 18%); an import guard for the new islands.
-- Prototype and measuring scripts were in the 24 Dec session's scratchpad and may be gone.
+Measured on the final build: client JS 140,841 B (+865 B, cap 3.7 KB), `index.html` 31,300 B (the estimate was 28.8 KB), CSS 10,821 B gzip. Lighthouse mobile before the fix round: 100/100/100, LCP 1,279 ms and CLS 0.0008, the same as `main`. Gates: 1,112 unit tests, 108 built-HTML checks, 284 e2e. Not tested: Firefox, real iPhone, real Windows High Contrast, screen readers (T5.3).

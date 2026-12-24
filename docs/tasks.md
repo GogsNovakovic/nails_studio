@@ -33,7 +33,7 @@
 - [x] **T2.3b** [QA] Chore: `e2e/` suite with `@playwright/test` and `@axe-core/playwright` (both pre-approved), ports T2.3's F3.2 and F3.3 checks; axe excludes only `label-content-name-mismatch` on `a[data-prices-tab]` (PRD §10, 20 Dec, R1; 21 Dec, K9)
 - [x] **T2.4** [FE] Offers / Build your bundle: Server Component `Offers` passes the 8 filled results to the React-only client `BundleCalculator`; plan S1 to S14, review Y1 to Y3 (PRD §10, 21 Dec); `e2e/offers.spec.ts` · *F4.1–F4.5*
 - [x] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images); decisions E1 to E13 (PRD §10, 23 Dec); `e2e/gallery.spec.ts` · *F5.1–F5.4*
-- [~] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet, no motion yet); plan J3 to J10 (PRD §10, 24 Dec), hand sketch approved by Goran before the build; F10.1 and F10.3 for the hand only; client JS cap 3.7 KB (PRD §10, 23 Dec, J2) · *F10.1–F10.4, F10.7–F10.9*
+- [x] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet, no motion yet); plan J3 to J10 (PRD §10, 24 Dec), hand sketch approved by Goran before the build; F10.1 and F10.3 for the hand only; client JS cap 3.7 KB (PRD §10, 23 Dec, J2) · *F10.1–F10.4, F10.7–F10.9*
 - [ ] **T2.7** [FE] The studio
 - [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
 - [ ] **T2.9** [FE] Testimonials
@@ -62,7 +62,8 @@
 - [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex, favicon from `public/brand/logo-mark.svg` (T0.5) replacing the default `app/favicon.ico` · *N4*
 - [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7; Safari / iOS check that the hero poster preloads (`imagesrcset`, `media`) work and only one poster downloads (PRD §10, 19 Dec, V1) · *N1–N7*
   Lightbox checks from T2.5 (PRD §10, 23 Dec): VoiceOver and NVDA on open, next and reopen (the counter and caption must not be read twice); a real iPhone (swipe, pinch and pan, notch, scroll lock, a pinch-zoomed dialog that also has to scroll); Android long-press and Back (E13); Firefox (`min()` and `vh` in `sizes`, text-only zoom) and iOS text size; classic scrollbars on Windows; G6 sharpness on a retina screen
-  Shade studio checks from T2.6 (PRD §10, 24 Dec): VoiceOver and NVDA announce each pick once and nothing on load (J4); SVG gradients, masks and CSS variables in Safari and Firefox
+  Shade studio checks from T2.6 (PRD §10, 24 Dec): VoiceOver and NVDA announce each pick once and nothing on load (J4); SVG gradients, masks and CSS variables in Safari and Firefox; real Windows High Contrast (swatch fills, selected underlines); at 1024 px with text-only zoom at 200% "Neon pink" and "Peach ombre" overlap by 1.4 px
+  Found in the T2.6 audit, older than T2.6: the selected underline of the Prices tabs disappears in forced colours (check the Offers toggles too); sideways page overflow with WCAG 1.4.12 spacing at 1024 px
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
 - [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
 - [ ] **T5.4** [FE] Deploy to Cloudflare, verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*

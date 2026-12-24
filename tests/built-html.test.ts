@@ -11,7 +11,9 @@
  * no video or button yet, DOM order h1, lead, CTA row), Offers (T2.4: the
  * live region, the S5 stack, the no-JS list, P2, the T4.1 hooks, no Offers
  * copy in any JS file, the band selection rule), the Gallery and the closed
- * Lightbox (T2.5: plates, sources, Tech §7 `sizes`, slides, labels), the fonts (the
+ * Lightbox (T2.5: plates, sources, Tech §7 `sizes`, slides, labels), the Shade
+ * studio (T2.6: the default look, pickers, live region, no-JS classes, no shade
+ * data in any JS file), the fonts (the
  * italic Bodoni shares the roman's family and is not preloaded, V2), that
  * every class in the HTML has CSS behind it (Tailwind source scan) and the
  * copy hygiene of the rendered text.
@@ -39,10 +41,12 @@ import { copy, sections } from "@/content/copy";
 import { gallery, type GalleryImage, type ImageRatio } from "@/content/gallery";
 import { offerCopy, offers } from "@/content/offers";
 import { priceCategories, type CategoryId } from "@/content/prices";
+import { defaultLook, finishes, shades, shapes } from "@/content/shades";
 import { studio } from "@/content/studio";
 import { getDiscount } from "@/lib/bundle";
 import { fill, withDerivedIds } from "@/lib/fill";
 import { portfolioHref, sectionHref, telHref } from "@/lib/links";
+import { lookLabels } from "@/lib/look";
 import { formatPrice, formatPriceParts } from "@/lib/price";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -1310,22 +1314,25 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(intro).toHaveLength(1);
     });
 
-    test("page headings: h1, the Services h2, the Prices h2 with its four no-JS h3s, then the Offers and Gallery h2s (K1, L2; T2.4, T2.5)", () => {
+    test("page headings: h1, the Services h2, the Prices h2 with its four no-JS h3s, then the Offers, Gallery and Shade studio h2s (K1, L2; T2.4 to T2.6)", () => {
       expect(byTag(body, "h2").map((h) => h.attrs.id)).toStrictEqual([
         "services-title",
         "prices-title",
         "offers-title",
         "gallery-title",
+        "shade-studio-title",
       ]);
       const headings = elements(main).filter((el) => /^h[1-6]$/.test(el.tag));
       // Document order: the Prices h3s sit inside section#prices, so they
       // come before the Offers h2. Offers adds no heading of its own below
-      // its h2 (the no-JS list has none, DS §7.11 S7); the Gallery has only its h2.
+      // its h2 (the no-JS list has none, DS §7.11 S7); the Gallery and the
+      // Shade studio have only their h2.
       expect(headings.map((h) => h.tag)).toStrictEqual([
         "h1",
         "h2",
         "h2",
         ...IDS.map(() => "h3"),
+        "h2",
         "h2",
         "h2",
       ]);
@@ -1336,6 +1343,7 @@ describe.skipIf(SKIP)(TITLE, () => {
         ...IDS.map(() => ""),
         "offers-title",
         "gallery-title",
+        "shade-studio-title",
       ]);
       // The h3s are the category labels, one per panel, each its panel's
       // first child, so they follow the Prices h2 in document order.
@@ -1837,15 +1845,20 @@ describe.skipIf(SKIP)(TITLE, () => {
     });
 
     test("F4.5, S6: one aria-live=polite aria-atomic region holding a single <p> with the filled offers.hint.none; nothing interactive inside", () => {
-      // The only live region outside a dialog; the closed Lightbox has its own
-      // (T2.5, PRD §10, 23 Dec, E5), checked in the T2.5 block.
+      // The page has two live regions outside a dialog: this one, then the
+      // Shade studio's (T2.6, J4), checked in the T2.6 block. The closed
+      // Lightbox has its own (T2.5, PRD §10, 23 Dec, E5), in the T2.5 block.
+      const shadeLives = elements(byId("shade-studio")).filter(
+        (el) => el.attrs["aria-live"] !== undefined,
+      );
+      expect(shadeLives).toHaveLength(1);
       expect(
         all.filter(
           (el) =>
             el.attrs["aria-live"] !== undefined &&
             !ancestors(el).some((a) => a.tag === "dialog"),
         ),
-      ).toStrictEqual([live]);
+      ).toStrictEqual([live, shadeLives[0]]);
       expect(live.attrs["aria-live"]).toBe("polite");
       expect(live.attrs["aria-atomic"]).toBe("true");
       expect(inside(live, root)).toBe(true);
@@ -2421,6 +2434,242 @@ describe.skipIf(SKIP)(TITLE, () => {
         expect(rows[0]).toMatch(/https:\/\/www\.pexels\.com\/photo\//);
         expect(rows[0]).toContain("Pexels Licence");
       }
+    });
+  });
+
+  describe("T2.6 Shade studio (F10.1 to F10.4, F10.7 to F10.9 markup; DS §3.3, §7.8 to §7.10; brief §4.7; PRD §10, 24 Dec, J3 to J10)", () => {
+    let section: El;
+    const text = copy.shadeStudio;
+    const labels = lookLabels(defaultLook);
+
+    const kidEls = (el: El) =>
+      el.kids.filter((kid): kid is El => kid.kind === "el");
+    const classes = (el: El) => (el.attrs.class ?? "").split(/\s+/);
+    const within = (attr: string, value?: string) =>
+      elements(section).filter(
+        (el) =>
+          attr in el.attrs && (value === undefined || el.attrs[attr] === value),
+      );
+    const one = (attr: string, value?: string) => {
+      const found = within(attr, value);
+      expect(found, `exactly one ${attr}=${value ?? "*"}`).toHaveLength(1);
+      return found[0];
+    };
+    /** Text a screen reader gets: aria-hidden subtrees left out. */
+    const spoken = (el: El): string => {
+      const read = (node: Node): string =>
+        node.kind === "text"
+          ? node.text
+          : node.attrs["aria-hidden"] === "true"
+            ? ""
+            : node.kids.map(read).join("");
+      return read(el).replace(/\s+/g, " ").trim();
+    };
+
+    beforeAll(() => {
+      const found = all.filter((el) => el.attrs.id === "shade-studio");
+      expect(found).toHaveLength(1);
+      section = found[0];
+    });
+
+    test("section 05 follows the Gallery in main, on plum, labelled by its h2 with one <em>", () => {
+      const order = kidEls(byTag(body, "main")[0]);
+      expect(sections.find((s) => s.id === "shade-studio")!.number).toBe("05");
+      expect(section.tag).toBe("section");
+      expect(order[order.indexOf(section) - 1].attrs.id).toBe("gallery");
+      expect(section.attrs["data-surface"]).toBe("plum");
+      expect(section.attrs["aria-labelledby"]).toBe("shade-studio-title");
+      const h2 = byTag(section, "h2");
+      expect(h2).toHaveLength(1);
+      expect(h2[0].attrs.id).toBe("shade-studio-title");
+      expect(textOf(h2[0])).toBe(text.heading.text);
+      expect(byTag(h2[0], "em").map(textOf)).toStrictEqual([
+        text.heading.italic,
+      ]);
+      expect(classes(section)).toContain("scroll-mt-2");
+    });
+
+    test("F10.4: three named groups of <button type=button aria-pressed>, each named by its label alone, the default look pressed", () => {
+      const GROUPS = [
+        {
+          key: "shade",
+          label: text.groupShade,
+          options: shades.map((s) => [s.id, s.name]),
+          pressed: defaultLook.shade,
+        },
+        {
+          key: "shape",
+          label: text.groupShape,
+          options: shapes.map((s) => [s.id, s.label]),
+          pressed: defaultLook.shape,
+        },
+        {
+          key: "finish",
+          label: text.groupFinish,
+          options: finishes.map((f) => [f.id, f.label]),
+          pressed: defaultLook.finish,
+        },
+      ];
+      expect(within("role", "group")).toStrictEqual(within("data-look-group"));
+      expect(within("role", "group")).toHaveLength(GROUPS.length);
+      for (const { key, label, options, pressed } of GROUPS) {
+        const group = one("data-look-group", key);
+        const labelledby = group.attrs["aria-labelledby"];
+        const name =
+          labelledby === undefined
+            ? group.attrs["aria-label"]
+            : textOf(all.find((el) => el.attrs.id === labelledby)!);
+        expect(name, key).toBe(label);
+        const buttons = kidEls(group);
+        expect(
+          buttons.map((b) => [b.attrs["data-look-option"], spoken(b)]),
+        ).toStrictEqual(options);
+        for (const b of buttons) {
+          expect(b.tag).toBe("button");
+          expect(b.attrs.type).toBe("button");
+          expect("aria-label" in b.attrs).toBe(false);
+          expect(b.attrs["aria-pressed"]).toBe(
+            String(b.attrs["data-look-option"] === pressed),
+          );
+        }
+      }
+      expect(elements(section).filter(isFocusable)).toHaveLength(
+        shades.length + shapes.length + finishes.length + 1,
+      );
+    });
+
+    test("F10.4, J4: the visible summary is not live and reads with commas; the live region is separate, visually hidden, polite, atomic and empty", () => {
+      const summary = one("data-look-summary");
+      const parts = [labels.shade, labels.shape, labels.finish];
+      expect(spoken(summary).replace(/ ,/g, ",")).toBe(parts.join(", "));
+      expect(
+        elements(summary)
+          .filter((el) => el.attrs["aria-hidden"] === "true")
+          .map(textOf),
+      ).toStrictEqual(["·", "·"]);
+      for (const el of [summary, ...ancestors(summary)]) {
+        expect("aria-live" in el.attrs).toBe(false);
+        expect(["status", "alert", "log"]).not.toContain(el.attrs.role);
+      }
+      const live = one("aria-live");
+      expect(live.attrs["aria-live"]).toBe("polite");
+      expect(live.attrs["aria-atomic"]).toBe("true");
+      expect(classes(live)).toContain("sr-only");
+      expect(live.kids).toStrictEqual([]);
+      expect(ancestors(live).some((a) => "aria-hidden" in a.attrs)).toBe(false);
+    });
+
+    test("F10.1 to F10.3: the wrapper carries the default look and its shade's hex; one hand with five nails, aria-hidden; ids unique", () => {
+      const wrapper = one("data-finish");
+      expect(wrapper.attrs["data-shape"]).toBe(defaultLook.shape);
+      expect(wrapper.attrs["data-finish"]).toBe(defaultLook.finish);
+      const hex = shades.find((s) => s.id === defaultLook.shade)!.hex;
+      expect(wrapper.attrs.style.toLowerCase()).toContain(
+        `--nail-color:${hex.toLowerCase()}`,
+      );
+      const hand = one("data-hand");
+      expect(hand.attrs["aria-hidden"]).toBe("true");
+      expect(inside(hand, wrapper)).toBe(true);
+      expect(within("data-nail").map((el) => el.attrs["data-nail"])).toEqual([
+        "thumb",
+        "index",
+        "middle",
+        "ring",
+        "little",
+      ]);
+      expect(
+        within("data-nail-shape").map((el) => el.attrs["data-nail-shape"]),
+      ).toStrictEqual(shapes.map((s) => s.id));
+      const ids = all.flatMap((el) => (el.attrs.id ? [el.attrs.id] : []));
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toStrictEqual([]);
+      // Every reference inside the drawing resolves.
+      const refs = elements(hand).flatMap((el) => [
+        ...Object.values(el.attrs).flatMap((v) =>
+          [...v.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]),
+        ),
+        ...(el.tag === "use" ? [el.attrs.href.slice(1)] : []),
+      ]);
+      expect(refs.length).toBeGreaterThan(10);
+      expect(refs.filter((id) => !ids.includes(id))).toStrictEqual([]);
+    });
+
+    test("J6: the niche and the drag hint's line are aria-hidden and empty; the hint's text is not rendered", () => {
+      expect(one("data-bottle-niche").attrs["aria-hidden"]).toBe("true");
+      expect(textOf(one("data-bottle-niche"))).toBe("");
+      expect(one("data-drag-hint").attrs["aria-hidden"]).toBe("true");
+      expect(textOf(one("data-drag-hint"))).toBe("");
+      expect(textOf(section)).not.toContain(text.dragHint);
+    });
+
+    test("F10.9: the summary, then one tel: Call, then the note, in that order", () => {
+      const call = one("data-look-call");
+      expect(call.tag).toBe("a");
+      expect(call.attrs.href).toBe(telHref());
+      expect(textOf(call)).toBe(text.call);
+      const flat = elements(section);
+      const note = flat.filter(
+        (el) => el.tag === "p" && textOf(el) === text.note,
+      );
+      expect(note).toHaveLength(1);
+      const at = [one("data-look-summary"), call, note[0]].map((el) =>
+        flat.indexOf(el),
+      );
+      expect(at).toStrictEqual([...at].sort((a, b) => a - b));
+    });
+
+    test("J9: one noscript:hidden box holds the three pickers and nothing else that stays", () => {
+      const hidden = elements(section).filter((el) =>
+        classes(el).includes("noscript:hidden"),
+      );
+      expect(hidden).toHaveLength(1);
+      for (const group of within("data-look-group")) {
+        expect(inside(group, hidden[0])).toBe(true);
+      }
+      for (const attr of [
+        "data-hand",
+        "data-bottle-niche",
+        "data-look-summary",
+        "data-look-call",
+      ]) {
+        expect(inside(one(attr), hidden[0]), attr).toBe(false);
+      }
+    });
+
+    test("J10: the plum surface, and nothing else, is antialiased in the built CSS", () => {
+      const css = all
+        .filter((el) => el.tag === "link" && el.attrs.rel === "stylesheet")
+        .map((el) => readFileSync(join(REPO, "out", el.attrs.href), "utf8"))
+        .join("\n");
+      const smooth = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) =>
+        /-webkit-font-smoothing/.test(m[2]),
+      );
+      expect(smooth.map((m) => m[1].replace(/["']/g, "").trim())).toStrictEqual(
+        ["[data-surface=plum]"],
+      );
+      expect(smooth[0][2]).toMatch(/-webkit-font-smoothing:\s*antialiased/);
+      expect(smooth[0][2]).toMatch(/-moz-osx-font-smoothing:\s*grayscale/);
+    });
+
+    test("J3: no shade name, hex or section copy reaches a JS file; the island's chunk is among those searched", () => {
+      const dir = join(REPO, "out", "_next", "static", "chunks");
+      const js = readdirSync(dir)
+        .filter((f) => f.endsWith(".js"))
+        .map((f) => [f, readFileSync(join(dir, f), "utf8")] as const);
+      expect(
+        js.filter(([, code]) => code.includes("data-look-option")).length,
+      ).toBeGreaterThan(0);
+      const needles = [
+        ...shades.flatMap((s) => [s.id, s.hex, s.catEyeBand]),
+        ...shades.map((s) => s.name),
+        ...shapes.map((s) => s.label),
+        text.intro,
+        text.call,
+        text.note,
+      ];
+      const found = js.flatMap(([f, code]) =>
+        needles.filter((n) => code.includes(n)).map((n) => `${f}: ${n}`),
+      );
+      expect(found).toStrictEqual([]);
     });
   });
 

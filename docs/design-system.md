@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
 > Status: **v1.8, 24 Dec 2026.** v1.7 approved by Goran, 20 Dec; J3 to J10 approved by Goran, 24 Dec; the J11 layout values are set by the design-lead for his review with T2.6. Owner: design-lead. Date: 24 Dec 2026.
+> v1.8 addendum (T2.6 hand sketch approved, Goran, PRD §10, 24 Dec, J7): §3.3 records the gloss highlight's path, width and cap, the French smile curve as a `clipPath`, the hand's fit, and the forearm fade from 768 px. No version bump: no new token, colour or copy, no contrast or budget changes.
 > v1.8 changelog (T2.6 plan, Goran, PRD §10, 24 Dec, J6 to J10, and the J11 layout values, design-lead): two semantic roles on plum only, `--color-niche` (plum-800) and `--color-ledge` (plum-700), because the niche and ledge exist in CSS until T4.4 and stay as its loading placeholder (J6; §1.2, §1.3, §1.4, §3.1, §10.3, §12); the hand is one new drawing with five nails in the logo hand's style (J7, §3.3); T2.6 changes the look instantly, T4.1 builds the motion (J8, §3.3, §7.8 to §7.10); without JS the pickers are hidden (J9, §7.10); light text on plum is `antialiased` (J10, §1.4, §4.1 rule 6). J11: the cat-eye band's resting position and edges (§3.3); 4 px between a swatch's name and hex, the cell and card heights, and names on one line from 768 px (§7.8); 16 px between shape buttons and between finish words below 360 px, "Gloss" with a 44 px minimum width (§5.2, §7.9, §7.10); the "Shade" label is an accessible name only (§7.8). Two new roles, no new hex value, no copy, no contrast below AA, no budget change (nothing on plum is magenta).
 > v1.7 addendum (T2.5 plan and review, Goran, PRD §10, 23 Dec 2026, E1 to E13): §7.18 lightbox written in full: the opener is an `<a>` plate to its largest desktop WebP with `aria-haspopup="dialog"`, no hover state, the standard focus ring (E2, E8); the dialog is the scrim, a bare-scrim click closes it (E1); three layouts (below 768 px portrait and landscape with Previous, the counter and caption, and Next in one bottom row; from 768 px Previous and Next beside the image, the counter and caption under it), the image box formula `min(100%, Wb, Hb * r, cap)` with safe areas, the cap at the largest file (1920 px, 1200 px for G6 and `-mobile`), the fit measured from 320 × 568 to 1920 × 1080, 200% text and long captions, and widths for the Tech §7 `sizes` (E1, E7); buttons in the plum icon variant with 24 px icons, focus on Close, Tab wrap, no disabled state (E3, E4, E6); one live region for counter and caption (E5); no motion until T4.1. §7.5: the plum disabled style is `/styleguide` only (E4). §7.12 and §10.3: rose-300 ring on the lightbox scrim measured, 8.14:1, and the cream-100 border on the scrim listed, 13.39:1. No version bump: no new token, colour or copy, no contrast below AA, no budget change (the lightbox holds no magenta). E9 is code structure only and E10 is brief §4.6. After the T2.5 review: slides mount on the first open, the page scroll lock with a classic scrollbar, the counter and caption also describe the dialog, swipe and pinch-zoom panning, parts never overlap up to 200% text size, with or without the WCAG 1.4.12 text spacing, Back does not close the viewer (E13), and G7's third caption line at 320 px is under its plate, not in the viewer (E12).
 > v1.7 addendum (T3.1 FE half, Goran, PRD §10, 22 Dec, Z4): §6 marble watermark: the mask file is greyscale with light veins and no alpha, so every `mask-image` that uses it sets `mask-mode: luminance` (Tech §7). No version bump: no token, colour, opacity, contrast or budget changes.
@@ -347,10 +348,10 @@ The shade table (§3.2), the per-shade finish values above, `frenchBase` and the
 
 | Finish | SVG hand (`NailHand`) | 3D polish material (overrides the shade's own values) |
 |---|---|---|
-| `gloss` (default) | Flat `hex` fill, plus one cream-100 highlight stroke at 60% opacity along the nail's long axis (the logo nails' highlight) | Shade's own metalness and roughness, `clearcoat: 1`, `clearcoatRoughness: 0.05` |
+| `gloss` (default) | Flat `hex` fill, plus one cream-100 highlight stroke at 60% opacity along the nail's long axis (the logo nails' highlight); path and width below | Shade's own metalness and roughness, `clearcoat: 1`, `clearcoatRoughness: 0.05` |
 | `chrome` | Linear gradient across the nail: `highlight` 0%, `hex` 35%, `shadow` 70%, `highlight` 100% | `metalness: 1`, `roughness: 0.08`, `clearcoat: 0.6`, colour `hex` |
 | `cat-eye` | `hex` fill plus a soft band in `catEyeBand`, 18% of nail length, angled 20°, following the pointer from T4.1 (static at 40% from the tip in T2.6, without a pointer or with reduced motion); position and edges below | `metalness: 0.45`, `roughness: 0.30`, `clearcoat: 1`, `sheen: 1`, `sheenColor: catEyeBand` |
-| `french` | Nail in `frenchBase`, tip in `hex` masked by a smile curve at 72% of nail length, measured from the cuticle (the tip covers the last 28%; Goran, 15 Dec) | Bottle shows `hex` with gloss values (polish in a bottle has no French) |
+| `french` | Nail in `frenchBase`, tip in `hex` cut to a smile curve whose centre sits at 72% of nail length, measured from the cuticle (on the centre line the tip covers the last 28%; Goran, 15 Dec); curve below | Bottle shows `hex` with gloss values (polish in a bottle has no French) |
 
 `peach-ombre` keeps its cuticle-to-tip gradient under `gloss` and `cat-eye`; under `chrome` it uses the chrome stops; under `french` it behaves like any other shade.
 
@@ -361,11 +362,32 @@ The shade table (§3.2), the per-shade finish values above, `frenchBase` and the
 - Edges: a linear gradient across the thickness, the opacity of `catEyeBand` 0 at 0%, 1 at 33.3%, 1 at 66.7%, 0 at 100%: a solid core of 6% of the nail length with a 6% fade on each side. No blur filter and no glow.
 - Checked in a render of all ten shades on plum-950, with nails 61 px and 30 px long: hard edges read as a painted stripe and a fade with no solid core gets lost at 30 px. The band is decoration: on light shades it stays quiet (peach ombre 1.40:1 against its own fill, midnight black 6.03:1), and the finish is always named in the summary.
 
-**The hand (J7).** One drawing with **five** nails. The logo hand shows four, so this is a new drawing in the same style, not a copy: thin even cream-100 line, long tapered fingers, nails from `nail-shapes.ts`. It lies across the stage from 768 px; below 768 px the same drawing is turned fingers-up and cropped at the wrist (brief §4.7). All five nails are fully visible at every width and in every shape; only the wrist is ever cropped. Goran approves the sketch before the section is built.
+**Gloss highlight.** One open stroke, the same path on all three shapes, in the nail's 48 × 48 frame: `M29.4 35.5C29.8 29 28.7 21.5 26.3 15.5`. It runs on the right half of the nail, from 7.5 units above the cuticle's lowest point up to y 15.5, and leans towards the centre at the tip.
+- Stroke: cream-100 at 60% opacity, **1.75 px**, round caps, no fill. `vector-effect="non-scaling-stroke"` keeps the width constant on screen at every nail size, like the 1.25 px outline.
+- Layer order: fill, highlight, outline. Gloss only: the other three finishes have no highlight.
+- Checked on magenta, peach ombre and midnight black, all three shapes, at the 1440 and 375 px hand sizes: it reads as a reflection and never touches the outline. The tightest place is the little finger on coffin, 0.5 px clear at 375 px and 0.3 px at 320 px. On light shades it stays quiet, which is fine: it is decoration.
 
-**Colour change timing (F10.1).** This is the T4.1 motion; T2.6 is instant (below). On a swatch click, three things start **in the same frame and run in parallel**: the nail `fill` transition (`--duration-swatch`, 400 ms), the brush-stroke mask growing cuticle to tip (`--duration-brush`, 500 ms), and the 3D polish colour lerp (400 ms). Nothing waits for anything else, so the new colour is fully on all five nails and in the bottle **within 500 ms**. With reduced motion the fill and the 3D colour switch instantly and the mask is skipped.
+**French smile curve.** A `clipPath` on a second copy of the nail outline, filled with `hex`, over the `frenchBase` nail. In the nail's frame the clip is `M12 0H36V{c + 5.5}Q24 {c − 5.5} 12 {c + 5.5}Z`, where `c` is the smile's centre at 72% of nail length. The curve's highest point is `c`, on the centre line, and its wings drop towards the cuticle at the sides.
 
-**Phasing (J8).** T2.6 ships no look-change motion: colour, shape, finish, underlines and the selected ring switch instantly, which already meets the 500 ms of F10.1, and the markup carries the hooks for T4.1. T4.1 builds the 400 ms fill with the brush mask, the shape crossfade, the pointer-following cat-eye band, the sliding finish underline, the swatch lift, the outline redraw and the Sparkle twinkle (brief §7.1). T4.4 adds the 3D colour lerp.
+| Shape | `c` | Clip path | Wings meet the outline |
+|---|---|---|---|
+| almond | 15.6 | `M12 0H36V21.1Q24 10.1 12 21.1Z` | 1.7 units below `c` |
+| coffin | 17.1 | `M12 0H36V22.6Q24 11.6 12 22.6Z` | 1.7 units below `c` |
+| square | 18.5 | `M12 0H36V24Q24 13 12 24Z` | 3.1 units below `c` |
+
+The curve is the same on all three; the wings end higher on almond and coffin because those nails are narrower there.
+
+**The hand (J7).** One drawing with **five** nails. The logo hand shows four, so this is a new drawing in the same style, not a copy: thin even cream-100 line, long tapered fingers, nails from `nail-shapes.ts`. It lies across the stage from 768 px; below 768 px the same drawing is turned fingers-up and cropped at the wrist (brief §4.7). All five nails are fully visible at every width and in every shape. Goran approved the sketch on 24 Dec; the line paths, the five nail placements and the mobile transform are in `assets-src/sketches/t26-hand/` (`README.md`, `hand.svg`), and the build uses them unchanged.
+- **Fit from 768 px:** the drawing's frame is 690 × 400; scale = box height / 400, left aligned. A narrower box shows less forearm, never a smaller hand, so `preserveAspectRatio` "meet" on the full 690 × 400 frame is wrong here.
+- **Forearm fade, from 768 px only:** the two forearm lines fade out together and are gone at the box's right edge, with no visible cut. A CSS mask on the hand's box: `mask-image: linear-gradient(to right, var(--color-cream-100) calc(58% + 143px), transparent)`: solid up to 58% of the box width + 143 px, then linear to nothing at the right edge. Only the mask's alpha counts, its colour never shows. The paths do not change.
+- The percentage is the box's width, so the mask goes on the element that is exactly as wide as the hand's space (columns 1 to 7 on desktop), never on an SVG that overflows it. The fade is 30.5 px long at 768 (box 413 px), 57.3 at 1024 (477 px) and 146.8 at 1440 (690 px). It always starts right of the finger lines (drawing x 478 or more; they end at 351), so no nail or finger is ever faded.
+- **Below 768 px there is no mask:** the stage's bottom edge crops the wrist, and the lines stay solid down to it.
+
+**Colour change timing (F10.1).** This is the T4.1 motion; T2.6 is instant (below). On a swatch click, three things start **in the same frame and run in parallel**: the nail colour change (`--duration-swatch`, 400 ms), the brush-stroke mask growing cuticle to tip (`--duration-brush`, 500 ms), and the 3D polish colour lerp (400 ms). Nothing waits for anything else, so the new colour is fully on all five nails and in the bottle **within 500 ms**. With reduced motion the nail colour and the 3D colour switch instantly and the mask is skipped.
+- **What T4.1 has to animate:** the colour itself, not `fill`. One nail is drawn once and cloned with `<use>`, and under gloss, cat-eye and chrome its fill is a gradient whose stops read CSS variables, so a `fill` transition does nothing there. The stops' `stop-color` or registered custom properties can carry the 400 ms; T4.1 picks the technique.
+- **Shape crossfade:** shapes and finishes switch with `display` today, which cannot fade, so T4.1 replaces that hook.
+
+**Phasing (J8).** T2.6 ships no look-change motion: colour, shape, finish, underlines and the selected ring switch instantly, which already meets the 500 ms of F10.1, and the markup carries the hooks for T4.1. T4.1 builds the 400 ms colour change with the brush mask, the shape crossfade, the pointer-following cat-eye band, the sliding finish underline, the swatch lift, the outline redraw and the Sparkle twinkle (brief §7.1). T4.4 adds the 3D colour lerp.
 
 **Default look (decided by Goran, 11 Dec):** `magenta` · `almond` · `gloss`. It matches the hero bottle and the logo hand (almond nails, magenta polish). Invalid query values fall back to this.
 
@@ -734,9 +756,11 @@ A `<button aria-pressed>` containing, top to bottom: "No. 04" (Meta, plum-300, `
 
 - Circle: 48 px from 768 px, 40 px below, filled with `hex` (`peach-ombre` shows its gradient top to bottom). 1 px plum-400 contour ring inside the edge (§3.4).
 - Cell: 5 × 2 grid on desktop and mobile. The shade card is a full-width module (§5.2), so at 375 px each cell is **67 px wide** (335 / 5). Vertical stack at 375 px: number 16 + gap 8 + circle 40 + gap 8 + name up to two lines (2 × 21) = **114 px** tall; every name fits two lines without breaking a word (§4.5). The selected ring (40 + 2 × 3 offset + 2 × 2 ring = 50 px) stays inside the 67 px cell, and inside the 56 px cell at 320 px, where every name still takes at most two lines ("Midnight", the longest word, is 55.7 px).
-- From 768 px, with the hex (J11): number 16.2 + 8 + circle 48 + 8 + name 22.5 + **4** + hex 18.2 = **120.9 px** at 1440. The 4 px ties the hex to its name; with 8 px the hex sat as close to the next row's number as to its own name. Card: 16 + 120.9 + 8 + 120.9 + 16 = **289.8 px** at 1440, 288.6 px at 1024, 287.9 px at 768 (measured in Chromium). Below 768 px, two-line names: 16 + 114.2 + 8 + 114.2 + 16 = **268.4 px** at 375.
-- Names stay on one line from 768 px. The one tight case is 1024 px, where "Midnight black" is 95.8 px in a 95.3 px cell and would wrap, making the card 310.5 px. So from 1024 px the name's box runs 4 px past the cell on each side (`margin-inline: -4px`); it is text only, neighbouring names never touch, and larger text still wraps.
-- Larger text: circles, the shape box and the stage are sized in px, cells are `minmax(0, 1fr)`, and a long name may break (`overflow-wrap: anywhere`), so at 200% text the section grows taller, never wider than the page (checked at 320, 375, 768, 1024 and 1440 px). This keeps it out of the T2.12 overflow list (PRD §10, 23 Dec, J1).
+- From 768 px, with the hex (J11): number 16.2 + 8 + circle 48 + 8 + name 22.5 + **4** + hex 18.2 = **124.9 px** at 1440. The 4 px ties the hex to its name; with 8 px the hex sat as close to the next row's number as to its own name. Card: 16 + 124.9 + 8 + 124.9 + 16 = **289.8 px** at 1440, 288.6 px at 1024, 287.9 px at 768 (measured in Chromium). Below 768 px, two-line names: 16 + 114.2 + 8 + 114.2 + 16 = **268.4 px** at 375.
+- Swatch names use `text-wrap: balance`, so below 768 px "Teal cat-eye" breaks as "Teal / cat-eye" and not at the hyphen.
+- Names stay on one line from 768 px. The one tight case is 1024 px, where "Midnight black" is 95.8 px in a 95.3 px cell and would wrap, making the card 310.5 px. So from 1024 to 1279 px only, the name's box runs 2 px past the cell on each side: 99.3 px of room at 1024, and 97.6 px beside a 15 px classic scrollbar. It is text only. The closest neighbouring names are 7.6 px apart at 1024 (5.9 px with the scrollbar) and 14.7 px apart with the 1.4.12 text spacing, where long names wrap. From 1280 px the cell is 125 px and needs no overhang.
+- Larger text: circles, the shape box and the stage are sized in px, cells are `minmax(0, 1fr)`, and a long name or hex may break (`overflow-wrap: anywhere`, the hex at most as wide as its cell), so at 200% text the section grows taller, never wider than the page (checked at 320, 375, 768, 1024 and 1440 px). This keeps it out of the T2.12 overflow list (PRD §10, 23 Dec, J1).
+- **Forced colours:** the circles keep their real shade colours, because the colour is the content. The contour ring takes the system `CanvasText` colour and the selected ring `Highlight`.
 
 | State | Treatment |
 |---|---|
@@ -750,7 +774,7 @@ Focus (rectangle around the cell) and selected (ring around the circle) are diff
 
 ### 7.9 Shape buttons (nail outlines, on plum)
 
-Three `<button aria-pressed>`: Almond, Coffin, Square. Each is a single nail outline drawn to the icon spec (§8.1), 48 px, with its word under it in Small. Button box 80 × 96 px (minimums, so larger text can grow the box), 24 px apart: the row is 288 px and fits the 335 px module width at 375 px. **Below 360 px the gap is 16 px** (J11): 272 px, inside the 280 px content width at 320 px. The row may wrap (`flex-wrap`, 16 px row gap), which happens only with larger text.
+Three `<button aria-pressed>`: Almond, Coffin, Square. Each is a single nail outline drawn to the icon spec (§8.1), 48 px, with its word under it in Small. Button box 80 × 96 px (minimums, so larger text can grow the box), 24 px apart: the row is 288 px and fits the 335 px module width at 375 px. **Below 360 px the gap is 16 px** (J11): 272 px, inside the 280 px content width at 320 px. The row may wrap (`flex-wrap`, 16 px row gap), which happens only with larger text. **Forced colours:** the selected underline takes the system `Highlight` colour.
 
 - **Almond:** tapered oval rising to a soft point. **Coffin:** sides taper to a flat, narrower tip with sharp corners. **Square:** straight sides, flat tip, 1.5 px corner softening. All three share the same cuticle curve and width so only the tip changes.
 
@@ -771,6 +795,7 @@ Four `<button aria-pressed>` words in a row: Gloss, Chrome, Cat-eye, French. Tit
 
 - Default: plum-300 (8.80:1). Hover: cream-100. Selected: cream-100 plus a 2 px rose-300 underline that slides between words (same mechanics as the tabs). Focus ring rose-300. Pressed: `opacity: 0.8`.
 - **Phasing (J8):** T2.6 ships a static underline under the selected word; T4.1 brings the slide, as in Prices (§7.6, K4).
+- **Forced colours:** the selected underline takes the system `Highlight` colour.
 - **Without JS (J9):** the shade, shape and finish groups with their labels are hidden (`noscript:`, `@media (scripting: none)`). The default hand, the niche, the summary, the Call and the note stay.
 
 ### 7.11 Bundle toggle (Offers, on the blush-200 band)
@@ -948,7 +973,7 @@ At 320 px the longest caption (G7) keeps to two lines in the viewer, where the t
 | `--duration-hover` | `200ms` | Colour changes on hover |
 | `--duration-micro` | `320ms` | Icon micro-motions (ceiling 400 ms) |
 | `--duration-slide` | `300ms` | Tab, nav and finish underlines |
-| `--duration-swatch` | `400ms` | Nail `fill` transition and 3D colour lerp; starts together with the brush mask |
+| `--duration-swatch` | `400ms` | Nail colour change and 3D colour lerp; starts together with the brush mask |
 | `--duration-brush` | `500ms` | Brush-stroke mask, cuticle to tip; runs in parallel with the fill, so the colour lands within 500 ms (§3.3, F10.1) |
 | `--duration-reveal` | `600ms` | Section reveal: fade plus 12 px rise |
 | `--duration-draw` | `800ms` | Icon draw-on |

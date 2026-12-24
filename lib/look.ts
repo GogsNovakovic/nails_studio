@@ -5,6 +5,9 @@
  *   (exact, case-sensitive) and falls back to `defaultLook` for that field
  *   only, silently (D8a). A repeated param uses its first value.
  * - `serializeLook` always writes all three params, without "?" (D8b).
+ *
+ * The parsing and writing live in the data-free `lib/look-url.ts`, which is
+ * what client code imports (PRD §10, 24 Dec, J3). This module adds the content.
  */
 
 import {
@@ -12,11 +15,10 @@ import {
   finishes,
   shades,
   shapes,
-  type FinishId,
   type Look,
-  type ShadeId,
-  type ShapeId,
 } from "@/content/shades";
+
+import { readLook, writeLook } from "./look-url";
 
 /** Display labels of a look, the runtime map for `shadeStudio.summary`. */
 export type LookLabels = {
@@ -25,33 +27,18 @@ export type LookLabels = {
   readonly finish: string;
 };
 
-function pick<Id extends string>(
-  options: readonly { readonly id: Id }[],
-  value: string | null,
-  fallback: Id,
-): Id {
-  const match = options.find((option) => option.id === value);
-  return match === undefined ? fallback : match.id;
-}
-
 /** Reads `shade`, `shape` and `finish` from a query string ("?" optional) or `URLSearchParams`. */
 export function parseLook(search: string | URLSearchParams): Look {
-  const params =
-    typeof search === "string" ? new URLSearchParams(search) : search;
-  return {
-    shade: pick<ShadeId>(shades, params.get("shade"), defaultLook.shade),
-    shape: pick<ShapeId>(shapes, params.get("shape"), defaultLook.shape),
-    finish: pick<FinishId>(finishes, params.get("finish"), defaultLook.finish),
-  };
+  return readLook<Look>(
+    search,
+    { shade: shades, shape: shapes, finish: finishes },
+    defaultLook,
+  );
 }
 
 /** "shade=…&shape=…&finish=…", always all three, in that order. */
 export function serializeLook(look: Look): string {
-  return new URLSearchParams([
-    ["shade", look.shade],
-    ["shape", look.shape],
-    ["finish", look.finish],
-  ]).toString();
+  return writeLook(look);
 }
 
 function labelOf<T extends { readonly id: string }>(

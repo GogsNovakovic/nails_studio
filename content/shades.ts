@@ -209,6 +209,7 @@ export const finishMaterials = {
  * come from the shade (and the cream-100 token for the gloss highlight); none
  * are set here.
  * - cat-eye: the band is 18% of the nail length, angled 20°, and rests 40% from the tip;
+ *   it fades in and out across its thickness (`bandStops`, J11);
  * - french: the smile curve sits at 72% of the nail length, measured from the cuticle.
  */
 type HandFinishShapes = {
@@ -223,6 +224,10 @@ type HandFinishShapes = {
     readonly bandLength: number;
     readonly bandAngleDeg: number;
     readonly restFromTip: number;
+    readonly bandStops: readonly {
+      readonly offset: number;
+      readonly opacity: number;
+    }[];
   };
   readonly french: { readonly smileFromCuticle: number };
 };
@@ -242,6 +247,16 @@ export const handFinishes = {
       { offset: 1, colour: "highlight" },
     ],
   },
-  "cat-eye": { bandLength: 0.18, bandAngleDeg: 20, restFromTip: 0.4 },
+  "cat-eye": {
+    bandLength: 0.18,
+    bandAngleDeg: 20,
+    restFromTip: 0.4,
+    bandStops: [
+      { offset: 0, opacity: 0 },
+      { offset: 1 / 3, opacity: 1 },
+      { offset: 2 / 3, opacity: 1 },
+      { offset: 1, opacity: 0 },
+    ],
+  },
   french: { smileFromCuticle: 0.72 },
 } as const satisfies HandFinishes;

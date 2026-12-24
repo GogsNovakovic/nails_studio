@@ -58,7 +58,7 @@ pnpm video        # encode hero video
 - `components/three/`: 3D only.
 - `components/icons/`: custom SVG icons as React components.
 - `components/motion/`: `ScrollLottie`, `Reveal`, `DrawOnView`.
-- `lib/`: pure functions (`hours.ts`, `bundle.ts`, `look.ts`, `schema.ts`, `links.ts`, `fill.ts`, `price.ts`) with unit tests.
+- `lib/`: pure functions (`hours.ts`, `bundle.ts`, `look.ts`, `look-url.ts`, `schema.ts`, `links.ts`, `fill.ts`, `price.ts`) with unit tests.
 
 ## Hard rules
 
@@ -108,7 +108,7 @@ pnpm video        # encode hero video
 
 - One source of colour: tokens in `app/globals.css` + the polish palette in `content/shades.ts`. Never a hex in a component.
 - `ShadeProvider` is the only state for colour, shape and finish; `NailHand`, `LookSummary` and the 3D bottle only read it.
-- URL sync uses `lib/look.ts` and `history.replaceState`; invalid query values fall back to defaults silently.
+- URL sync uses `lib/look.ts` (client code imports only its data-free core, `lib/look-url.ts`) and `history.replaceState`; invalid query values fall back to defaults silently.
 - "Call to book this look" is always visible under the summary.
 - From T5.1 on, every new component or token also appears on `/styleguide` right away (T5.1 builds the page and shows everything that exists by then).
 - `assets-src/reference-only/` holds third-party photos: look at them for style only, never copy them into `public/`.
