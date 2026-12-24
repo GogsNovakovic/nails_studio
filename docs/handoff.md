@@ -115,7 +115,7 @@ All are in DS §12 unless noted.
 
 ## 7. Open items and what waits on Goran
 
-- **Waiting on Goran: a new background for the Shade studio.** He finds plum-950 tiring and the H2 hard to read (24 Dec). Tokens are design-lead's; every contrast pair on plum and the lightbox scrim must be re-measured.
+- **Deferred by Goran (24 Dec): the Shade studio background.** He finds plum-950 tiring and the H2 hard to read, keeps both for now and decides once the rest is done, leaning towards light blush (`#ebd5d2`, blush-200, close to the logo). Mock-ups also covered a softer plum `#3b2d36` and thicker H2 hairlines (`font-variation-settings: "opsz" 18`). Raise it before T4.4: the bottle's lighting and its ten fallback images depend on the background. A light section also changes AGENTS ("One dark section"). Tokens are design-lead's; every contrast pair on plum and the lightbox scrim must be re-measured.
 - **Waiting on Goran: a lighter process from T2.7 on** (portfolio, not a client job): the orchestrator drafts changes to `AGENTS.md`, the playbook and `docs/tasks.md` after the T2.6 merge, for his approval.
 - **Waiting on Goran, before T4.4:** where the drag hint goes on phones; the brief gives it no place below 768 px. Design-lead proposes two lines in the free 50 px above the niche.
 - **Enlarged text on phones (J1, fix in T2.12):** mobile emulation, 375 × 667, `html{font-size:200%}`, open G7: the lightbox is 555 px wide and Previous is off-screen. Header, Services and Prices overflow sideways, which widens the phone's layout viewport; with only the Gallery on the page the lightbox is right. Also at 375 px with 150% text, and at 320 px with 130% text or WCAG 1.4.12 spacing. Until then DS §7.18's "up to 200%" does not hold on phones.
@@ -133,7 +133,7 @@ All are in DS §12 unless noted.
 ## 8. Next 3 steps
 
 1. **Goran pushes and merges T2.6**; then check CI, remove the build worktree and its branch.
-2. **The Shade studio background** (§7) and **the lighter process** (§7), each in its own docs-first change, for Goran's approval.
+2. **The lighter process** (§7), as a docs change for Goran's approval.
 3. T2.7 The studio, plan first. Decide the Arrow slide easing before T4.1. Free decision letters: **Q, T, U**; J continues at J12.
 
 ## 9. T1.5 as delivered (17 Dec)
