@@ -78,7 +78,7 @@ pnpm video        # encode hero video
 ## Design rules
 
 - **Identity:** from Goran's logo (`assets-src/logo/`): blush pink, magenta, warm grey, lotus motif, hand with polish. Marble as a subtle background texture, magenta only for accents, links and CTAs. None of the gradients or glow from the AI-generated logo; everything clean and thin.
-- **One dark stage:** the niche behind the 3D bottle in Shade studio is deep plum so glass and polish stand out. The section around it is light blush, like every other section is light (Goran, 24 Dec, J12; built in T2.6b, plum until then). The lightbox stays plum.
+- **One dark stage:** the niche behind the 3D bottle in Shade studio is deep plum so glass and polish stand out. The section around it is light blush, like every other section is light (Goran, 24 Dec, J12). The lightbox stays plum.
 - **Signature:** the scroll-following Lottie (polish brush painting a line through the page). The 3D bottle is the second peak, but only inside its section. Everything else is quieter.
 - **No two adjacent sections share a skeleton** (e.g. eyebrow + heading + card grid twice in a row).
 - **Mobile is its own design**, not a squeezed desktop. Test at 375 px. Sticky bottom bar (Call · Prices · Hours) on mobile only.

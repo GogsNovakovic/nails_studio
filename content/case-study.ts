@@ -90,7 +90,7 @@ export const caseStudy = {
     video:
       "Video hero, real 3D later. The hero is a short AI-generated video loop over a poster image, so the first thing to load is a picture. Real-time 3D lives only in Shade studio and downloads when that section comes near.",
     shadeStudio:
-      "Shade studio. One state drives the hand, the bottle and the summary line, and the look is kept in the page address so it can be shared. Dark polishes disappear on plum, so every shade gets a dark backdrop and a light outline, and each reads against one of the two.",
+      "Shade studio. One state drives the hand, the bottle and the summary line, and the look is kept in the page address so it can be shared. Dark polishes disappear on plum and pale ones on blush, so the bottle stands in a dark niche with a light edge, and every nail and swatch has a dark outline.",
   },
   results: {
     heading: "Accessibility and performance",

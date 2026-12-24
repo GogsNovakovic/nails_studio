@@ -261,6 +261,21 @@ export async function gotoHydrated(page: Page, path = "/"): Promise<void> {
   await nextFrames(page);
 }
 
+/** The computed `rgb()` of a palette token, for example "magenta-600". */
+export function tokenColour(page: Page, name: string): Promise<string> {
+  return page.evaluate((value) => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    // Without the token the probe would inherit a real colour and pass.
+    if (!getComputedStyle(probe).getPropertyValue(`--color-${value}`)) {
+      throw new Error(`no token --color-${value}`);
+    }
+    probe.style.color = `var(--color-${value})`;
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, name);
+}
+
 /** Resolves after `count` animation frames. */
 export async function nextFrames(page: Page, count = 2): Promise<void> {
   await page.evaluate(

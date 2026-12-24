@@ -10,7 +10,7 @@
 @source not "../components/icons";
 
 /*
- * Design tokens, copied 1:1 from docs/design-system.md v1.8
+ * Design tokens, copied 1:1 from docs/design-system.md v1.9
  * (§1 colour, §4.1 fonts, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
  * That document wins over anything here. Components never use a hex value.
  */
@@ -188,12 +188,12 @@
   --secondary-hover: var(--color-blush-100);
   --secondary-pressed: var(--color-blush-300);
   --marble-vein: var(--color-stone-500);
+  --contour: var(--color-stone-500);
+  --niche: var(--color-plum-800);
+  --ledge: var(--color-plum-700);
 }
 
-/*
- * §1.3 Semantic roles, plum values (Shade studio and the lightbox).
- * --contour, --niche and --ledge exist on plum only, so border-contour outside plum falls back to currentColor.
- */
+/* §1.3 Semantic roles, plum values: the lightbox alone (PRD §10, 24 Dec, J12). */
 [data-surface="plum"] {
   --page: var(--color-plum-950);
   --surface: var(--color-plum-900);
@@ -204,9 +204,6 @@
   --accent-pressed: var(--color-rose-400);
   --on-accent: var(--color-ink-900);
   --border-strong: var(--color-cream-100);
-  --contour: var(--color-plum-400);
-  --niche: var(--color-plum-800);
-  --ledge: var(--color-plum-700);
   --hairline: var(--color-plum-700);
   --focus: var(--color-rose-300);
   --disabled-bg: var(--color-plum-900);
@@ -601,7 +598,15 @@
   }
 
   /*
-   * DS §1.4: the plum scope paints itself, so a plum section is never ink on
+   * DS §4.3 (J14): thicker hairlines on every H2, and only there. The <em>
+   * inherits it, so the roman and the italic word match.
+   */
+  h2 {
+    font-variation-settings: "opsz" 18;
+  }
+
+  /*
+   * DS §1.4: the plum scope paints itself, so the lightbox is never ink on
    * plum. Light text on plum is antialiased (DS §4.1 rule 6, J10): macOS
    * thickens it, which fills the Bodoni hairlines.
    */

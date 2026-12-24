@@ -150,7 +150,7 @@ The final values live in `docs/design-system.md` §1 (colour), §4 (type), §5�
   --color-ink-900: #2b1d22;      /* text, never pure #000 */
   --color-stone-500: #675b5e;    /* warm grey from "STUDIO" in the logo */
   --color-magenta-600: #a3245a;  /* accents, links and CTA only */
-  --color-plum-950: #2a1420;     /* Shade studio until T2.6b (J12), lightbox */
+  --color-plum-950: #2a1420;     /* lightbox */
 }
 
 /* next/font variables live on <html>, so the font tokens are inline (DS §1.4) */
@@ -179,7 +179,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - Frame = `scrollY / (scrollHeight - innerHeight) * totalFrames`, updated in `requestAnimationFrame` from a `passive: true` scroll listener.
 - `prefers-reduced-motion: reduce` → show the last frame, no animation.
 - `aria-hidden="true"`, `pointer-events: none`, positioned in a side gutter that content never uses.
-- **Clipped out of Shade studio:** while the plum section overlaps the Lottie layer, the part of the layer over it is clipped away (for example a `clip-path` inset updated in the same `requestAnimationFrame` from the section's bounding box), so no magenta is ever drawn on plum (`docs/design-system.md` §2). Clip, not fade: a whole-layer fade would leave magenta on plum during the transition.
+- **No magenta on plum:** the only plum on the page is the bottle's niche, inside the content box, and the layer never enters the content box, so no clip is needed (DS §8.3). The niche and its canvas must never reach outside the content box.
 
 ## 5. Interactive SVG icons
 
@@ -227,7 +227,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - **Materials:** glass `MeshPhysicalMaterial` (`transmission`, `thickness`, `ior ≈ 1.5`), polish with variable `color`, `metalness`, `roughness`, `clearcoat`. Chrome and cat-eye are presets in `content/shades.ts`.
 - **Interaction:** `OrbitControls` (no zoom, no pan, limited polar angle), gentle auto-rotate for **at most 5 s** after the canvas first comes into view, then it rests and moves only when dragged (N3: no motion over 5 s without a pause control). No auto-rotate with `prefers-reduced-motion` (the AVIF fallback is shown). A swatch click lerps the colour over 400 ms.
 - **Lighting:** small local HDR (≤ 300 KB) or `Lightformer` lights, no CDN.
-- **Background:** the niche is dark plum, so the glass and polish read clearly; the section around it is light blush from T2.6b (PRD §10, 24 Dec, J12).
+- **Background:** the niche is dark plum, so the glass and polish read clearly; the section around it is light blush (DS §3.1).
 - **Performance:** `IntersectionObserver` mounts `<Canvas>` when the section is 200 px from the viewport and pauses rendering (`frameloop="demand"`) when off-screen; `dpr={[1, 1.75]}`. Target ≤ 250 KB gzip for the whole 3D chunk.
 - **Fallback:** ten pre-rendered AVIF images of the bottle, one per shade (gloss), for `prefers-reduced-motion`, low-end devices or no WebGL. Swatches switch between them. No CSS tinting, because it loses the rim light.
 - **Accessibility:** canvas is `aria-hidden`; all meaning is in the swatch buttons and `LookSummary`.

@@ -2472,12 +2472,13 @@ describe.skipIf(SKIP)(TITLE, () => {
       section = found[0];
     });
 
-    test("section 05 follows the Gallery in main, on plum, labelled by its h2 with one <em>", () => {
+    test("section 05 follows the Gallery in main, on the blush band (J12), labelled by its h2 with one <em>", () => {
       const order = kidEls(byTag(body, "main")[0]);
       expect(sections.find((s) => s.id === "shade-studio")!.number).toBe("05");
       expect(section.tag).toBe("section");
       expect(order[order.indexOf(section) - 1].attrs.id).toBe("gallery");
-      expect(section.attrs["data-surface"]).toBe("plum");
+      expect("data-surface" in section.attrs).toBe(false);
+      expect(classes(section)).toContain("bg-band");
       expect(section.attrs["aria-labelledby"]).toBe("shade-studio-title");
       const h2 = byTag(section, "h2");
       expect(h2).toHaveLength(1);

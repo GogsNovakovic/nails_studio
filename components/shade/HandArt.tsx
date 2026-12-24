@@ -223,10 +223,10 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
                   <path
                     data-nail-layer="gloss"
                     fill="none"
-                    stroke="currentColor"
                     strokeWidth="1.75"
                     strokeOpacity={handFinishes.gloss.highlightOpacity}
                     vectorEffect="non-scaling-stroke"
+                    style={{ stroke: "var(--color-cream-100)" }}
                     d={HIGHLIGHT}
                   />
                   <path

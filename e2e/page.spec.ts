@@ -317,3 +317,26 @@ test.describe("N1: no horizontal scroll from 320 px up", () => {
     });
   });
 });
+
+test("J14, DS §4.3: every H2 and its <em> are set at opsz 18, no h1 or h3 is", async ({
+  page,
+}) => {
+  await gotoHydrated(page);
+  const found = await page.evaluate(() =>
+    [...document.querySelectorAll("h1, h2, h3")].map((heading) => ({
+      tag: heading.tagName,
+      own: getComputedStyle(heading).fontVariationSettings,
+      em: [...heading.querySelectorAll("em")].map(
+        (em) => getComputedStyle(em).fontVariationSettings,
+      ),
+    })),
+  );
+  const tags = new Set(found.map(({ tag }) => tag));
+  expect([...tags].sort()).toEqual(["H1", "H2", "H3"]);
+  for (const { tag, own, em } of found) {
+    const want = tag === "H2" ? '"opsz" 18' : "normal";
+    expect(own, tag).toBe(want);
+    // DS §4.2: one italic word in the h1 and in every h2, none in an h3.
+    expect(em, `${tag} em`).toEqual(tag === "H3" ? [] : [want]);
+  }
+});

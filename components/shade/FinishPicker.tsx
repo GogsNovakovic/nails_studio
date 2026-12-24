@@ -32,7 +32,7 @@ export function FinishPicker({ label, idPrefix }: FinishPickerProps) {
             value={finish.id}
             className={[
               "group flex min-h-[44px] min-w-[44px] items-center rounded-xs text-title",
-              "text-fg-muted hover:text-fg active:opacity-80 aria-pressed:text-fg",
+              "text-fg-muted hover:text-fg active:text-fg active:opacity-80 aria-pressed:text-fg",
             ].join(" ")}
           >
             <span className="relative">

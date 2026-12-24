@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
-> Status: **v1.8, 24 Dec 2026.** v1.7 approved by Goran, 20 Dec; J3 to J10 approved by Goran, 24 Dec; the J11 layout values are set by the design-lead for his review with T2.6. Owner: design-lead. Date: 24 Dec 2026.
+> Status: **v1.9, 24 Dec 2026**, for Goran's review with T2.6b (v1.8 approved by him, 24 Dec). Owner: design-lead.
+> v1.9 changelog (T2.6b, Goran, PRD §10, 24 Dec, J12, J14): Shade studio is a blush-200 section (`bg-band`) with a blush-100 shade card and ink line art; only the bottle's niche and ledge stay plum; the plum scope is the lightbox alone, unchanged. `--color-contour` (now stone-500), `--color-niche` and `--color-ledge` are defined on `:root`; `--color-rule-strong` also draws the rule on blush-200 (§1, §3.1). The gloss highlight has a cream-100 stroke of its own (§3.3); swatches and nails on light read by the outline rule (§3.4). The Lottie clip is gone: the keep-out already keeps the line off the niche (§8.3). "Call to book this look" is secondary below 768 px, primary from 768 px (§7.1, §7.2). Every H2 is set at `"opsz" 18` (§4.3). Contrast (§10) and the section's magenta budget (§2) measured. No new hex value, no copy.
 > v1.8 addendum (T2.6 hand sketch approved, Goran, PRD §10, 24 Dec, J7): §3.3 records the gloss highlight's path, width and cap, the French smile curve as a `clipPath`, the hand's fit, and the forearm fade from 768 px. No version bump: no new token, colour or copy, no contrast or budget changes.
 > v1.8 changelog (T2.6 plan, Goran, PRD §10, 24 Dec, J6 to J10, and the J11 layout values, design-lead): two semantic roles on plum only, `--color-niche` (plum-800) and `--color-ledge` (plum-700), because the niche and ledge exist in CSS until T4.4 and stay as its loading placeholder (J6; §1.2, §1.3, §1.4, §3.1, §10.3, §12); the hand is one new drawing with five nails in the logo hand's style (J7, §3.3); T2.6 changes the look instantly, T4.1 builds the motion (J8, §3.3, §7.8 to §7.10); without JS the pickers are hidden (J9, §7.10); light text on plum is `antialiased` (J10, §1.4, §4.1 rule 6). J11: the cat-eye band's resting position and edges (§3.3); 4 px between a swatch's name and hex, the cell and card heights, and names on one line from 768 px (§7.8); 16 px between shape buttons and between finish words below 360 px, "Gloss" with a 44 px minimum width (§5.2, §7.9, §7.10); the "Shade" label is an accessible name only (§7.8). Two new roles, no new hex value, no copy, no contrast below AA, no budget change (nothing on plum is magenta).
 > v1.7 addendum (T2.5 plan and review, Goran, PRD §10, 23 Dec 2026, E1 to E13): §7.18 lightbox written in full: the opener is an `<a>` plate to its largest desktop WebP with `aria-haspopup="dialog"`, no hover state, the standard focus ring (E2, E8); the dialog is the scrim, a bare-scrim click closes it (E1); three layouts (below 768 px portrait and landscape with Previous, the counter and caption, and Next in one bottom row; from 768 px Previous and Next beside the image, the counter and caption under it), the image box formula `min(100%, Wb, Hb * r, cap)` with safe areas, the cap at the largest file (1920 px, 1200 px for G6 and `-mobile`), the fit measured from 320 × 568 to 1920 × 1080, 200% text and long captions, and widths for the Tech §7 `sizes` (E1, E7); buttons in the plum icon variant with 24 px icons, focus on Close, Tab wrap, no disabled state (E3, E4, E6); one live region for counter and caption (E5); no motion until T4.1. §7.5: the plum disabled style is `/styleguide` only (E4). §7.12 and §10.3: rose-300 ring on the lightbox scrim measured, 8.14:1, and the cream-100 border on the scrim listed, 13.39:1. No version bump: no new token, colour or copy, no contrast below AA, no budget change (the lightbox holds no magenta). E9 is code structure only and E10 is brief §4.6. After the T2.5 review: slides mount on the first open, the page scroll lock with a classic scrollbar, the counter and caption also describe the dialog, swipe and pinch-zoom panning, parts never overlap up to 200% text size, with or without the WCAG 1.4.12 text spacing, Back does not close the viewer (E13), and G7's third caption line at 320 px is under its plate, not in the viewer (E12).
@@ -28,7 +29,7 @@
 1. **The page is a printed menu.** Flat porcelain paper, aubergine ink, hairline rules, tabular figures. Depth comes from type and space, not from shadows or gradients.
 2. **One line weight.** Bodoni hairlines, 1.25 px icons, the 1.25 px Lottie pen line and 1 px rules all read as the same pen.
 3. **Magenta is ink, not paint.** It marks the Call button, links, the active tab, focus and the Lottie line. Never a background area larger than a button, never body text, never on the video.
-4. **One dark room.** Shade studio is the only plum section. Everything on plum follows the two-boundary rule (§3.4).
+4. **One dark stage.** Every section is light. The only plum on the page is the niche behind the 3D bottle, where the two-boundary rule holds (§3.4); the lightbox opens on plum over the page.
 5. **Interaction states change only `transform`, `opacity`, colour and `stroke-dashoffset`.** Never size, padding, border width or layout.
 
 ---
@@ -37,51 +38,51 @@
 
 Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text-ink-900`, `bg-ink-900` and so on. No pure `#000` or `#fff` anywhere.
 
-### 1.1 Light palette (every section except Shade studio)
+### 1.1 Light palette (every section)
 
 | Token | Hex | Role | Notes |
 |---|---|---|---|
 | `--color-porcelain-50` | `#FAF6F3` | Page background, label on magenta | The "paper" |
-| `--color-blush-100` | `#F3E9E5` | Surface: cards; hover fill of secondary, light and on-media icon buttons (`--color-secondary-hover`); gloss lines on the logo badge nails | Paper blush |
-| `--color-blush-200` | `#EBD5D2` | Offers band, hairlines, disabled primary fill, `::selection` (except on `bg-band` surfaces); the two pale swooshes in the logo badge | Dry blush |
-| `--color-blush-300` | `#DDB9B7` | Dot leaders (`--color-leader`), bottom bar top rule (`--color-rule-strong`), pressed fill of secondary buttons (`--color-secondary-pressed`), `::selection` on `bg-band` surfaces (S13) | Decorative only, except the secondary pressed fill and the band `::selection` (ink on it 8.99:1, v1.7, S13) |
+| `--color-blush-100` | `#F3E9E5` | Surface: cards, the shade card; hover fill of secondary, light and on-media icon buttons (`--color-secondary-hover`); gloss lines on the logo badge nails | Paper blush |
+| `--color-blush-200` | `#EBD5D2` | Background of the Offers band and Shade studio, hairlines, disabled primary fill, `::selection` (except on `bg-band` surfaces); the two pale swooshes in the logo badge | Dry blush |
+| `--color-blush-300` | `#DDB9B7` | Dot leaders (`--color-leader`), bottom bar top rule and the rule on blush-200 (`--color-rule-strong`), pressed fill of secondary buttons (`--color-secondary-pressed`), `::selection` on `bg-band` surfaces (S13) | Decorative only, except the secondary pressed fill and the band `::selection` (ink on it 8.99:1, v1.7, S13) |
 | `--color-cap-400` | `#E8A9B3` | Bottle cap blush: 3D cap, Lottie motifs; in the logo: the lotus, the bottle cap and the polish swoosh of the badge, and the favicon lotus | Decorative only, never behind text |
 | `--color-stone-300` | `#CDC3C3` | Disabled borders | Decorative only |
 | `--color-stone-400` | `#968A8C` | Disabled secondary label | Inactive components only (exempt) |
-| `--color-stone-500` | `#675B5E` | Muted text, eyebrows, minutes, inactive tabs, marble vein tint; in the logo: "Studio" in the signature wordmark and the two rules beside the badge lotus | Warm grey from the logo (`#675B5B`), nudged warmer |
-| `--color-ink-900` | `#2B1D22` | Text, icons, secondary button border, focus ring on media; logo line art (hand, bottle, lotus and nail contours) | Aubergine ink |
+| `--color-stone-500` | `#675B5E` | Muted text, eyebrows, minutes, inactive tabs, swatch contour ring (`--color-contour`), marble vein tint; in the logo: "Studio" in the signature wordmark and the two rules beside the badge lotus | Warm grey from the logo (`#675B5B`), nudged warmer |
+| `--color-ink-900` | `#2B1D22` | Text, icons, secondary button border, focus ring on media, Shade studio hand and nail outlines; logo line art (hand, bottle, lotus and nail contours) | Aubergine ink |
 | `--color-magenta-500` | `#C1375C` | Logo ring only (badge and favicon) | **Never text, never a fill, never a texture** |
 | `--color-magenta-600` | `#A3245A` | Accent: primary button, links, active underline, focus ring, Lottie line; in the logo: "Nails" in the signature wordmark, and the nails and brush of the badge | Deep polish magenta |
 | `--color-magenta-700` | `#8A1C4B` | Hover of anything magenta | |
 | `--color-magenta-800` | `#70163C` | Pressed of anything magenta | |
 | `--color-sage-700` | `#33694E` | "Open now" dot | The only non-brand hue; a quiet bottle green so "open" does not look like an error or a sale |
 
-### 1.2 Plum palette (Shade studio and the lightbox only)
+### 1.2 Plum palette (the bottle's niche and the lightbox only)
 
 | Token | Hex | Role |
 |---|---|---|
-| `--color-plum-950` | `#2A1420` | Section background (velvet plum) |
-| `--color-plum-900` | `#361B2A` | Raised surface: the shade card panel |
-| `--color-plum-800` | `#47263A` | **Niche** (`--color-niche`): the flat backdrop rectangle behind the 3D bottle; hover fill of secondary-on-plum and plum icon buttons (`--color-secondary-hover`) |
-| `--color-plum-700` | `#5A3249` | **Ledge** (`--color-ledge`): the flat shelf the bottle stands on; hairlines on plum; pressed fill of secondary-on-plum (`--color-secondary-pressed`) |
-| `--color-plum-400` | `#B596A5` | Swatch contour ring (component boundary) |
-| `--color-plum-300` | `#CBB3BE` | Muted text on plum, inactive shape outlines, inactive finish words |
-| `--color-cream-100` | `#F6EBE8` | Text on plum, hand line art, nail contour, rim light colour, secondary-on-plum border |
-| `--color-rose-200` | `#F6C4D5` | Hover of rose |
-| `--color-rose-300` | `#F0A6C0` | Accent on plum: "Call to book this look" fill, links, selected ring, underline, focus ring |
-| `--color-rose-400` | `#E58BAF` | Pressed of rose |
+| `--color-plum-950` | `#2A1420` | Lightbox scrim (at 96%), background of the plum scope |
+| `--color-plum-900` | `#361B2A` | Surface of the plum scope (not used on the site today) |
+| `--color-plum-800` | `#47263A` | **Niche** (`--color-niche`): the flat backdrop rectangle behind the 3D bottle; hover fill of the lightbox icon buttons (`--color-secondary-hover`) |
+| `--color-plum-700` | `#5A3249` | **Ledge** (`--color-ledge`): the flat shelf the bottle stands on; hairline and pressed fill of the plum scope (not used today) |
+| `--color-plum-400` | `#B596A5` | Disabled icon on plum (`/styleguide` only) |
+| `--color-plum-300` | `#CBB3BE` | Lightbox counter |
+| `--color-cream-100` | `#F6EBE8` | Text, icons and icon button borders in the lightbox; rim light on the bottle; gloss highlight on the nails (§3.3) |
+| `--color-rose-200` | `#F6C4D5` | Accent hover of the plum scope (not used today) |
+| `--color-rose-300` | `#F0A6C0` | Lightbox focus ring, accent of the plum scope; fill light on the bottle (§3.4) |
+| `--color-rose-400` | `#E58BAF` | Accent pressed of the plum scope (not used today) |
 
-Why rose and not magenta on plum: magenta-600 on plum-950 measures **2.43:1**, so it fails as text, as a focus ring and as a selected indicator. Rose-300 is the same hue family lifted to 8.96:1.
+Why rose and not magenta on plum: magenta-600 on plum-950 measures **2.43:1**, so it fails as text and as a focus ring. Rose-300 is the same hue family lifted to 8.96:1. The plum scope keeps its full set of roles, so nothing placed in the lightbox can fall back to a light value.
 
 ### 1.3 Semantic roles
 
-Components use the semantic names, never the palette names. The plum section swaps the values by scope (`data-surface="plum"` on the section), so the same `Button`, `Tabs` or `Eyebrow` component works in both rooms.
+Components use the semantic names, never the palette names. The lightbox swaps the values by scope (`data-surface="plum"` on the dialog), so the same component works on light and on plum. Shade studio needs no scope: it is a `bg-band` section and uses the light values.
 
 | Semantic token | Light value | Plum value | Use |
 |---|---|---|---|
-| `--color-page` | porcelain-50 | plum-950 | Section background |
+| `--color-page` | porcelain-50 | plum-950 | Page background |
 | `--color-surface` | blush-100 | plum-900 | Cards, panels |
-| `--color-band` | blush-200 | (not used) | The Offers band |
+| `--color-band` | blush-200 | (not used) | Background of the blush sections: Offers and Shade studio |
 | `--color-fg` | ink-900 | cream-100 | Text, icons |
 | `--color-fg-muted` | stone-500 | plum-300 | Secondary text, eyebrows, minutes |
 | `--color-accent` | magenta-600 | rose-300 | CTA fill, links, active indicators |
@@ -90,13 +91,13 @@ Components use the semantic names, never the palette names. The plum section swa
 | `--color-on-accent` | porcelain-50 | ink-900 | Label on the accent fill |
 | `--color-border-strong` | ink-900 | cream-100 | Secondary button border, component boundaries |
 | `--color-secondary-hover` | blush-100 | plum-800 | Hover fill of secondary buttons and of light, on-media and plum icon buttons (§7.2, §7.3, §7.5) |
-| `--color-secondary-pressed` | blush-300 | plum-700 | Pressed fill of secondary buttons (§7.2, §7.3); blush-300 on every light section, the Offers band included (v1.7, option C) |
-| `--color-contour` | (not used) | plum-400 | Swatch contour ring |
-| `--color-niche` | (not used) | plum-800 | Shade studio niche, the backdrop behind the bottle (§3.1; v1.8, J6) |
-| `--color-ledge` | (not used) | plum-700 | Shade studio ledge, the bottom 18% of the niche (§3.1; v1.8, J6) |
-| `--color-hairline` | blush-200 | plum-700 | Decorative rules |
+| `--color-secondary-pressed` | blush-300 | plum-700 | Pressed fill of secondary buttons (§7.2, §7.3); blush-300 on every light section, the blush-200 ones included (v1.7, option C) |
+| `--color-contour` | stone-500 | (not used) | Swatch contour ring (§3.4) |
+| `--color-niche` | plum-800 | (not used) | Shade studio niche, the backdrop behind the bottle (§3.1) |
+| `--color-ledge` | plum-700 | (not used) | Shade studio ledge, the bottom 18% of the niche (§3.1) |
+| `--color-hairline` | blush-200 | plum-700 | Decorative rules on porcelain (on blush-200 use `--color-rule-strong`) |
 | `--color-leader` | blush-300 | (not used) | Price dot leaders |
-| `--color-rule-strong` | blush-300 | (not used) | Bottom bar top rule (decorative; the bar never sits on plum) |
+| `--color-rule-strong` | blush-300 | (not used) | Bottom bar top rule; the rule above the summary in Shade studio, because the blush-200 hairline vanishes on blush-200 (decorative) |
 | `--color-focus` | magenta-600 | rose-300 | Focus ring |
 | `--color-focus-media` | ink-900 | (not used) | Focus ring over the hero video |
 | `--color-open` | sage-700 | (not used) | Open-now dot |
@@ -107,11 +108,11 @@ Components use the semantic names, never the palette names. The plum section swa
 | `--color-disabled-border` | stone-300 | plum-700 | Disabled outline border |
 | `--color-marble-vein` | stone-500 | (not used) | Marble watermark tint (§6) |
 
-`--color-niche` and `--color-ledge` are defined like `--color-contour`: the private `--niche` and `--ledge` exist in the `[data-surface="plum"]` scope only. They share their values with `--color-secondary-hover` and `--color-secondary-pressed` on plum but are roles of their own, so a change to a button state never repaints the niche, whose colour is held by the two-boundary rule (§3.4).
+`--color-contour`, `--color-niche` and `--color-ledge` are defined on `:root` only (private `--contour`, `--niche`, `--ledge`). The niche and ledge are plum on a light section, so they are roles of their own and not button states or scope values: the niche's colour is held by the two-boundary rule (§3.4).
 
 `::selection`: background blush-200, text ink-900 (11.51:1).
 
-`::selection` on the band (PRD §10, 21 Dec, S13): on every surface painted `bg-band` (today only the Offers band, `--color-band` is not used anywhere else) the selection background is **blush-300**, text ink-900 (**8.99:1**), because the default blush-200 selection on blush-200 measures 1.00:1 and vanishes. The fill stands 1.28:1 off the band, the same pair as the secondary pressed fill (option C). Selected magenta text (the numeral) turns ink-900 like all selected text, since the global rule sets the colour. It is written once in `app/globals.css`, next to the global rule and in the same layer, keyed on the surface rather than on a component: `.bg-band::selection, .bg-band ::selection { background-color: var(--color-blush-300); }` (specificity 0,1,1 beats the global 0,0,1). Any future `bg-band` surface picks it up with no extra class; the plum scope is unaffected.
+`::selection` on the band (PRD §10, 21 Dec, S13): on every surface painted `bg-band` (the Offers band and Shade studio) the selection background is **blush-300**, text ink-900 (**8.99:1**), because the default blush-200 selection on blush-200 measures 1.00:1 and vanishes. The fill stands 1.28:1 off the band, the same pair as the secondary pressed fill (option C), and 1.50:1 off the blush-100 shade card. Selected magenta text (the numeral) turns ink-900 like all selected text, since the global rule sets the colour. It is written once in `app/globals.css`, next to the global rule and in the same layer, keyed on the surface rather than on a component: `.bg-band::selection, .bg-band ::selection { background-color: var(--color-blush-300); }` (specificity 0,1,1 beats the global 0,0,1). Any future `bg-band` surface picks it up with no extra class; the plum scope is unaffected.
 
 ### 1.4 `@theme` mapping for T1.2
 
@@ -120,7 +121,7 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 | Kind | Where | Why |
 |---|---|---|
 | Palette colours, `--text-*`, `--radius-*`, `--shadow-*`, `--ease-*`, `--container-content`, and the fluid `clamp()` spacing tokens (`--spacing-section`, `--spacing-gutter`, `--spacing-lane`) | `@theme` | Tailwind namespaces; one value for every width (fluid values are a single `clamp()`) |
-| Semantic colour roles (§1.3) | plain custom properties on `:root` and `[data-surface="plum"]`, registered with `@theme inline` | So utilities read the scoped value inside the plum section |
+| Semantic colour roles (§1.3) | plain custom properties on `:root` and `[data-surface="plum"]`, registered with `@theme inline` | So utilities read the scoped value inside the lightbox |
 | Font tokens (`--font-display`, `--font-body`, §4) | `@theme inline` | They reference the `next/font` variables (`--font-bodoni`, `--font-figtree`) set on `<html>`, so they must resolve where used (Next 16 font guide) |
 | Values that change at a breakpoint (`--header-h`, `--bottombar-h`, `--outer-margin`) | `:root` with media queries (Tech §3) | `@theme` values cannot change per breakpoint |
 | Non-namespace tokens (`--duration-*`, `--stagger`, `--reveal-distance`, `--opacity-marble`) | `:root` | Tailwind has no namespace for them; use as `duration-(--duration-reveal)` |
@@ -164,6 +165,9 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
   --disabled-border: var(--color-stone-300);
   --secondary-hover: var(--color-blush-100);
   --secondary-pressed: var(--color-blush-300);
+  --contour: var(--color-stone-500);
+  --niche: var(--color-plum-800);
+  --ledge: var(--color-plum-700);
   /* ...every semantic role from §1.3, light values */
 }
 [data-surface="plum"] {
@@ -174,8 +178,6 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
   --disabled-border: var(--color-plum-700);
   --secondary-hover: var(--color-plum-800);
   --secondary-pressed: var(--color-plum-700);
-  --niche: var(--color-plum-800);
-  --ledge: var(--color-plum-700);
   /* ...plum values */
 }
 
@@ -187,6 +189,7 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
   --color-disabled-border: var(--disabled-border);
   --color-secondary-hover: var(--secondary-hover);
   --color-secondary-pressed: var(--secondary-pressed);
+  --color-contour: var(--contour);
   --color-niche: var(--niche);
   --color-ledge: var(--ledge);
   /* ...one line per semantic role */
@@ -195,6 +198,9 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 }
 
 @layer base {
+  h2 {
+    font-variation-settings: "opsz" 18; /* J14, §4.3 */
+  }
   [data-surface="plum"] {
     background-color: var(--page);
     color: var(--fg);
@@ -206,7 +212,7 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 
 **Reading semantic roles in hand-written CSS.** Hand-written CSS reads semantic roles with `--theme(--color-x inline)` or the private `--x`, never `var(--color-x)`, which would keep the light value inside `[data-surface="plum"]`. Utilities are already correct; palette tokens may be read with `var()`. (Why: `@theme inline` declares `--color-focus: var(--focus)` on `:root`, and a custom property that references another is computed where it is declared, so `var(--color-focus)` inside the plum scope inherits the resolved light value, magenta-600 at 2.43:1 on plum-950. `--theme(--color-focus inline)` compiles to `var(--focus)`, which resolves per scope. Utilities such as `text-fg`, `bg-page` and `outline-focus` already compile to `var(--x)`.)
 
-**The plum scope paints itself.** `[data-surface="plum"]` sets its own background (`page`) and text colour (`fg`) in the base layer, so a plum section is never ink on plum by accident, even before a component adds a utility.
+**The plum scope paints itself.** `[data-surface="plum"]` sets its own background (`page`) and text colour (`fg`) in the base layer, so the lightbox is never ink on plum by accident, even before a component adds a utility.
 
 ---
 
@@ -216,17 +222,17 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
 |---|---|
 | Primary button fill (Call) | Section or band backgrounds |
 | Text links and their underline | Body text, headings, the italic headline word |
-| Active tab and nav underline, bundle tick | Any text over the hero video (1.89 to 2.47:1 measured, §10.4) |
-| Focus ring on light backgrounds | Anything on plum (2.43:1); use rose-300 there |
+| Active tab and nav underline, bundle tick, the selected ring and underlines in Shade studio | Any text over the hero video (1.89 to 2.47:1 measured, §10.4) |
+| Focus ring on light backgrounds | Anything on plum (2.43:1): the niche and the lightbox; use rose-300 there |
 | The Lottie line and its motif strokes | Icon strokes outside a magenta button |
 | The `%` numeral in Offers | Shadows, gradients, glows |
 | Logo: the ring (magenta-500), "Nails" in the signature wordmark (magenta-600), and the nails and brush of the badge (magenta-600). The badge's polish swoosh is cap-400 | |
 
-**Budget: magenta covers under 3% of any screen at 1440, 1024, 768 and 375 px. The mobile sticky bottom bar is excluded** (Goran, 11 Dec): its Call cell is the one deliberate magenta block on a phone and sits outside the count. Focus rings are transient and not counted either.
+**Budget: magenta covers under 3% of any screen at 1440, 1024, 768 and 375 px. The mobile sticky bottom bar is excluded** (Goran, 11 Dec): its Call cell is the one deliberate magenta block on a phone and sits outside the count. Focus rings are transient and not counted either. **Only brand magenta counts** (magenta-500 to magenta-800). Polish colours from `content/shades.ts`, the Magenta shade `#940A4B` included, are the visitor's pick shown on a nail, a swatch or in the bottle: content, like a photo, so they are not counted.
 
 **One basis (v1.3).** The budget is measured against the **visible content area of the layout viewport**: on phones (below 768 px) that is the area **above the bottom bar**, 375 × 603 = 226,125 px² at 375 × 667, so 3% is 6,783.75 px²; from 768 px up there is no bottom bar and the area is the full viewport. The basis is the QA viewport size (375 × 667, 768 × 1024, 1024 × 768, 1440 × 900), not a real browser with its toolbars. Widths below 375 px (for example 320) are outside the budget widths and are reported for information only.
 
-**Where magenta may not go, by section (P2, v1.3):** no magenta button anywhere in the Offers band, at any width (Offers uses the secondary Call); no magenta Call button in Visit below 768 px (the phone number is a magenta `tel:` link there and the bottom bar carries Call); the mobile 404 uses the compact, icon-free primary Call. **The Lottie is clipped out of the plum section (P4, v1.3):** while Shade studio overlaps the Lottie layer, the part of the layer over it is clipped away, so no magenta is ever drawn on plum (Tech §4).
+**Where magenta may not go, by section (P2, v1.3):** no magenta button anywhere in the Offers band, at any width (Offers uses the secondary Call); no magenta Call button in Visit below 768 px (the phone number is a magenta `tel:` link there and the bottom bar carries Call); the mobile 404 uses the compact, icon-free primary Call. In Shade studio "Call to book this look" is the secondary button below 768 px and the magenta primary from 768 px (J14). No magenta falls on plum: the Lottie line never reaches the niche (§8.3).
 
 Measured for the first screen at **375 × 667**. Text widths were measured from the actual Figtree and Bodoni Moda font files with CoreText; glyph area is the rendered alpha coverage.
 
@@ -259,6 +265,23 @@ At **1024 × 768** (desktop layout, text on the video): hero Call with icon 7,92
 
 At **1440 × 900**: the same elements, so the same total ≤ 13,619 px² = **1.05%** ("Call" measured at 28.1 px).
 
+**Shade studio screen (v1.9).** Worst case at every width: the selections with the longest labels ("Midnight black", "Almond", "Cat-eye"), all magenta in the section counted as if on one screen. Label widths, the ring and the Call box (231.7 × 48 px) measured in Chromium; header and Lottie allowances as in brief §4.5.
+
+| Element | 375 × 667 | 768 × 1024 | 1024 × 768 | 1440 × 900 |
+|---|---|---|---|---|
+| Selected swatch ring, 2 px | 301.6 | 351.9 | 351.9 | 351.9 |
+| Swatch name underline, 1 px | 88.5 | 94.3 | 95.8 | 98.5 |
+| Shape underline, 2 px | 97.2 | 99.6 | 101.4 | 104.2 |
+| Finish underline, 2 px | 124.0 | 129.2 | 132.8 | 138.6 |
+| "Call to book this look" | 0 (secondary) | 11,121.6 | 11,121.6 | 11,121.6 |
+| Header Call and nav underline | 0 | 4,449 | 4,449 | 4,449 |
+| Header wordmark (allowance) | 300 | 300 | 1,200 | 1,200 |
+| Lottie mid-page (allowance) | 700 | 1,120 | 1,350 | 1,515 |
+| **Total, px²** | **1,611.3** | **17,665.6** | **18,802.5** | **18,978.8** |
+| **Share** | **0.71%** of 375 × 603 | **2.25%** | **2.39%** | **1.46%** |
+
+A full-width magenta Call at 375 px would be 335 × 48 = 16,080 px², 7.11% on its own. That is why it is the secondary button there; the bottom bar carries the magenta Call.
+
 **Logo magenta, measured (T0.5, 12 Dec).** Rasterised with `sharp` at the real render size; "alpha-weighted" sums magenta-500 and magenta-600 pixels by coverage (the wordmark and the mark have no overlapping elements); for the badge it is **occlusion-aware coverage**: magenta drawn black and every other element white on a white page, so the ink contours still cover the magenta they overlap. The "geometric upper bound" renders only the magenta elements at 8× with their ink contours removed. The totals above keep the allowances, so they do not change.
 
 | File, render size | Where | Alpha-weighted | Geometric upper bound | Cap |
@@ -270,29 +293,30 @@ At **1440 × 900**: the same elements, so the same total ≤ 13,619 px² = **1.0
 
 ---
 
-## 3. Shade studio: plum room and polish palette
+## 3. Shade studio: colours and polish palette
 
-### 3.1 Plum section palette
+### 3.1 Section colours
 
-| Role | Token | Hex |
-|---|---|---|
-| Background | plum-950 | `#2A1420` |
-| Shade card panel | plum-900 | `#361B2A` |
-| Niche (backdrop behind the bottle) | `--color-niche` (plum-800) | `#47263A` |
-| Ledge (shelf under the bottle) | `--color-ledge` (plum-700) | `#5A3249` |
-| Text | cream-100 | `#F6EBE8` |
-| Muted text | plum-300 | `#CBB3BE` |
-| Accent (links, selected, underline) | rose-300 | `#F0A6C0` |
-| Button fill + label | rose-300 + ink-900 | `#F0A6C0` + `#2B1D22` |
-| Focus ring | rose-300, 2 px, 3 px offset | `#F0A6C0` |
-| Hairlines | plum-700, 1 px | `#5A3249` |
-| Swatch contour | plum-400, 1 px | `#B596A5` |
-| Hand line art and nail contour | cream-100, 1.25 px | `#F6EBE8` |
-| Rim light colour (3D) | cream-100 | `#F6EBE8` |
+A light section on `bg-band`, with the light values of §1.3. No scope of its own.
+
+| Part | Role | Token | Hex |
+|---|---|---|---|
+| Background | `--color-band` | blush-200 | `#EBD5D2` |
+| Shade card panel | `--color-surface` | blush-100 | `#F3E9E5` |
+| Niche (backdrop behind the bottle) | `--color-niche` | plum-800 | `#47263A` |
+| Ledge (shelf under the bottle) | `--color-ledge` | plum-700 | `#5A3249` |
+| Text, hand line art and nail outline | `--color-fg` | ink-900 | `#2B1D22` |
+| Muted text, inactive shapes and finish words | `--color-fg-muted` | stone-500 | `#675B5E` |
+| Selected ring and underlines, primary Call | `--color-accent` | magenta-600 | `#A3245A` |
+| Focus ring | `--color-focus` | magenta-600 | `#A3245A` |
+| Swatch contour ring, 1 px | `--color-contour` | stone-500 | `#675B5E` |
+| Rule above the summary, 1 px | `--color-rule-strong` | blush-300 | `#DDB9B7` |
+| Secondary Call, hover / pressed | `--color-secondary-hover` / `--color-secondary-pressed` | blush-100 / blush-300 | `#F3E9E5` / `#DDB9B7` |
+| Gloss highlight (§3.3), rim light (3D) | palette token | cream-100 | `#F6EBE8` |
 
 The niche is a flat rectangle (4:5, radius 2 px, no glow, no gradient) behind the bottle; the ledge is the bottom 18% of the niche.
 
-- **In CSS, from T2.6 (J6).** Until T4.4 the niche and ledge are two empty boxes painted with `--color-niche` and `--color-ledge`, `aria-hidden`, at the final size (brief §4.7). T4.4 keeps them as the loading placeholder, so nothing shifts when the canvas arrives. An empty niche holds nothing that has to read, so its 1.32:1 against plum-950 is decorative (§10.3).
+- **In CSS (J6).** Until T4.4 the niche and ledge are two empty boxes painted with `--color-niche` and `--color-ledge`, `aria-hidden`, at the final size (brief §4.7). T4.4 keeps them as the loading placeholder, so nothing shifts when the canvas arrives.
 - **In the 3D scene, from T4.4.** The niche and ledge are also unlit planes **inside the scene** (`MeshBasicMaterial`, `toneMapped={false}`), so their on-screen colour equals the hex exactly and the glass transmission has something to refract. They use the same two values as the roles, plum-800 and plum-700, so the change from the placeholder to the canvas shows no colour step. The static fallback image uses the identical niche and ledge.
 - **Drag hint (J6).** "Drag to turn the bottle" is rendered only while a live canvas is mounted: not in T2.6, not with the static fallback, not without JS. From 768 px its line is reserved from T2.6 on, so showing it moves nothing (brief §4.7).
 
@@ -360,12 +384,12 @@ The shade table (§3.2), the per-shade finish values above, `frenchBase` and the
 - Angle: 20° from the line across the nail, lower on the left, higher on the right.
 - Thickness: 18% of the nail length in all (6.8, 6.5 and 6.1 units), measured from one fully transparent edge to the other. It runs past both side walls and is clipped by the nail outline.
 - Edges: a linear gradient across the thickness, the opacity of `catEyeBand` 0 at 0%, 1 at 33.3%, 1 at 66.7%, 0 at 100%: a solid core of 6% of the nail length with a 6% fade on each side. No blur filter and no glow.
-- Checked in a render of all ten shades on plum-950, with nails 61 px and 30 px long: hard edges read as a painted stripe and a fade with no solid core gets lost at 30 px. The band is decoration: on light shades it stays quiet (peach ombre 1.40:1 against its own fill, midnight black 6.03:1), and the finish is always named in the summary.
+- Checked in a render of all ten shades, with nails 61 px and 30 px long: hard edges read as a painted stripe and a fade with no solid core gets lost at 30 px. The band is decoration: on light shades it stays quiet (peach ombre 1.40:1 against its own fill, midnight black 6.03:1), and the finish is always named in the summary.
 
 **Gloss highlight.** One open stroke, the same path on all three shapes, in the nail's 48 × 48 frame: `M29.4 35.5C29.8 29 28.7 21.5 26.3 15.5`. It runs on the right half of the nail, from 7.5 units above the cuticle's lowest point up to y 15.5, and leans towards the centre at the tip.
-- Stroke: cream-100 at 60% opacity, **1.75 px**, round caps, no fill. `vector-effect="non-scaling-stroke"` keeps the width constant on screen at every nail size, like the 1.25 px outline.
+- Stroke: cream-100 at 60% opacity on every shade, set on the path itself (`var(--color-cream-100)`, never `currentColor`, which is the ink of the outline), **1.75 px**, round caps, no fill. `vector-effect="non-scaling-stroke"` keeps the width constant on screen at every nail size, like the 1.25 px outline.
 - Layer order: fill, highlight, outline. Gloss only: the other three finishes have no highlight.
-- Checked on magenta, peach ombre and midnight black, all three shapes, at the 1440 and 375 px hand sizes: it reads as a reflection and never touches the outline. The tightest place is the little finger on coffin, 0.5 px clear at 375 px and 0.3 px at 320 px. On light shades it stays quiet, which is fine: it is decoration.
+- Checked on magenta, peach ombre and midnight black, all three shapes, at the 1440 and 375 px hand sizes: it reads as a reflection and never touches the outline. The tightest place is the little finger on coffin, 0.5 px clear at 375 px and 0.3 px at 320 px. Against its own fill it measures 3.44:1 on magenta, 4.13:1 on teal, 4.17:1 on cherry and 6.26:1 on midnight black, 1.87:1 on neon pink, 1.64:1 on lilac and 1.22 to 1.36:1 on the four palest shades (peach ombre at its tip), where it stays a quiet sheen. That is fine: it is decoration, and the finish is named in the summary. More opacity would not help there (solid cream-100 reaches only 1.50:1 on blush nude) and would read as a painted stripe on the dark shades.
 
 **French smile curve.** A `clipPath` on a second copy of the nail outline, filled with `hex`, over the `frenchBase` nail. In the nail's frame the clip is `M12 0H36V{c + 5.5}Q24 {c − 5.5} 12 {c + 5.5}Z`, where `c` is the smile's centre at 72% of nail length. The curve's highest point is `c`, on the centre line, and its wings drop towards the cuticle at the sides.
 
@@ -377,7 +401,7 @@ The shade table (§3.2), the per-shade finish values above, `frenchBase` and the
 
 The curve is the same on all three; the wings end higher on almond and coffin because those nails are narrower there.
 
-**The hand (J7).** One drawing with **five** nails. The logo hand shows four, so this is a new drawing in the same style, not a copy: thin even cream-100 line, long tapered fingers, nails from `nail-shapes.ts`. It lies across the stage from 768 px; below 768 px the same drawing is turned fingers-up and cropped at the wrist (brief §4.7). All five nails are fully visible at every width and in every shape. Goran approved the sketch on 24 Dec; the line paths, the five nail placements and the mobile transform are in `assets-src/sketches/t26-hand/` (`README.md`, `hand.svg`), and the build uses them unchanged.
+**The hand (J7).** One drawing with **five** nails. The logo hand shows four, so this is a new drawing in the same style, not a copy: thin even 1.25 px ink-900 line (as in the logo), long tapered fingers, nails from `nail-shapes.ts`. It lies across the stage from 768 px; below 768 px the same drawing is turned fingers-up and cropped at the wrist (brief §4.7). All five nails are fully visible at every width and in every shape. Goran approved the sketch on 24 Dec; the line paths, the five nail placements and the mobile transform are in `assets-src/sketches/t26-hand/` (`README.md`, `hand.svg`), and the build uses them unchanged.
 - **Fit from 768 px:** the drawing's frame is 690 × 400; scale = box height / 400, left aligned. A narrower box shows less forearm, never a smaller hand, so `preserveAspectRatio` "meet" on the full 690 × 400 frame is wrong here.
 - **Forearm fade, from 768 px only:** the two forearm lines fade out together and are gone at the box's right edge, with no visible cut. A CSS mask on the hand's box: `mask-image: linear-gradient(to right, var(--color-cream-100) calc(58% + 143px), transparent)`: solid up to 58% of the box width + 143 px, then linear to nothing at the right edge. Only the mask's alpha counts, its colour never shows. The paths do not change.
 - The percentage is the box's width, so the mask goes on the element that is exactly as wide as the hand's space (columns 1 to 7 on desktop), never on an SVG that overflows it. The fade is 30.5 px long at 768 (box 413 px), 57.3 at 1024 (477 px) and 146.8 at 1440 (690 px). It always starts right of the finger lines (drawing x 478 or more; they end at 351), so no nail or finger is ever faded.
@@ -391,16 +415,16 @@ The curve is the same on all three; the wings end higher on almond and coffin be
 
 **Default look (decided by Goran, 11 Dec):** `magenta` · `almond` · `gloss`. It matches the hero bottle and the logo hand (almond nails, magenta polish). Invalid query values fall back to this.
 
-### 3.4 The two-boundary rule (why every shade reads on plum)
+### 3.4 Why every shade reads: two boundaries in the niche, one outline on light
 
-Measured problem: dark polishes vanish on plum (magenta 1.97:1, cherry 1.58:1, midnight 1.07:1 against plum-950), while light polishes vanish against any light backdrop. No single backdrop colour can give 3:1 to both ends: midnight black needs a backdrop with relative luminance of at least 0.120, blush nude needs one of at most 0.149, and neon pink (luminance 0.25) needs at most 0.050, so it fails against anything in that narrow middle band.
+**In the niche: the two-boundary rule.** Measured problem: dark polishes vanish on plum (magenta 1.50:1, cherry 1.20:1, midnight 1.41:1 against plum-800), while light polishes vanish against any light backdrop. No single backdrop colour can give 3:1 to both ends: midnight black needs a backdrop with relative luminance of at least 0.120, blush nude needs one of at most 0.149, and neon pink (luminance 0.25) needs at most 0.050, so it fails against anything in that narrow middle band.
 
-The fix is two boundaries for every painted surface on plum:
+The fix is two boundaries for the bottle:
 
-1. a **dark backdrop** (niche plum-800 behind the 3D bottle; plum-900 or plum-950 behind swatches and the hand), which light and mid shades separate from, and
-2. a **light contour** (the cream-100 rim light on the glass edges of the bottle; the cream-100 1.25 px nail outline on the hand; the plum-400 1 px ring around each swatch circle), which dark shades separate from.
+1. a **dark backdrop** (the niche, plum-800), which light and mid shades separate from, and
+2. a **light contour** (the cream-100 rim light on the glass edges), which dark shades separate from.
 
-Each shade must reach **3:1 against at least one of the two**, and the contour itself must reach 3:1 against the backdrop, so the object's silhouette always reads. WCAG 1.4.11 strictly applies only to the swatch buttons (the canvas is `aria-hidden` and the shade is named in text), but we hold the bottle and the hand to the same bar.
+Each shade must reach **3:1 against at least one of the two**, and the contour itself must reach 3:1 against the backdrop, so the object's silhouette always reads. WCAG 1.4.11 strictly applies only to the swatch buttons (the canvas and the hand are `aria-hidden` and the shade is named in text), but we hold the bottle and the hand to the same bar.
 
 **3D bottle, polish against niche (plum-800 `#47263A`) and against rim light (cream-100 `#F6EBE8`).** Rim against niche: **11.19:1**.
 
@@ -425,22 +449,23 @@ Constraint that follows: the niche's relative luminance must stay at or below 0.
 
 **Static fallback (decided by Goran, 11 Dec; Tech §6):** ten pre-rendered AVIFs, one per shade, gloss finish, rendered from the same scene, niche, ledge and lights, so the two-boundary rule holds in the fallback too. The swatch swaps the image; with a non-gloss finish the fallback still shows the gloss render (the SVG hand shows the finish). No CSS tinting, because one tinted image loses the rim light. The edge-strip check above applies to all ten files.
 
-**Swatch circles on the shade card (plum-900 `#361B2A`) with the plum-400 contour ring `#B596A5`.** Ring against panel: **5.84:1**.
+**On light: the outline rule (swatches and nails).** On blush the dark shades stand out by themselves and the light ones do not, so one dark outline does the job: **every circle and every nail carries an outline of at least 3:1 against the ground under it, at all times, whatever the shade.** The silhouette then never depends on the polish; where the fill also reaches 3:1, it reads twice. Where a dark polish merges with its outline (midnight black on ink, 1.15:1), the fill carries the shape (13.18:1).
 
-| No. | Shade | vs panel | vs ring | Pass through |
-|---|---|---|---|---|
-| 01 | Blush nude | **8.87** | 1.52 | panel |
-| 02 | Magenta | 1.78 | **3.27** | ring |
-| 03 | Cherry | 1.43 | **4.09** | ring |
-| 04 | Teal cat-eye | 1.58 | **3.71** | ring |
-| 05 | Midnight black | 1.19 | **6.93** | ring |
-| 06 | Chrome silver | **9.68** | 1.66 | panel |
-| 07 | Neon pink | **4.46** | 1.31 | panel |
-| 08 | Peach ombre | **8.03** | 1.37 | panel |
-| 09 | Lilac French | **6.09** | 1.04 | panel |
-| 10 | Sky French | **9.06** | 1.55 | panel |
+- **Swatches:** 1 px `--color-contour` (stone-500) ring on the blush-100 card, **5.44:1**.
+- **Nails:** 1.25 px ink-900 outline on blush-200, **11.51:1**. It also carries the French nail bed, which is almost the colour of the section (`frenchBase` 1.02:1), and the pale edges of a chrome nail (highlight stops 1.01 to 1.84:1).
 
-**Nails on the SVG hand (on plum-950).** Same rule with the cream-100 nail outline (14.73:1 against plum-950): dark shades read through the outline (magenta 7.47, cherry 9.35, teal 8.47, midnight 15.81), light and mid shades through the plum (blush nude 9.80, chrome 10.69, neon 4.92, peach 8.87, lilac 6.73, sky 10.01). The French nail bed (`frenchBase`) reads against plum-950 at 12.54:1. Full table in §10.3.
+| No. | Shade | Swatch fill vs card (blush-100) | Swatch reads through | Nail fill vs section (blush-200) | Nail reads through |
+|---|---|---|---|---|---|
+| 01 | Blush nude | 1.47 | ring | 1.25 | outline |
+| 02 | Magenta | **7.32** | fill and ring | **6.23** | fill and outline |
+| 03 | Cherry | **9.15** | fill and ring | **7.79** | fill and outline |
+| 04 | Teal cat-eye | **8.29** | fill and ring | **7.06** | fill and outline |
+| 05 | Midnight black | **15.48** | fill and ring | **13.18** | fill |
+| 06 | Chrome silver | 1.35 | ring | 1.15 | outline |
+| 07 | Neon pink | 2.93 | ring | 2.50 | outline |
+| 08 | Peach ombre (tip / cuticle) | 1.63 / 1.16 | ring | 1.38 / 1.01 | outline |
+| 09 | Lilac French | 2.14 | ring | 1.83 | outline |
+| 10 | Sky French | 1.44 | ring | 1.23 | outline |
 
 ---
 
@@ -450,7 +475,7 @@ Constraint that follows: the niche's relative luminance must stay at or below 0.
 
 | Role | Family | Loading | Settings |
 |---|---|---|---|
-| Display | **Bodoni Moda** | `next/font/google` `Bodoni_Moda`, `subsets: ["latin"]`, `axes: ["opsz"]`, `style: ["normal", "italic"]`, `display: "swap"`, variable `--font-bodoni` | `font-optical-sizing: auto`, weight 400 (500 for H3 only), lining figures |
+| Display | **Bodoni Moda** | `next/font/google` `Bodoni_Moda`, `subsets: ["latin"]`, `axes: ["opsz"]`, `style: ["normal", "italic"]`, `display: "swap"`, variable `--font-bodoni` | `font-optical-sizing: auto` (H2: `"opsz" 18`, §4.3), weight 400 (500 for H3 only), lining figures |
 | Body | **Figtree** | `next/font/google` `Figtree`, `subsets: ["latin"]`, `style: ["normal"]`, `display: "swap"`, variable `--font-figtree` | Weights 400, 500, 600 only; `font-variant-numeric: tabular-nums lining-nums` on every price, minute, time, hex and number |
 
 `subsets: ["latin"]` is required by `next/font` for preloading and covers everything the site prints: €, the en dash in "€1–5", the middle dot "·", and Irish names with fadas (á, é, í, ó, ú).
@@ -463,13 +488,13 @@ Tailwind tokens (in `@theme inline`, §1.4): `--font-display: var(--font-bodoni)
 3. **No Figtree italic.** Emphasis in body copy is not used; the italic voice belongs to Bodoni.
 4. Text is left aligned everywhere except the price column (right) and the Offers numeral. No centred sections. From 1024 px the whole Offers result column (numeral, result line or hint, the note and the Call) is right-aligned (PRD §10, 21 Dec, S9, §7.11).
 5. Measure: body copy max 62ch; lead max 46ch; headings max 18ch for Display, 22ch for H2.
-6. **Font smoothing (J10).** Light text on plum is `antialiased` (`-webkit-font-smoothing: antialiased`, `-moz-osx-font-smoothing: grayscale`), set once on `[data-surface="plum"]` (§1.4), so it covers Shade studio and the lightbox: macOS thickens light text on a dark ground, which fills the Bodoni hairlines. Light sections keep the platform default. It has an effect on Apple platforms only and changes no colour or measured ratio. T2.6 confirms it with a side-by-side screenshot.
+6. **Font smoothing (J10).** Light text on plum is `antialiased` (`-webkit-font-smoothing: antialiased`, `-moz-osx-font-smoothing: grayscale`), set once on `[data-surface="plum"]` (§1.4), which is the lightbox alone. Every section, Shade studio included, keeps the platform default. It has an effect on Apple platforms only and changes no colour or measured ratio.
 
 ### 4.2 The one italic word
 
 - Display, H1 and H2 carry **exactly one** word in Bodoni Moda Italic. H3, tabs, toggles and everything in Figtree carry none.
 - The italic word is the concrete one: the service, the time or the feeling in the chair. Never a number, a price, "Nails Studio", or a filler word.
-- Same colour as the rest of the heading (ink-900 on light, cream-100 on plum). Italic is the accent; colour is not added on top.
+- Same colour as the rest of the heading (ink-900). Italic is the accent; colour is not added on top.
 - Marked up as `<em>`. Content stores it as a separate field (for example `{ text, italic }`) so components never split strings themselves. The brief (T0.4) marks the word in every headline.
 
 ### 4.3 Type scale
@@ -494,6 +519,8 @@ Sizes are fluid between 375 px and 1440 px: `clamp(mobile, intercept + slope·vw
 | **Caption** (plate captions, hex values) | Figtree 500 | 13 / 18 | 13 / 18 | 0.01em | `0.8125rem`, lh 1.4 |
 | **Eyebrow** (section label) | Figtree 600, uppercase | 12 / 16 | 12 / 16 | 0.14em | `0.75rem`, lh 1.35 |
 | **Meta** (minutes, "No. 04", bottom bar labels) | Figtree 500, uppercase, tabular | 12 / 16 | 12 / 16 | 0.08em | `0.75rem`, lh 1.35 |
+
+**H2 hairlines (J14).** Every H2 on the site is set with `font-variation-settings: "opsz" 18`, so its hairlines are thicker than the automatic optical size would draw them. It is one base rule on the `h2` element (§1.4); the `<em>` inherits it, so the roman and the italic word match. H2 only: Display, H1, H3, Numeral and Tab keep `font-optical-sizing: auto`. The setting makes a heading 1 to 4 px wider and changes no line break: all nine H2s keep their line count, measured in Chromium at 375, 768, 1024 and 1440 px (the five built ones at 320, 414 and 1280 px too).
 
 No text on the site is smaller than 12 px.
 
@@ -606,11 +633,11 @@ Nothing else is rounded. No pills, no 12 to 40 px card radii.
 
 **Rules and borders** (CSS widths, not theme tokens)
 - Hairline: 1 px, `--color-hairline`. Decorative only (between FAQ items, under tab lists, plate inset frame). The eyebrow rule is not a hairline; it is stone-500 (below).
-- Bottom bar top rule: 1 px, `--color-rule-strong`. Decorative only (§7.17).
+- Strong rule: 1 px, `--color-rule-strong`. Decorative only: the bottom bar's top rule (§7.17) and the rule above the Shade studio summary (on blush-200 the hairline would vanish).
 - Component boundary: 1 px, `--color-border-strong` (secondary buttons, icon buttons on light).
 - Indicator: 2 px, `--color-accent` (active tab, active nav, selected finish, bundle toggle).
 - Focus ring: 2 px (§7.12).
-- Eyebrow rule: a drawn 24 px hairline in stone-500 (plum-300 on plum), never a typed character.
+- Eyebrow rule: a drawn 24 px hairline in `--color-fg-muted` (stone-500), never a typed character.
 - Image plate frame: 1 px blush-200 inset (`box-shadow: inset 0 0 0 1px`), radius 2 px.
 
 **Shadows:** two only, ink-tinted, never black.
@@ -626,7 +653,7 @@ Nothing else is rounded. No pills, no 12 to 40 px card radii.
 - **One non-repeating mask per surface, not a repeating tile** (`mask-size: cover`, `mask-repeat: no-repeat`): a stock photo is not seamless, so tiling would show seams. The Studio section and the footer use the same file, each with its own `mask-position`.
 - **Vein colour: stone-500 (warm grey), not magenta.** Magenta is ink, not paint, so it never tints a whole section. Measured: stone-500 veins at 5% stand out from the paper exactly as much as the old magenta-500 draft did (1.071:1 vs 1.076:1), so the texture keeps its strength. Blush-300 veins would all but vanish (1.023:1). Grey veins on blush paper also read as real stone; the hero video stays the one pink marble.
 - Opacity `--opacity-marble: 0.04`; never above 0.05.
-- **Only two places:** the Studio section and the footer. Never behind price rows, never on plum, never on the hero (the video is the marble).
+- **Only two places:** the Studio section and the footer. Never behind price rows, never in Shade studio, never on the hero (the video is the marble).
 - Contrast is measured at the 5% ceiling over both porcelain (composite `#F3EEEC`) and blush-100 (composite `#ECE2DE`) (§10); every text colour still passes.
 
 ---
@@ -638,7 +665,7 @@ All interactive targets are at least 44 × 44 px. States change only `transform`
 ### 7.1 Button, primary (light)
 
 Two sizes, radius 2 px, Button type, optional 20 px icon left with an 8 px gap:
-- **Standard:** height 48 px, padding-inline 24 px.
+- **Standard:** height 48 px, padding-inline 24 px. "Call to book this look" is this button from 768 px; below 768 px it is the secondary one (§7.2, J14).
 - **Compact:** height 44 px, padding-inline 20 px. Used for the header Call (768 px and up) and for the hero menu card Call below 768 px, where it carries **no icon** to stay inside the magenta budget (§2).
 
 | State | Fill | Label | Other |
@@ -651,7 +678,9 @@ Two sizes, radius 2 px, Button type, optional 20 px icon left with an 8 px gap:
 
 ### 7.2 Button, secondary (light)
 
-Same box. Transparent fill, 1 px ink-900 border, ink-900 label.
+Same box. Transparent fill, 1 px ink-900 border, ink-900 label. Ratios below are on porcelain; on blush-200 (the Offers Call at every width, "Call to book this look" below 768 px) the border and label are 11.51:1 at rest, 13.52:1 on hover and 8.99:1 pressed, and the focus ring is 5.07:1.
+
+"Call to book this look" below 768 px: full width, with the 20 px phone icon, 48 px tall. The label may wrap and the button grows with it when the text is enlarged. It stays one link at every width; only its style changes at 768 px.
 
 | State | Fill | Label / border |
 |---|---|---|
@@ -663,34 +692,13 @@ Same box. Transparent fill, 1 px ink-900 border, ink-900 label.
 
 ### 7.3 Buttons on plum
 
-Same sizes as §7.1.
-
-**Primary on plum** ("Call to book this look")
-
-| State | Fill | Label | Other |
-|---|---|---|---|
-| Default | rose-300 | ink-900 (8.39:1) | |
-| Hover | rose-200 | ink-900 (10.58:1) | Phone icon rocks |
-| Focus-visible | rose-300 | ink-900 | Rose-300 focus ring on plum (8.96:1) |
-| Pressed | rose-400 | ink-900 (6.64:1) | `scale(0.98)` |
-| Disabled (styleguide only; "Call to book this look" is never disabled) | plum-900 | `--color-disabled-fg` (7.97:1) | No hover, `cursor: not-allowed` |
-
-**Secondary on plum**
-
-| State | Fill | Label / border |
-|---|---|---|
-| Default | transparent | cream-100 border and label (14.73:1) |
-| Hover | `--color-secondary-hover` (plum-800) | cream-100 (11.19:1) |
-| Focus-visible | transparent | rose-300 focus ring |
-| Pressed | `--color-secondary-pressed` (plum-700), `scale(0.98)` | cream-100 (9.04:1) |
-| Disabled | transparent | border `--color-disabled-border`, label `--color-disabled-fg-outline` (6.45:1) |
+No button with a label sits on plum. The lightbox has icon buttons only (§7.5). The plum scope still resolves the accent, secondary and disabled roles (§1.3); measure the pairs before a labelled button is ever placed there.
 
 ### 7.4 Text link
 
 | Context | Default | Hover | Pressed | Underline |
 |---|---|---|---|---|
 | Light | magenta-600 | magenta-700 | magenta-800 | Always on, 1 px, offset 4 px, same colour as text (so links never rely on colour alone) |
-| On plum | rose-300 (8.96:1 on plum-950, 8.11:1 on plum-900) | rose-200 (11.30:1 / 10.23:1) | rose-400 (7.09:1 on plum-950) | Same |
 | On the hero video ("See prices", desktop) | ink-900 | ink-900, leader arrow slides 4 px right (`transform`, 240 ms) | `opacity: 0.8` | Same, ink-900 |
 
 On the hero menu card (below 1024 px, porcelain), "See prices" is a light-context link: magenta-600.
@@ -748,13 +756,13 @@ Order (Goran, 11 Dec; PRD §6 item 4): **name · dot leader · minutes · price*
 - Markup (K7): the rows of a panel are a `<ul role="list">` of `<li>`.
 - Not interactive: no hover state.
 - Category note ("Every hand treatment includes a hot towel and hand cream", PRD §2.1): Small, stone-500, above the first row, preceded by the 24 px eyebrow rule: rule, 12 px, then the text, and 8 px from the note to the first row's box (K5, brief §4.4).
-- Note rule: it sits half a line down (`0.5lh` of the note's Small line, 11 px desktop, 10.5 px mobile), so it stays beside the note's first line when the note wraps. Colour `--color-fg-muted` (stone-500, plum-300 on plum), like the eyebrow rule. `0.5lh` is a line-relative offset, not a spacing step.
+- Note rule: it sits half a line down (`0.5lh` of the note's Small line, 11 px desktop, 10.5 px mobile), so it stays beside the note's first line when the note wraps. Colour `--color-fg-muted` (stone-500), like the eyebrow rule. `0.5lh` is a line-relative offset, not a spacing step.
 
-### 7.8 Swatch (shade card cell, on plum)
+### 7.8 Swatch (shade card cell, on the blush-100 card)
 
-A `<button aria-pressed>` containing, top to bottom: "No. 04" (Meta, plum-300, `aria-hidden`), the circle, the display name (Small, cream-100), the hex (Caption, plum-300, uppercase, tabular, `aria-hidden`). **The hex is hidden below 768 px** (Goran, 11 Dec; PRD §6 item 7). The accessible name is the display name only. The group's name "Shade" (`shadeStudio.groupShade`) is its `aria-label` and is **not shown** (J11): the numbered swatches name themselves, and a visible label would add 32 px between the stage and the swatches, leaving 11 px spare on a 375 × 667 phone where the two have to fit one screen (brief §4.7).
+A `<button aria-pressed>` containing, top to bottom: "No. 04" (Meta, stone-500, 5.44:1, `aria-hidden`), the circle, the display name (Small, ink-900, 13.52:1), the hex (Caption, stone-500, 5.44:1, uppercase, tabular, `aria-hidden`). **The hex is hidden below 768 px** (Goran, 11 Dec; PRD §6 item 7). The accessible name is the display name only. The group's name "Shade" (`shadeStudio.groupShade`) is its `aria-label` and is **not shown** (J11): the numbered swatches name themselves, and a visible label would add 32 px between the stage and the swatches, leaving 11 px spare on a 375 × 667 phone where the two have to fit one screen (brief §4.7).
 
-- Circle: 48 px from 768 px, 40 px below, filled with `hex` (`peach-ombre` shows its gradient top to bottom). 1 px plum-400 contour ring inside the edge (§3.4).
+- Circle: 48 px from 768 px, 40 px below, filled with `hex` (`peach-ombre` shows its gradient top to bottom). 1 px `--color-contour` ring (stone-500, 5.44:1 against the card) inside the edge, on every shade (§3.4).
 - Cell: 5 × 2 grid on desktop and mobile. The shade card is a full-width module (§5.2), so at 375 px each cell is **67 px wide** (335 / 5). Vertical stack at 375 px: number 16 + gap 8 + circle 40 + gap 8 + name up to two lines (2 × 21) = **114 px** tall; every name fits two lines without breaking a word (§4.5). The selected ring (40 + 2 × 3 offset + 2 × 2 ring = 50 px) stays inside the 67 px cell, and inside the 56 px cell at 320 px, where every name still takes at most two lines ("Midnight", the longest word, is 55.7 px).
 - From 768 px, with the hex (J11): number 16.2 + 8 + circle 48 + 8 + name 22.5 + **4** + hex 18.2 = **124.9 px** at 1440. The 4 px ties the hex to its name; with 8 px the hex sat as close to the next row's number as to its own name. Card: 16 + 124.9 + 8 + 124.9 + 16 = **289.8 px** at 1440, 288.6 px at 1024, 287.9 px at 768 (measured in Chromium). Below 768 px, two-line names: 16 + 114.2 + 8 + 114.2 + 16 = **268.4 px** at 375.
 - Swatch names use `text-wrap: balance`, so below 768 px "Teal cat-eye" breaks as "Teal / cat-eye" and not at the hyphen.
@@ -765,14 +773,14 @@ A `<button aria-pressed>` containing, top to bottom: "No. 04" (Meta, plum-300, `
 | State | Treatment |
 |---|---|
 | Default | As above |
-| Hover | Circle lifts `translateY(-2px)`, 200 ms; name stays cream |
-| Focus-visible | Rose-300 focus ring around the whole cell, radius 2 px |
+| Hover | Circle lifts `translateY(-2px)`, 200 ms; the name stays ink |
+| Focus-visible | Magenta-600 focus ring around the whole cell (5.95:1 on the card), radius 2 px. It may cross the card's edge onto blush-200 (5.07:1) |
 | Pressed | Circle `scale(0.96)`, 120 ms |
-| Selected (`aria-pressed="true"`) | 2 px rose-300 ring around the circle at 3 px offset (8.11:1 against plum-900), and the name gets a 1 px rose-300 underline. Two cues, not colour alone |
+| Selected (`aria-pressed="true"`) | 2 px magenta-600 ring around the circle at 3 px offset (5.95:1 against the card), and the name gets a 1 px magenta-600 underline (5.95:1). Two cues, not colour alone. The contour ring stays, and the 3 px of card between circle and ring keeps the ring clear of a magenta or cherry fill |
 
 Focus (rectangle around the cell) and selected (ring around the circle) are different shapes, so a focused selected swatch shows both clearly.
 
-### 7.9 Shape buttons (nail outlines, on plum)
+### 7.9 Shape buttons (nail outlines, on blush-200)
 
 Three `<button aria-pressed>`: Almond, Coffin, Square. Each is a single nail outline drawn to the icon spec (§8.1), 48 px, with its word under it in Small. Button box 80 × 96 px (minimums, so larger text can grow the box), 24 px apart: the row is 288 px and fits the 335 px module width at 375 px. **Below 360 px the gap is 16 px** (J11): 272 px, inside the 280 px content width at 320 px. The row may wrap (`flex-wrap`, 16 px row gap), which happens only with larger text. **Forced colours:** the selected underline takes the system `Highlight` colour.
 
@@ -780,20 +788,20 @@ Three `<button aria-pressed>`: Almond, Coffin, Square. Each is a single nail out
 
 | State | Outline | Fill | Label |
 |---|---|---|---|
-| Default | plum-300 (8.80:1) | none | plum-300 |
-| Hover | cream-100 | none; the outline redraws tip-first (`stroke-dashoffset`, 360 ms) | cream-100 |
-| Focus-visible | | | Rose-300 focus ring around the box |
+| Default | stone-500 (4.63:1) | none | stone-500 (4.63:1) |
+| Hover | ink-900 (11.51:1) | none; the outline redraws tip-first (`stroke-dashoffset`, 360 ms) | ink-900 (11.51:1) |
+| Focus-visible | | | Magenta-600 focus ring around the box (5.07:1) |
 | Pressed | `scale(0.96)` | | |
-| Selected | cream-100 (14.73:1) | current shade `hex` (so the button previews the look) | cream-100 plus 2 px rose-300 underline |
+| Selected | ink-900 (11.51:1), so any shade reads inside it (§3.4) | current shade `hex` (so the button previews the look) | ink-900 plus 2 px magenta-600 underline (5.07:1) |
 
-### 7.10 Finish picker (on plum)
+### 7.10 Finish picker (on blush-200)
 
 Four `<button aria-pressed>` words in a row: Gloss, Chrome, Cat-eye, French. Title style, 24 px apart; one row on mobile too (291 px measured, inside the 335 px module width, §4.5).
 
 - **Targets (J11):** each button is at least 44 × 44 px. "Gloss" is only 42.8 px wide at 375, so every word takes `min-width: 44px`, the text left-aligned and the underline the word's width. In Chromium the row is then 292.2 px at 375.
 - **Below 360 px the gap is 16 px** (J11): 268.2 px, inside the 280 px content width at 320 px. The row may wrap like the shape row.
 
-- Default: plum-300 (8.80:1). Hover: cream-100. Selected: cream-100 plus a 2 px rose-300 underline that slides between words (same mechanics as the tabs). Focus ring rose-300. Pressed: `opacity: 0.8`.
+- Default: stone-500 (4.63:1). Hover: ink-900 (11.51:1). Selected: ink-900 plus a 2 px magenta-600 underline (5.07:1) that slides between words (same mechanics as the tabs). Focus ring magenta-600 (5.07:1). Pressed: **ink-900** at `opacity: 0.8` (6.76:1; stone-500 at 80% would drop to 3.21:1, and a tap has no hover state to turn the word ink first).
 - **Phasing (J8):** T2.6 ships a static underline under the selected word; T4.1 brings the slide, as in Prices (§7.6, K4).
 - **Forced colours:** the selected underline takes the system `Highlight` colour.
 - **Without JS (J9):** the shade, shape and finish groups with their labels are hidden (`noscript:`, `@media (scripting: none)`). The default hand, the niche, the summary, the Call and the note stay.
@@ -826,13 +834,13 @@ Three `<button aria-pressed>` words, Nails, Feet, Lashes, in Bodoni at H3 size, 
 
 ### 7.12 Focus ring
 
-`outline: 2px solid --theme(--color-focus inline); outline-offset: 3px;` on `:focus-visible`, for **every** focusable element (written with `--theme(... inline)` because it compiles to `var(--focus)`, which follows the plum scope, §1.4): buttons, links, tabs, swatches, shape and finish buttons, bundle toggles, accordion summaries, icon buttons. One offset, 3 px. The single exception is the bottom bar, whose cells touch the screen edges, so the ring is drawn inset (`outline-offset: -4px`). Never removed, never replaced by a shadow.
+`outline: 2px solid --theme(--color-focus inline); outline-offset: 3px;` on `:focus-visible`, for **every** focusable element (written with `--theme(... inline)` because it compiles to `var(--focus)`, which follows the lightbox's plum scope, §1.4): buttons, links, tabs, swatches, shape and finish buttons, bundle toggles, accordion summaries, icon buttons. One offset, 3 px. The single exception is the bottom bar, whose cells touch the screen edges, so the ring is drawn inset (`outline-offset: -4px`). Never removed, never replaced by a shadow.
 
 | Where | Ring | Measured against what it sits on |
 |---|---|---|
-| Light sections | magenta-600 | porcelain 6.61, blush-100 5.95, blush-200 5.07 |
+| Light sections, Shade studio included | magenta-600 | porcelain 6.61, blush-100 5.95, blush-200 5.07 |
 | Over the hero video | ink-900 (`--color-focus-media`) | worst video pixel in the CTA zone 4.30, bottom-right corner 4.28, lowest anywhere in the text zones 3.37 |
-| Plum | rose-300 | plum-950 8.96, plum-900 8.11, lightbox scrim `#321D28` 8.14 |
+| Lightbox | rose-300 | scrim `#321D28` 8.14 |
 | Inside the bottom bar (cells are flush) | inset (`outline-offset: -4px`): magenta-600 on porcelain cells, porcelain-50 on the Call cell | 6.61 both |
 
 ### 7.13 Accordion (FAQ, native `<details>`)
@@ -876,7 +884,7 @@ What the header holds at each width (Goran, 11 Dec, PRD §10):
 
 ### 7.18 Lightbox
 
-Scrim plum-950 at 96% opacity (composite measured as `#321D28`), image centred with radius 2 px, caption in Small cream-100 (13.39:1), counter in Meta plum-300 (8.00:1), icon buttons in the plum variant. Same `data-surface="plum"` scope as Shade studio.
+Scrim plum-950 at 96% opacity (composite measured as `#321D28`), image centred with radius 2 px, caption in Small cream-100 (13.39:1), counter in Meta plum-300 (8.00:1), icon buttons in the plum variant. It is the only `data-surface="plum"` scope on the site.
 
 Layout and behaviour below: PRD §10, 23 Dec, E1 to E8 and E11 to E13 (T2.5); E9 is code structure (Tech §2), E10 is the gallery stacks (brief §4.6). Every gap is a §5.1 step; 44 px is the target size. No new token, colour or copy; the one new text or UI pair, the rose-300 ring on the scrim, is measured (8.14:1, §10.3).
 
@@ -957,7 +965,7 @@ At 320 px the longest caption (G7) keeps to two lines in the viewer, where the t
 
 - `viewBox="0 0 48 48"`, `fill="none"`, `stroke="currentColor"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, no `vector-effect`; the line stays 1.25 px at every size through the `--icon` size variable (`stroke-width` = 60 / `--icon`, Tech §5; Goran, 14 Dec).
 - Drawn by hand, every `<path>` one continuous stroke (one subpath), as few strokes as possible, optically balanced at 20, 24, 32 and 48 px (Hand, Lash and Wax are used at 32 px and up, Tech §5). Every icon takes `className` and `animated?: boolean`.
-- Colour: `--color-fg` (ink-900 on light, cream-100 on plum), porcelain-50 inside a magenta button. Icons are never magenta on their own.
+- Colour: `--color-fg` (ink-900; cream-100 in the lightbox), porcelain-50 inside a magenta button. Icons are never magenta on their own.
 - Draw-on: `pathLength="1"`, `stroke-dashoffset` from the hidden state (Tech §5) to 0, `--duration-draw`, `--ease-pen`, 80 ms stagger per path in document order.
 - Micro-motion on hover, focus-visible and tap: one meaningful motion per icon (lash blinks, bottle tilts and drips, brush strokes, clock hand moves, pin hops, phone rocks), `transform`, `opacity` or `stroke-dashoffset` only, at most 400 ms.
 - Set: Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines (Almond, Coffin, Square) for §7.9. Play and Pause have no micro-motion of their own (the swap and the pressed scale are the feedback). T3.3b adds Arrow, Close and Chevron.
@@ -989,7 +997,7 @@ No bounce, no spring overshoot, no parallax. Motion is added last (Phase 4).
 
 Mirrored in the constants block of `scripts/build-lottie.mjs`: line magenta-600 at 1.25 px (1 px on mobile), brush head line stone-500, motifs (drop, lash, heart) stroked magenta-600 with a cap-400 fill. Three colours, no gradients.
 
-**Clipped out of plum (P4, v1.3).** The Lottie layer is clipped out of the Shade studio section while the two overlap (a clip, not a fade, so no magenta is drawn on plum even during a transition; Tech §4). With reduced motion the static last frame is clipped the same way.
+**No magenta on plum (P4), and no clip needed.** The only plum on the page is the niche, and it lies inside the content box, flush with its right edge. The line never enters the content box (§5.2): it runs in the left lane from 1024 px and in the right margin below, where it stays 13.5 px (below 768 px) and 29.5 px (768 to 1023 px) clear of the niche, motif dots 11 and 27 px. So the line runs past Shade studio unbroken, on blush-200 at 5.07:1 (brush head stone-500, 4.63:1), and `ScrollLottie` needs no clip. The rule to keep: **the niche and its canvas never reach outside the content box.** The lightbox is a modal dialog above the layer and covers it.
 
 ---
 
@@ -1016,14 +1024,15 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Foreground | Background | Use | Ratio | Needs | Result |
 |---|---|---|---|---|---|
 | ink-900 `#2B1D22` | porcelain-50 `#FAF6F3` | Body, headings, price figures | 15.01:1 | 4.5 | pass |
-| ink-900 | blush-100 `#F3E9E5` | Text on surface; secondary and light icon button hover (`--color-secondary-hover`) | 13.52:1 | 4.5 | pass |
-| ink-900 | blush-200 `#EBD5D2` | Offers band, tags | 11.51:1 | 4.5 | pass |
+| ink-900 | blush-100 `#F3E9E5` | Text on surface, swatch names; secondary and light icon button hover (`--color-secondary-hover`) | 13.52:1 | 4.5 | pass |
+| ink-900 | blush-200 `#EBD5D2` | Offers band, tags; Shade studio H2, intro, summary, secondary Call, selected and hovered shape and finish words | 11.51:1 | 4.5 | pass |
+| ink-900 at 80% | blush-200 | Finish word, pressed | 6.76:1 | 4.5 | pass |
 | ink-900 | blush-300 `#DDB9B7` | Secondary pressed (`--color-secondary-pressed`), label and border; selected text on `bg-band` surfaces (`::selection`, S13) | 8.99:1 | 4.5 | pass |
 | ink-900 | marble on porcelain `#F3EEEC` | Studio and footer text | 14.02:1 | 4.5 | pass |
 | ink-900 | marble on blush-100 `#ECE2DE` | Studio text on surface | 12.68:1 | 4.5 | pass |
 | stone-500 `#675B5E` | porcelain-50 | Muted, eyebrows, minutes, inactive tabs, nav | 6.04:1 | 4.5 | pass |
-| stone-500 | blush-100 | Muted on surface | 5.44:1 | 4.5 | pass |
-| stone-500 | blush-200 | Inactive bundle toggle, disabled primary label | 4.63:1 | 4.5 | pass |
+| stone-500 | blush-100 | Muted on surface, swatch numbers and hex | 5.44:1 | 4.5 | pass |
+| stone-500 | blush-200 | Inactive bundle toggle, disabled primary label; Shade studio number, eyebrow, group labels, "Your look", note, drag hint, inactive shape and finish words | 4.63:1 | 4.5 | pass |
 | stone-500 | marble on porcelain | Muted over marble | 5.64:1 | 4.5 | pass |
 | stone-500 | marble on blush-100 | Muted over marble on surface | 5.10:1 | 4.5 | pass |
 | magenta-600 `#A3245A` | porcelain-50 | Links | 6.61:1 | 4.5 | pass |
@@ -1035,83 +1044,54 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | magenta-700 `#8A1C4B` | porcelain-50 | Link and accordion hover | 8.32:1 | 4.5 | pass |
 | magenta-700 | blush-100 | Link hover on surface | 7.49:1 | 4.5 | pass |
 | magenta-800 `#70163C` | porcelain-50 | Link pressed | 10.46:1 | 4.5 | pass |
-| porcelain-50 | magenta-600 | Primary label, bottom bar Call | 6.61:1 | 4.5 | pass |
+| porcelain-50 | magenta-600 | Primary label ("Call to book this look" from 768 px too), bottom bar Call | 6.61:1 | 4.5 | pass |
 | porcelain-50 | magenta-700 | Primary label, hover | 8.32:1 | 4.5 | pass |
 | porcelain-50 | magenta-800 | Primary label, pressed | 10.46:1 | 4.5 | pass |
 | stone-400 `#968A8C` | porcelain-50 | Disabled secondary label, disabled light icon | 3.10:1 | exempt (inactive) | n/a |
 
-### 10.2 Text on plum
+### 10.2 Text on plum (the lightbox)
 
 | Foreground | Background | Use | Ratio | Needs | Result |
 |---|---|---|---|---|---|
-| cream-100 `#F6EBE8` | plum-950 `#2A1420` | Text on plum | 14.73:1 | 4.5 | pass |
-| cream-100 | plum-900 `#361B2A` | Swatch names, shade card | 13.34:1 | 4.5 | pass |
-| cream-100 | plum-800 `#47263A` | Secondary-on-plum and lightbox icon button hover (`--color-secondary-hover`), any label near the niche | 11.19:1 | 4.5 | pass |
-| cream-100 | plum-700 `#5A3249` | Secondary-on-plum pressed (`--color-secondary-pressed`) | 9.04:1 | 4.5 | pass |
-| plum-300 `#CBB3BE` | plum-950 | Muted on plum, inactive finish words | 8.80:1 | 4.5 | pass |
-| plum-300 | plum-900 | "No. 01", hex captions, disabled primary-on-plum label | 7.97:1 | 4.5 | pass |
-| plum-300 | plum-800 | Muted text near the niche | 6.68:1 | 4.5 | pass |
-| plum-400 `#B596A5` | plum-950 | Disabled secondary-on-plum label, disabled plum icon | 6.45:1 | 4.5 | pass |
-| rose-300 `#F0A6C0` | plum-950 | Links on plum | 8.96:1 | 4.5 | pass |
-| rose-300 | plum-900 | Accent on shade card | 8.11:1 | 4.5 | pass |
-| rose-200 `#F6C4D5` | plum-950 | Link hover on plum | 11.30:1 | 4.5 | pass |
-| rose-200 | plum-900 | Link hover on the shade card | 10.23:1 | 4.5 | pass |
-| rose-400 `#E58BAF` | plum-950 | Link pressed on plum | 7.09:1 | 4.5 | pass |
-| ink-900 | rose-300 | "Call to book this look" | 8.39:1 | 4.5 | pass |
-| ink-900 | rose-200 | Plum CTA hover | 10.58:1 | 4.5 | pass |
-| ink-900 | rose-400 | Plum CTA pressed | 6.64:1 | 4.5 | pass |
-| cream-100 | lightbox scrim `#321D28` | Lightbox caption | 13.39:1 | 4.5 | pass |
-| plum-300 | lightbox scrim | Lightbox counter | 8.00:1 | 4.5 | pass |
+| cream-100 `#F6EBE8` | lightbox scrim `#321D28` | Caption | 13.39:1 | 4.5 | pass |
+| plum-300 `#CBB3BE` | lightbox scrim | Counter | 8.00:1 | 4.5 | pass |
 
 ### 10.3 Non-text UI (WCAG 1.4.11, 3:1)
 
 | Graphic | Against | Ratio | Result |
 |---|---|---|---|
-| Secondary button border, icon strokes, bundle box (ink-900) | porcelain-50 | 15.01:1 | pass |
+| Secondary button border, icon strokes, bundle box (ink-900) | porcelain-50 / blush-200 | 15.01 / 11.51:1 | pass |
+| Shade studio hand line, nail outline, selected shape outline (ink-900) | blush-200 | 11.51:1 | pass |
+| Inactive shape outline, Sparkle, eyebrow rule (stone-500) | blush-200 | 4.63:1 | pass |
+| Swatch contour ring (`--color-contour`, stone-500) | shade card blush-100 | 5.44:1 | pass |
+| Selected swatch ring and name underline (magenta-600) | shade card blush-100 | 5.95:1 | pass |
+| Selected shape and finish underline (magenta-600) | blush-200 | 5.07:1 | pass |
+| Primary Call fill (magenta-600) | blush-200 | 5.07:1 | pass |
 | Selected tab / nav underline (magenta-600) | porcelain-50 | 6.61:1 | pass |
 | Bundle underline and tick (magenta-600) | blush-200 | 5.07:1 | pass |
 | Focus ring magenta-600 | porcelain-50 / blush-100 / blush-200 | 6.61 / 5.95 / 5.07:1 | pass |
 | Open dot (sage-700 `#33694E`) | porcelain-50 / blush-100 | 5.97 / 5.38:1 | pass |
 | Closed ring (stone-500) | porcelain-50 | 6.04:1 | pass |
 | Bottom bar Call inset focus ring (porcelain-50) | magenta-600 | 6.61:1 | pass |
-| Focus ring and selected ring (rose-300) | plum-950 / plum-900 | 8.96 / 8.11:1 | pass |
 | Lightbox focus ring (rose-300, T2.5) | lightbox scrim `#321D28` | 8.14:1 | pass |
 | Lightbox icon button border and icon (cream-100, T2.5) | lightbox scrim `#321D28` | 13.39:1 | pass |
-| Secondary-on-plum border, hand line, nail contour (cream-100) | plum-950 | 14.73:1 | pass |
-| Swatch contour ring (plum-400 `#B596A5`) | plum-950 / plum-900 | 6.45 / 5.84:1 | pass |
-| Inactive shape outline (plum-300) | plum-950 | 8.80:1 | pass |
+| Lightbox icon button icon on its hover fill (cream-100) | plum-800 | 11.19:1 | pass |
 | Rim light contour (cream-100) | niche plum-800 | 11.19:1 | pass |
-| Each polish swatch | shade card or niche, see §3.4 | every shade ≥ 3:1 against panel or ring, and against niche or rim | pass |
+| Each polish shade | §3.4 | on light, an outline of at least 3:1 around every circle and nail; in the niche, at least 3:1 against the niche or the rim | pass |
 | Ink-900 focus ring | hero video, worst pixel in any text zone | 3.37:1 | pass |
 | Dot leader (blush-300) | porcelain-50 | 1.67:1 | decorative, `aria-hidden` |
-| Bottom bar top rule (`--color-rule-strong`, blush-300) | porcelain-50 | 1.67:1 | decorative |
+| Strong rule (`--color-rule-strong`, blush-300): bottom bar / Shade studio summary | porcelain-50 / blush-200 | 1.67 / 1.28:1 | decorative |
 | Hairlines (blush-200) | porcelain-50 | 1.30:1 | decorative |
-| Secondary hover fill (`--color-secondary-hover`, blush-100) | porcelain-50 / Offers band blush-200 | 1.11 / 1.17:1 | informational; the 1 px ink-900 border (15.01 / 11.51:1) is the boundary, the fill is only a state cue |
-| Secondary pressed fill (`--color-secondary-pressed`, blush-300) | porcelain-50 / Offers band blush-200 | 1.67 / 1.28:1 | informational; option C, so the pressed fill differs from the band; the 1 px ink-900 border (15.01 / 11.51:1) and `scale(0.98)` carry the state |
-| `::selection` fill on `bg-band` surfaces (blush-300, S13) | Offers band blush-200 | 1.28:1 | informational; the default blush-200 selection would measure 1.00:1 there; the selected text stays ink-900 (8.99:1) |
-| Secondary-on-plum hover / pressed fill (plum-800 / plum-700) | plum-950 | 1.32 / 1.63:1 | informational; the cream-100 border (14.73:1) is the boundary |
+| Secondary hover fill (`--color-secondary-hover`, blush-100) | porcelain-50 / blush-200 | 1.11 / 1.17:1 | informational; the 1 px ink-900 border (15.01 / 11.51:1) is the boundary, the fill is only a state cue |
+| Secondary pressed fill (`--color-secondary-pressed`, blush-300) | porcelain-50 / blush-200 | 1.67 / 1.28:1 | informational; option C, so the pressed fill differs from a blush-200 section; the 1 px ink-900 border (15.01 / 11.51:1) and `scale(0.98)` carry the state |
+| `::selection` fill on `bg-band` surfaces (blush-300, S13) | blush-200 / shade card blush-100 | 1.28 / 1.50:1 | informational; the default blush-200 selection would measure 1.00:1 on blush-200; the selected text stays ink-900 (8.99:1) |
 | Lightbox icon button hover fill (plum-800) | lightbox scrim `#321D28` | 1.20:1 | informational; the cream-100 border (13.39:1 on the scrim) is the boundary |
 | Marble vein, stone-500 at 5% (`#F3EEEC`) | porcelain-50 | 1.07:1 | decorative texture |
-| Niche (`--color-niche`, plum-800) / hairline (plum-700) | plum-950 | 1.32 / 1.63:1 | decorative |
+| Shade card (blush-100) | blush-200 | 1.17:1 | decorative; the contour rings mark the controls |
+| Niche (`--color-niche`, plum-800) | blush-200 | 9.33:1 | decorative while empty |
 | Ledge (`--color-ledge`, plum-700) | niche plum-800 | 1.24:1 | decorative |
-| Disabled borders: stone-300 on porcelain / plum-700 on plum-950 | | 1.60 / 1.63:1 | inactive, exempt |
-| Disabled primary-on-plum fill (plum-900) | plum-950 | 1.10:1 | inactive, exempt; the label carries it (7.97:1) |
-
-**SVG hand nails on plum-950** (two-boundary rule, nail outline cream-100):
-
-| Shade | vs plum-950 | vs cream outline | Reads through |
-|---|---|---|---|
-| Blush nude | 9.80 | 1.50 | plum |
-| Magenta | 1.97 | 7.47 | outline |
-| Cherry | 1.58 | 9.35 | outline |
-| Teal cat-eye | 1.74 | 8.47 | outline |
-| Midnight black | 1.07 | 15.81 | outline |
-| Chrome silver | 10.69 | 1.38 | plum |
-| Neon pink | 4.92 | 2.99 | plum |
-| Peach ombre | 8.87 | 1.66 | plum |
-| Lilac French | 6.73 | 2.19 | plum |
-| Sky French | 10.01 | 1.47 | plum |
-| `frenchBase` `#F2D6CE` (French nail bed) | 12.54 | 1.18 | plum |
+| Disabled border (stone-300) | porcelain-50 | 1.60:1 | inactive, exempt |
+| Plum icon button on the `/styleguide` plum plate: icon and border / disabled icon / disabled border (cream-100 / plum-400 / plum-700) | plum-950 | 14.73 / 6.45 / 1.63:1 | pass; disabled is exempt |
 
 ### 10.4 Text over the hero video
 
@@ -1146,12 +1126,12 @@ T3.1 re-check (PRD §10, 22 Dec, Z6): the AVIF posters measure 5.62, 5.05 and 4.
 | Banned phrases from AGENTS.md | None (grep) |
 | Invented facts | No prices, durations, awards or statistics. Shade names are from Tech §6; hex values are design decisions, colour cues taken from the reference photos (style only) and the hero bottle. Copy strings quoted here ("Call to book this look", "Open now · until 18:00", the hand-treatment note) come from the PRD |
 | Pure `#000` / `#FFF` | None; darkest colour `#16121B`, lightest `#FAF6F3` |
-| Contrast below AA | None for text or required UI. Below 3:1 only for decorative hairlines, dot leaders and the niche edge, and for the exempt disabled label |
+| Contrast below AA | None for text or required UI. Below 3:1 only for decorative hairlines and rules, dot leaders and the shade card's edge, and for the exempt disabled label. Polish fills below 3:1 on light always carry an outline above it (§3.4) |
 | Bodoni below 28 px | None; smallest Bodoni use is Tab and H3 at 28 px |
 | Interaction states | Only `transform`, `opacity`, colour, `stroke-dashoffset` |
 | Spacing off the scale | None: paddings, gaps and margins use the 4 px scale steps (§5.1). Component sizes (44, 48, 56, 67, 80, 96, 114 px) and line positions (Lottie 6 px in, focus offset 3 px) are sizes, not spacing |
 | Focus offset | One value, 3 px; the inset bottom bar ring is the single documented exception |
-| Magenta budget | One basis (v1.3): 2.87% of the area above the bottom bar at 375 × 667, 1.68% of 768 × 1024, 1.73% of 1024 × 768, 1.05% of 1440 × 900, measured with real font metrics (§2). Brief screens on the same basis: Offers 2.26%, Visit 0.73%, footer 1.76% at 375 (`docs/design-brief.md` §4.5, §4.11, §4.12) |
+| Magenta budget | One basis (v1.3): 2.87% of the area above the bottom bar at 375 × 667, 1.68% of 768 × 1024, 1.73% of 1024 × 768, 1.05% of 1440 × 900 for the first screen, 0.71%, 2.25%, 2.39% and 1.46% for Shade studio, measured with real font metrics (§2). Brief screens on the same basis: Offers 2.26%, Visit 0.73%, footer 1.76% at 375 (`docs/design-brief.md` §4.5, §4.11, §4.12) |
 | Lottie overlap (F7.4) | Clipped between header and bottom bar, below both in z-order; no text, control or interactive image enters the keep-out margin or lane. Focus rings may reach 5 px into the margin and still clear the line by 8.5 px on mobile, 24.5 px on tablet and 19 px from the lane on desktop (§5.2) |
 | Header at 768 px | Five anchors and the compact Call fit the 688 px content width with 188.8 px left for the logo and its space; the 129 px wordmark leaves 59.8 px before the nav (§7.16) |
 | Hero text on the video | Columns 7 to 12 reach at most 93.1% of the frame (at 1392 px, where the 1200 px cap engages; 93.5% with a focus ring); the safe box x 50 to 94%, y 15 to 70% measures 5.04:1 worst over the poster and all 12 frames (§9, §10.4) |
@@ -1166,5 +1146,5 @@ Constraints this file hands to later tasks:
 - **T0.5 (logo), measured 12 Dec (§2):** the header wordmark is 281.0 px² of magenta at 129 × 27 (cap 300) and 815.1 px² at 219 × 46 (cap 1,200); the footer badge is 1,023.4 px² occlusion-aware and 1,149.5 px² geometric upper bound at 156 px (cap 1,200). The 768 px fit leaves 59.8 px before the nav (§7.16). Files: `public/brand/logo-wordmark.svg` (header), `public/brand/logo.svg` (badge), `public/brand/logo-mark.svg` (favicon source, unchanged). The SVGs are generated by `assets-src/logo/build/build-brand.mjs` and checked by `check-brand.mjs` in the same folder; never edit the SVGs by hand.
 - **Logo render caps (T1.5, T4.x, T5.2 and every page that shows a logo):** never render the wordmark taller than **27 px below 1024 px** or **46 px from 1024 px**; never render the badge **wider than 156 px** on any page (home, 404, `/styleguide`, `/case-study`) without re-measuring its magenta against that page's budget. 156 px is the chosen size; up to 159 px stays under 1,200 px² (geometric upper bound 1,164.3 at 157, 1,179.2 at 158, 1,194.1 at 159, 1,209.2 at 160 px). The render cap stays at 156 px.
 - **T1.3 (content types):** range price as `{ min: number, max: number, unit: string }`, formatted by the shared price formatter (§7.7).
-- **T3.4 (Lottie):** the first frame shows at most 50 px² of magenta (§2), and **at any scroll position below 768 px the Lottie holds at most 700 px² of magenta** (P3, v1.3: a 1 px line over the 547 px lane at 375 × 667 plus eight 6 px motif dots with a 1 px magenta ring); the Offers budget in the brief (§4.5) relies on it. The layer is clipped out of the plum section (§8.3). The line's centre sits 6 px (below 768 px) and 10 px (768 to 1023 px) from the right screen edge, and motif dots are 6 px; the focus-ring clearance in §5.2 depends on these values.
-- **T4.4 (3D):** keep the T2.6 niche and ledge as the loading placeholder and give the scene's unlit planes the same values, plum-800 and plum-700 (§3.1, J6); show the drag hint only with a live canvas; keep the niche at plum-800 and pass the rim edge-strip check on the live canvas and all ten fallback AVIFs (§3.4).
+- **T3.4 (Lottie):** the first frame shows at most 50 px² of magenta (§2), and **at any scroll position below 768 px the Lottie holds at most 700 px² of magenta** (P3, v1.3: a 1 px line over the 547 px lane at 375 × 667 plus eight 6 px motif dots with a 1 px magenta ring); the Offers budget in the brief (§4.5) relies on it. The layer needs no clip in Shade studio as long as the niche stays inside the content box (§8.3). The line's centre sits 6 px (below 768 px) and 10 px (768 to 1023 px) from the right screen edge, and motif dots are 6 px; the focus-ring clearance in §5.2 depends on these values.
+- **T4.4 (3D):** keep the T2.6 niche and ledge as the loading placeholder and give the scene's unlit planes the same values, plum-800 and plum-700 (§3.1, J6); keep the canvas inside the content box, so the Lottie line never meets plum (§8.3); show the drag hint only with a live canvas; keep the niche at plum-800 and pass the rim edge-strip check on the live canvas and all ten fallback AVIFs (§3.4).

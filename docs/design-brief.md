@@ -15,6 +15,7 @@
 > 22 Dec 2026 (T3.1 review, Goran, PRD §10, Z3): §5 the gallery copy is rewritten for the stock photos (no chrome or cat-eye, short round and short oval shapes added): `gallery.heading` "Glitter, leopard and *French*" and `gallery.intro` "Long almond to short round, close up. Open any photo to see it larger." Copy changed: `gallery.heading` and `gallery.intro` only.
 > 23 Dec 2026 (T2.5 plan and review, Goran, PRD §10, E1 to E13; DS v1.7 addendum, §7.18): §4.6 the gallery spacing is confirmed: plate to Caption 8 px, Caption to the next plate 24 px, mobile pair gap 16 px (fixed), heading block to the plates 64 px from 1024 px and 48 px below, the intro's last baseline on the H2's last baseline from 1024 px, the standard heading stack below 1024 px, no plate hover state (E8); each plate is an `<a>` to its largest desktop WebP with `aria-haspopup="dialog"`, named by its alt text, opening the lightbox, and opening the file without JS or when clicked before the page has hydrated; its focus ring is the standard one (E2). Mobile Captions take at most two lines from 375 px, and G7's may take three at 320 px (E12). The desktop stack-end claim is corrected to the measured 1,118.6, 1,118.6 and 1,036.4 px at 1440 (stack C ends 82.2 px higher, accepted by Goran, E10). The lightbox layout and behaviour (E1, E3 to E7, E11, E13) is DS §7.18; E9 is code structure (Tech §2). No copy changed.
 > 24 Dec 2026 (T2.6 plan, Goran, PRD §10, J6 to J10, and the J11 layout values, design-lead, for Goran's review with T2.6; DS v1.8): §4.7 the niche and ledge are CSS until T4.4 and stay as its loading placeholder, the drag hint shows only with a live canvas and its line is reserved from 768 px (J6); the hand is one new drawing with five nails, lying across the stage from 768 px, turned fingers-up and cropped at the wrist below (J7); without JS the pickers are hidden (J9); layout values (J11): niche `min(100%, 320px)` from 1024 px, flush right, the stage as tall as the niche, all gaps, 16 px between shape buttons and between finish words below 360 px, the "Shade" label as an accessible name only, card heights and one-screen sums measured again, and the summary line may pass column 7 so it never wraps at 1024 px. §7.1 Shade studio: T2.6 is instant with hooks, the look-change motion is T4.1 (J8). No copy changed.
+> 24 Dec 2026 (T2.6b, Goran, PRD §10, J12, J14; DS v1.9): §4.7 Shade studio is a blush-200 section with a blush-100 shade card and ink line art, only the bottle's niche stays plum; "Call to book this look" is secondary below 768 px, primary from 768 px. §1, §7.2, §9 P4 and §10: the pen line runs past the section and never meets the niche, so it is not clipped. §4.15: the picker plate is blush-200 and only the icon buttons show on plum. Every H2 has thicker hairlines (DS §4.3). Layout, copy and behaviour unchanged.
 > Sources: `docs/PRD.md` (data, §6 order, §7 ACs), `docs/Tech.md` (§6 Shade studio, §7 hero; §6 auto-rotate updated by Goran on 11 Dec), `docs/design-directions.md` (Direction A, Menu Card), `docs/design-system.md` **v1.3, approved and treated as fixed**. "DS §n" below means a section of `docs/design-system.md`.
 > Every pixel figure marked "measured" comes from the Bodoni Moda (roman and italic) and Figtree variable font files, set with CoreText at the stated size, axes and tracking, the same method as DS §4.5. Video figures come from the desktop poster and the same 12 frames DS §10.4 used.
 
@@ -24,7 +25,7 @@
 
 **Premise.** The page reads like the printed price menu on the front desk of a small Balbriggan studio: a regular from Skerries or Rush checks the treatment, the price and the minutes, then rings to book. Every section is a page of that menu, numbered 01 to 09 down the left margin on desktop and in the hanging number column on mobile (DS §5.2).
 
-**The one signature element: the pen line.** The scroll-following Lottie (PRD §6, DS §8.3) is a 1.25 px magenta line drawn by a small line-art brush, ruling the menu down the left lane on desktop and the right edge on mobile. It is the only thing that moves on every screen. The 3D bottle is the second peak and lives only inside Shade studio; the Lottie layer is clipped out of the plum section, so the pen line is never drawn on plum and the two never compete (§7.2, DS §8.3). Everything else is quiet: draw-on icons, 12 px reveals, underlines that slide.
+**The one signature element: the pen line.** The scroll-following Lottie (PRD §6, DS §8.3) is a 1.25 px magenta line drawn by a small line-art brush, ruling the menu down the left lane on desktop and the right edge on mobile. It is the only thing that moves on every screen. The 3D bottle is the second peak and lives only inside its plum niche in Shade studio; the pen line keeps to the margin and never meets the niche, so the two never compete (§7.2, DS §8.3). Everything else is quiet: draw-on icons, 12 px reveals, underlines that slide.
 
 **Voice.** Short, warm, local, concrete. Sentences name a service, a price, a time or how the chair feels. "Ring" over "contact". Irish and British spelling. No em dashes, none of the AGENTS.md banned phrases (self-check §11).
 
@@ -70,16 +71,16 @@ PRD §6 order. Section numbers and ids are fixed here; the nav uses Services, Pr
 | 02 | Prices (`#prices`) | **Sticky menu margin:** heading pinned in columns 1 to 4, tabbed price list in 5 to 12 | Scrolling serif tab row over stacked leader rows |
 | 03 | Offers (`#offers`) | **Full-bleed blush band, three panes:** heading, toggles, giant numeral | Band; toggles as a vertical list; numeral under them |
 | 04 | Gallery (`#gallery`) | **Heading above, captioned masonry** of 8 plates in three stacks | Plate rhythm: one large, then a pair, inside the margins |
-| 05 | Shade studio (`#shade-studio`) | **Dark room, stacked tool:** heading row, stage band (hand + bottle niche), control console, summary bar | Stage row, then shade card, shape, finish, summary |
+| 05 | Shade studio (`#shade-studio`) | **Blush room with one dark niche, stacked tool:** heading row, stage band (hand + bottle niche), control console, summary bar | Stage row, then shade card, shape, finish, summary |
 | 06 | The studio (`#studio`) | **Editorial split:** text in columns 1 to 5, tall 4:5 plate in 7 to 12, marble watermark | Header, wide 3:2 plate, paragraphs |
 | 07 | FAQ (`#faq`) | **Menu margin + accordion:** heading in columns 1 to 4, eight `<details>` in 5 to 12 | Accordion beside the number column |
 | 08 | Reviews (`#reviews`) | **Asymmetric quotes:** one large serif quote in columns 1 to 7, three short quotes stacked in 9 to 12 | Large serif quote, then a **sideways swipe row** of three short quotes |
 | 09 | Visit (`#visit`) | **Information column + square map plate:** status, hours menu, address, phone, Call in 1 to 5; map in 7 to 12 | Status, hours, address, phone link; map plate last |
 | | Footer | Marble watermark, three columns, concept note | Single column |
 
-Neighbour check (desktop): video split → ruled index → sticky margin list → coloured band → masonry → dark stacked tool → editorial image split → margin accordion → asymmetric quotes → info column + map. Each pair differs in structure, not only in content. The two "heading in columns 1 to 4" sections (Prices, FAQ) are four sections apart; the two image-plus-text splits (The studio, Visit) are three apart.
+Neighbour check (desktop): video split → ruled index → sticky margin list → coloured band → masonry → stacked tool with a dark niche → editorial image split → margin accordion → asymmetric quotes → info column + map. Each pair differs in structure, not only in content. The two "heading in columns 1 to 4" sections (Prices, FAQ) are four sections apart; the two image-plus-text splits (The studio, Visit) are three apart.
 
-Neighbour check (mobile): card over poster → icon index → tab row + leader rows → coloured band with stacked toggles → plate rhythm → dark tool → plate + paragraphs → vertical accordion with hairlines → large quote + horizontal swipe row (no hairlines) → info + map. FAQ and Reviews no longer share a heading-plus-hairline stack. Services and Prices are both lists, so they are told apart by form: Services rows are large serif names with an icon and an arrow and no leaders; Prices sits under a scrolling tab row and uses dot leaders and right-aligned figures.
+Neighbour check (mobile): card over poster → icon index → tab row + leader rows → coloured band with stacked toggles → plate rhythm → stacked tool with a dark niche → plate + paragraphs → vertical accordion with hairlines → large quote + horizontal swipe row (no hairlines) → info + map. FAQ and Reviews no longer share a heading-plus-hairline stack. Services and Prices are both lists, so they are told apart by form: Services rows are large serif names with an icon and an arrow and no leaders; Prices sits under a scrolling tab row and uses dot leaders and right-aligned figures.
 
 ---
 
@@ -273,20 +274,20 @@ Each plate is an `<a>` to its largest desktop WebP with `aria-haspopup="dialog"`
 
 ### 4.7 Shade studio, 05 (F10.1 to F10.10, Tech §6, DS §3, §7.8 to §7.10)
 
-`data-surface="plum"`, full-bleed plum-950. The Lottie layer is clipped out of this section (DS §8.3, Tech §4), so no magenta line is drawn on plum (§7.2).
+Full-bleed blush-200 (`bg-band`), ink text, light roles throughout (DS §3.1). The only dark surface is the niche behind the bottle. The pen line runs past in its margin, as in every section (§7.2).
 
 **Desktop.**
-1. Heading row: number, eyebrow, H2 in columns 1 to 5; intro (Lead, cream-100) in columns 7 to 11, its last baseline on the H2's last baseline, as in the Gallery (checked from 1024 to 1440 px: the intro never rises above the eyebrow line). **64 px** to the stage.
+1. Heading row: number, eyebrow, H2 in columns 1 to 5; intro (Lead, ink-900) in columns 7 to 11, its last baseline on the H2's last baseline, as in the Gallery (checked from 1024 to 1440 px: the intro never rises above the eyebrow line). **64 px** to the stage.
 2. Stage band, columns 1 to 12, as tall as the niche:
-   - **Hand** in columns 1 to 7: cream-100 1.25 px line art, back of the hand up, five nails (almond in the default look), one new drawing in the style of the logo hand, which shows only four nails (J7, DS §3.3). It lies across the stage, scaled to the stage's height and left aligned, with every finger and nail in full; the forearm fades out before the right edge of columns 1 to 7 (DS §3.3).
+   - **Hand** in columns 1 to 7: ink-900 1.25 px line art, back of the hand up, five nails (almond in the default look), one new drawing in the style of the logo hand, which shows only four nails (J7, DS §3.3). It lies across the stage, scaled to the stage's height and left aligned, with every finger and nail in full; the forearm fades out before the right edge of columns 1 to 7 (DS §3.3).
    - **Niche** in columns 9 to 12: `--color-niche`, 4:5, width `min(100%, 320px)`, flush with the right content edge, ledge in `--color-ledge` at the bottom 18% (DS §3.1). It is 320 × 400 px from 1197 px up; below that columns 9 to 12 are narrower than 320 px, so it is 263 × 329 px at 1024 and 288 × 360 px at 1100. The stage takes the niche's height, so there is no empty strip above it.
    - Until T4.4 the niche is empty CSS, `aria-hidden`; T4.4 puts the 3D bottle in it and keeps it as the loading placeholder (J6).
-   - Caption 8 px under the niche, on its left edge: "Drag to turn the bottle" (Caption, plum-300), rendered only when the canvas is live. Its 18 px line is reserved at all times from 768 px, so nothing moves when the canvas goes live.
-3. Console, 32 px below the caption's line (58 px below the stage): shade card (plum-900 panel, 5 × 2 swatches, DS §7.8) in columns 1 to 7; columns 8 to 12 hold the Shape group (three nail-outline buttons, DS §7.9) above the Finish group (four words, DS §7.10), each with a Meta label in plum-300, 16 px above its controls (label line box to button box). The Shape label is level with the card's top edge; Shape to Finish 48 px. The shade card has no visible label: "Shade" is only the group's accessible name (DS §7.8).
-4. Summary block, 40 px below the card, a 1 px plum-700 hairline on top, in columns 1 to 7, stacked: 24 px; label "Your look" (Meta) with the Sparkle icon (24 px, 8 px before the label); 8 px; the summary line in H3 style, cream-100; 24 px; **"Call to book this look" under the summary** (primary on plum, standard with phone icon; F10.9); 12 px; the note (Small, plum-300). Columns 8 to 12 stay empty, so nothing sits beside the summary and the Call. The summary line alone may run past column 7: at 1024 px the widest look, "Midnight black · Almond · Chrome", is 476.7 px against 476.6 px of columns 1 to 7, and would wrap and push the Call down by a line.
+   - Caption 8 px under the niche, on its left edge: "Drag to turn the bottle" (Caption, stone-500), rendered only when the canvas is live. Its 18 px line is reserved at all times from 768 px, so nothing moves when the canvas goes live.
+3. Console, 32 px below the caption's line (58 px below the stage): shade card (blush-100 panel, 5 × 2 swatches, DS §7.8) in columns 1 to 7; columns 8 to 12 hold the Shape group (three nail-outline buttons, DS §7.9) above the Finish group (four words, DS §7.10), each with a Meta label in stone-500, 16 px above its controls (label line box to button box). The Shape label is level with the card's top edge; Shape to Finish 48 px. The shade card has no visible label: "Shade" is only the group's accessible name (DS §7.8).
+4. Summary block, 40 px below the card, a 1 px blush-300 rule on top (`--color-rule-strong`), in columns 1 to 7, stacked: 24 px; label "Your look" (Meta) with the Sparkle icon (24 px, 8 px before the label); 8 px; the summary line in H3 style, ink-900; 24 px; **"Call to book this look" under the summary** (primary, magenta-600, standard with phone icon; F10.9); 12 px; the note (Small, stone-500). Columns 8 to 12 stay empty, so nothing sits beside the summary and the Call. The summary line alone may run past column 7: at 1024 px the widest look, "Midnight black · Almond · Chrome", is 476.7 px against 476.6 px of columns 1 to 7, and would wrap and push the Call down by a line.
 At 1440 × 900 the stage, its caption and the shade card fit one screen together (400 + 26 + 32 + 290 = 748 px of the 828 px under the header, measured), so a swatch click and its result are seen at once. The same holds at 1024 × 768 (329 + 26 + 32 + 289 = 676 of 696 px). At 1366 × 768 it does not: 748 of 696 px, so the bottom of the card's second row sits 52 px below the fold when the stage is at the top.
 
-**768 to 1023.** Heading block on top (standard stack, §4.3), 48 px to the stage. Stage 320 px tall: hand on the left in the remaining width, niche 256 × 320 on the right, one `--spacing-gutter` apart (hand box 413 px at 768). The caption's line and 32 px, as on desktop. Shade card full width (cells 137 to 188 px, 288 px tall). 32 px; Shape and Finish side by side in two equal columns, one gutter apart (334 px each at 768; the rows are 288 and 300 px), labels level. 40 px; the summary's hairline, then the summary and Call as on desktop.
+**768 to 1023.** Heading block on top (standard stack, §4.3), 48 px to the stage. Stage 320 px tall: hand on the left in the remaining width, niche 256 × 320 on the right, one `--spacing-gutter` apart (hand box 413 px at 768). The caption's line and 32 px, as on desktop. Shade card full width (cells 137 to 188 px, 288 px tall). 32 px; Shape and Finish side by side in two equal columns, one gutter apart (334 px each at 768; the rows are 288 and 300 px), labels level. 40 px; the summary's rule, then the summary and Call as on desktop.
 
 **Mobile.** Every module spans the full 335 px (DS §5.2).
 1. Heading block beside the number column, 48 px to the stage.
@@ -294,12 +295,14 @@ At 1440 × 900 the stage, its caption and the shade card fit one screen together
 3. Shade card, 16 px below: 5 × 2 cells of 67 × 114 px (DS §7.8), hex hidden. Panel height 16 + 114 + 8 + 114 + 16 = 268 px.
    At 375 × 667 the stage and the shade card take 220 + 16 + 268 = 504 px (504.4 measured) of the 547 px between header and bottom bar, so every swatch tap shows its result on screen.
 4. 32 px; Shape row (288 px, DS §7.9); 32 px; Finish row (291 px measured), each with its Meta label 16 px above. Below 360 px both rows use 16 px gaps instead of 24, so they fit the 280 px content width at 320 (272 and 268 px).
-5. 40 px; the hairline; 24 px; "Your look" label; 8 px; the summary line in H3 at 28 px: the widest combination, "Midnight black · Almond · Chrome", measures 439.1 px, so it takes two lines at 335 px (and at 280 px; checked for all 120 looks); the summary box reserves two lines (68 px) so changing the look never shifts the Call button. One line from 768 up (439.1 px in 688; 500.9 px at 32 px in 676 on desktop).
-6. "Call to book this look" (primary on plum, standard size, full width) 24 px under the reserved lines, note 12 px under it.
+5. 40 px; the blush-300 rule; 24 px; "Your look" label; 8 px; the summary line in H3 at 28 px: the widest combination, "Midnight black · Almond · Chrome", measures 439.1 px, so it takes two lines at 335 px (and at 280 px; checked for all 120 looks); the summary box reserves two lines (68 px) so changing the look never shifts the Call button. One line from 768 up (439.1 px in 688; 500.9 px at 32 px in 676 on desktop).
+6. "Call to book this look" (**secondary**: 1 px ink outline, no fill, ink label and phone icon; standard size, full width; J14) 24 px under the reserved lines, note 12 px under it.
 
-**Without JS (J9).** The shade card and the Shape and Finish groups are hidden and take no space; the default hand, the niche, the summary ("Magenta · Almond · Gloss"), the Call and the note stay, the summary's hairline 40 px below the stage block.
+**Without JS (J9).** The shade card and the Shape and Finish groups are hidden and take no space; the default hand, the niche, the summary ("Magenta · Almond · Gloss"), the Call and the note stay, the summary's rule 40 px below the stage block.
 
-**Copy on plum, contrast (DS §10.2):** H2 and intro cream-100 on plum-950 14.73:1; number, eyebrow, group labels, note and drag hint plum-300 on plum-950 8.80:1; swatch numbers plum-300 on plum-900 7.97:1; swatch names cream-100 on plum-900 13.34:1; summary cream-100 14.73:1; CTA label ink-900 on rose-300 8.39:1; selected underline rose-300 8.96 / 8.11:1. Nothing on plum uses magenta or stone.
+**Contrast (DS §10.1, §10.3).** On blush-200: H2, intro, summary and the secondary Call ink-900 11.51:1; number, eyebrow, group labels, inactive shapes and finish words, note and drag hint stone-500 4.63:1; selected underlines magenta-600 5.07:1. On the blush-100 card: swatch names ink-900 13.52:1; numbers and hex stone-500 5.44:1; selected ring and name underline magenta-600 5.95:1. Primary Call label porcelain-50 on magenta-600 6.61:1. Every swatch and nail has an outline of at least 3:1 whatever its shade (DS §3.4).
+
+**Magenta (DS §2).** Worst case 0.71% at 375, 2.25% at 768, 2.39% at 1024 and 1.46% at 1440. A full-width magenta Call at 375 would be 7.11% on its own, so it is the secondary button there and the bottom bar carries the magenta Call. The polish on the nails and swatches is content and is not counted.
 
 ### 4.8 The studio, 06
 
@@ -356,14 +359,14 @@ Header and footer as on the home page. Content on porcelain:
 
 `noindex`, linked only from the footer. Header without section anchors (logo links home, Call stays). One column of plates, each a `<section>` with an H2 and the live component or token read from `globals.css` and `content/shades.ts` (no hex typed on the page):
 1. Intro (H1, intro)
-2. Colour: light palette, plum palette, semantic roles, with the contrast ratio of each text pair from DS §10
+2. Colour: light palette, plum palette (niche and lightbox), semantic roles, with the contrast ratio of each text pair from DS §10
 3. Polish palette: the ten swatches with name, hex, metalness, roughness, and the per-finish values
 4. Typography: every style in DS §4.3 with a real sample from §5 (Display = hero headline, H1 = 404 headline, H2 = Prices heading, H3 = "Shellac Manicure", Lead = hero lead, Body = studio paragraph 2, Title = first FAQ question, Price = `{price:nails.shellac-manicure}`, Small = hand-treatment note, Button = "Call to book", Nav = "Shade studio", Caption = "Teal cat-eye, almond", Eyebrow = "Prices", Meta = `{time:nails.shellac-manicure}`)
 5. Spacing, grid and radii
 6. Shadows and the marble watermark
-7. Buttons: primary, secondary, icon, on light and on plum, in default, hover, focus, pressed and disabled
+7. Buttons: primary, secondary and icon on light, icon on plum, in default, hover, focus, pressed and disabled
 8. Links, tabs, price row (fixed and range), bundle toggle, status label (open and closed), tag
-9. Swatch, shape buttons, finish picker (on a plum plate)
+9. Swatch, shape buttons, finish picker (on a blush-200 plate)
 10. Accordion
 11. Icons: every icon in AGENTS "SVG icons" (nineteen after T3.3b, plus the tipped PolishBottle) at 20, 24, 32 and 48 px, each with a "Replay" button that re-runs its draw-on
 12. Motion tokens
@@ -765,7 +768,7 @@ Written in Goran's first person. `{cs.*}` values are measured in T5.4 and stored
 | `cs.decisions.heading` | Key decisions |
 | `cs.decisions.stack` | Stack. A Next.js static export with Server Components by default; only the interactive parts run in the browser. |
 | `cs.decisions.video` | Video hero, real 3D later. The hero is a short AI-generated video loop over a poster image, so the first thing to load is a picture. Real-time 3D lives only in Shade studio and downloads when that section comes near. |
-| `cs.decisions.shadeStudio` | Shade studio. One state drives the hand, the bottle and the summary line, and the look is kept in the page address so it can be shared. Dark polishes disappear on plum, so every shade gets a dark backdrop and a light outline, and each reads against one of the two. |
+| `cs.decisions.shadeStudio` | Shade studio. One state drives the hand, the bottle and the summary line, and the look is kept in the page address so it can be shared. Dark polishes disappear on plum and pale ones on blush, so the bottle stands in a dark niche with a light edge, and every nail and swatch has a dark outline. |
 | `cs.results.heading` | Accessibility and performance |
 | `cs.results.intro` | Measured on {cs.measuredOn} with {cs.measuredWith}, on the live site. |
 | `cs.results.rows` | Lighthouse mobile, Performance: {cs.lh.performance} · Accessibility: {cs.lh.accessibility} · Best Practices: {cs.lh.bestPractices} · SEO: {cs.lh.seo} · Largest Contentful Paint: {cs.lcp} s · Cumulative Layout Shift: {cs.cls} · Initial JavaScript: {cs.jsInitial} KB gzip · 3D chunk: {cs.js3d} KB gzip · Lottie file: {cs.lottieKb} KB · Hero video: {cs.videoDesktopMb} MB desktop, {cs.videoMobileMb} MB mobile · Axe violations: {cs.axeViolations} |
@@ -829,7 +832,7 @@ Motion is built last (Phase 4). Tokens from DS §8.2. Only `transform`, `opacity
 
 - Frame = scroll progress (F7.1). The line is drawn by a small line-art brush head (stone-500) down the 72 px left lane on desktop and as a 1 px line at the right edge below 1024 px (DS §5.2, §8.3).
 - At each section the line leaves a motif as it passes the section's number: Services drop, Prices lash, Offers heart, Gallery drop, The studio heart, FAQ lash, Reviews heart, Visit **drop**. The last drop lands beside Visit, answering the drop that falls in the hero video: the page starts and ends with polish landing.
-- **The Lottie layer is clipped out of Shade studio** (decided, P4; Tech §4; DS §8.3). While the plum section overlaps the layer, the part of the layer over it is clipped away in the same `requestAnimationFrame` that sets the frame, so the line is never drawn on plum, not even for one frame (magenta on plum measures 2.43:1 and would read as a smudge). Above and below the section the line shows as normal; inside it the bottle is the only bright thing in the room. With reduced motion the static last frame is clipped the same way.
+- **Shade studio: the line runs past, with no motif and no clip** (P4; DS §8.3). On blush-200 it shows as in every other section (5.07:1). The plum niche lies inside the content box and the line in the lane or the margin outside it, so no magenta is ever drawn on plum. The niche and its canvas must never reach outside the content box.
 - Loaded after first paint, `aria-hidden`, `pointer-events: none`, below header and bottom bar (DS §5.2). Reduced motion: the last frame, static (F7.3).
 - Magenta at 375 mid-page: at most 700 px² (1 px × 547 px of line, plus eight 6 px motif dots); a T3.4 constraint in DS §12 (approved P3).
 
@@ -839,7 +842,7 @@ Motion is built last (Phase 4). Tokens from DS §8.2. Only `transform`, `opacity
 - **Auto-rotate runs for at most 5 s after the canvas first comes into view, then the bottle rests** and turns only when dragged (orbit, no zoom, no pan, limited polar angle). Because the automatic motion stops within 5 s, no pause control is needed (N3, WCAG 2.2.2). It does not restart on later visits to the section in the same page view.
 - A swatch click lerps the polish colour over 400 ms, in the same frame as the hand's fill (DS §3.3).
 - With `prefers-reduced-motion`, or without WebGL: no auto-rotate, no canvas; the static AVIF for the current shade shows in the niche (F10.5).
-- Nothing else on the page moves while the bottle turns: the Lottie is clipped out of this section (§7.2) and the section has no reveals once the stage is in view.
+- Nothing else on the page moves while the bottle turns: the pen line moves only with the scroll and never reaches the niche (§7.2), and the section has no reveals once the stage is in view.
 
 ---
 
@@ -864,7 +867,7 @@ Not a decision, kept for whoever edits the copy later: `faq.lash-time` uses the 
 | P1 | `fill(text, runtime?)` in `lib/fill.ts`: content tokens `{price:id}`, `{time:id}`, `{offer:id}`, `{phone}` from `content/`, runtime tokens from a passed map, derived ids from tested selectors applied first; unknown token throws | Tech §2, AGENTS structure (orchestrator) |
 | P2 | No magenta button in the Offers band at any width; no magenta Call in Visit below 768 px; compact icon-free Call on the mobile 404 | DS v1.3 §2, §12 |
 | P3 | The Lottie holds at most 700 px² of magenta at any scroll position below 768 px | DS v1.3 §12 (T3.4) |
-| P4 | The Lottie layer is **clipped** out of the plum section (not faded) | Tech §4 (orchestrator), DS v1.3 §2, §8.3 |
+| P4 | No magenta on plum. Since T2.6b the plum is only the bottle's niche, which the pen line never reaches, so no clip is needed | DS §2, §8.3 |
 | P5 | Phone and address | PRD §2 (orchestrator) |
 | P6 | Hero sizing rules, including the v1.1 mobile poster formula `clamp(180px, calc(100svh − 270px), 300px)` with the Call above the lead on mobile (§4.2) | Tech §7 (orchestrator), applied |
 
@@ -872,7 +875,7 @@ Not a decision, kept for whoever edits the copy later: `faq.lash-time` uses the 
 
 ## 10. Signature and section rhythm, one more time
 
-Light, light, light, blush band, light, **plum**, marble, light, light, marble footer. The pen line runs through all of it and is clipped out of the plum room; the bottle turns only in the plum room. Magenta appears as the Call fills, the links, the active underlines, the `%` and the pen line, and nowhere else.
+Light, light, light, blush band, light, **blush with one plum niche**, marble, light, light, marble footer. The pen line runs through all of it; the bottle turns only in its niche. Magenta appears as the Call fills, the links, the active underlines, the `%` and the pen line, and nowhere else.
 
 ---
 
@@ -901,7 +904,7 @@ Result: **0** hits for all 14 phrases, in each file.
 
 **Prices and durations against PRD §2.1.** A script parsed every `| Service | Price | Time |` row from PRD §2.1 and every row of the four tables in §5.2 and compared them in order: **38 of 38 identical** (17 Nails, 8 Feet, 5 Lashes, 8 Waxing); bundle values 10 / 10 / 15 identical. Every other price or time in copy is a token. The worked "From" values in §4.3 and §5.8 were checked by hand against the same rows (Nails €15 Gel / Acrylic Removal, Feet €15, Lashes €50, Waxing €10; spans 20 to 90, 20 to 75, 90 to 150, 10 to 45 min).
 
-**Copy on plum and on the band, against DS §10.** Plum: cream-100 14.73:1, plum-300 8.80 / 7.97:1, cream on plum-900 13.34:1, ink on rose-300 8.39:1 (§4.7). Band: ink-900 on blush-200 11.51:1 (intro, hint in Body, note), stone-500 eyebrow and group label 4.63:1, magenta numeral 5.07:1. Marble: ink 14.02:1, stone 5.64:1, magenta links 6.17:1. Map labels stone-500 on blush-100 5.44:1. Hero text: ink only, inside the safe box (§4.2). No text pair below AA. No magenta on plum: the Lottie is clipped out (§7.2).
+**Copy on the blush sections and on marble, against DS §10.** Shade studio: §4.7. Offers band: ink-900 on blush-200 11.51:1 (intro, hint in Body, note), stone-500 eyebrow and group label 4.63:1, magenta numeral 5.07:1. Marble: ink 14.02:1, stone 5.64:1, magenta links 6.17:1. Map labels stone-500 on blush-100 5.44:1. Hero text: ink only, inside the safe box (§4.2). No text pair below AA. No magenta on plum: the pen line never reaches the niche (§7.2).
 
 **Finding F** (nothing it depends on changed in v1.1, numbers re-stated). "Pick a *colour*, then ring us", 27 characters: at 375 px, line 1 "Pick a colour," 237.6 px and line 2 "then ring us" 217.9 px in 295 px, two lines; two lines at every width from 320 to 1440 (§4.2). Desktop: "See prices" ends at frame y 63.1% at 1024 × 768 and 62.4% at 1366 × 768, headline at 37.1% and 42.4%, inside 70% and 82%. The mobile card order changed (Call above the lead), which moves no headline width; the new Call position is in §4.2 for svh 667, 548 and 460.
 

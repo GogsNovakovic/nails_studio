@@ -7,6 +7,7 @@ import {
   defaultLook,
   finishes,
   frenchBase,
+  handFinishes,
   shades,
   shapes,
   type FinishId,
@@ -26,6 +27,7 @@ import {
   fontsReady,
   gotoHydrated,
   nextFrames,
+  tokenColour,
   waitForHydration,
 } from "./helpers";
 
@@ -895,6 +897,8 @@ const TIP: Point = { x: 24, y: 12 };
 const SQUARE_CORNER: Point = { x: 17, y: 12 };
 /** Inside coffin; on almond's outline, which is a point here. Coffin only. */
 const COFFIN_TIP: Point = { x: 21, y: 8.9 };
+/** Halfway along the gloss highlight's path (DS §3.3). */
+const HIGHLIGHT_MID: Point = { x: 28.9, y: 25.3 };
 /** The cat-eye band's centre line at rest (DS §3.3). */
 const BAND_Y: Record<ShapeId, number> = {
   almond: 20.2,
@@ -956,6 +960,29 @@ for (const viewport of VIEWPORTS) {
           }
         } else {
           expectAll(base, shade.hex, shade.id);
+        }
+      }
+    });
+
+    test("DS §3.3: the gloss highlight is cream at 60%, never the outline's ink", async ({
+      page,
+    }) => {
+      // On the darkest shade cream and ink are furthest apart.
+      const shade = shades.find((s) => s.id === "midnight-black")!;
+      for (const { id: shape } of shapes) {
+        await load(page, { shade: shade.id, shape, finish: "gloss" });
+        const cream = (await tokenColour(page, "cream-100"))
+          .match(/\d+/g)!
+          .map(Number);
+        const want = rgb(shade.hex).map(
+          (c, i) => c + (cream[i] - c) * handFinishes.gloss.highlightOpacity,
+        ) as unknown as Rgb;
+        const [highlight] = await paintedAt(page, [HIGHLIGHT_MID]);
+        for (const [i, colour] of highlight.entries()) {
+          expect(
+            distance(colour, want),
+            `${shape}, nail ${i + 1}: rgb(${colour}) against rgb(${want})`,
+          ).toBeLessThanOrEqual(GRADIENT_TOLERANCE);
         }
       }
     });
@@ -1307,12 +1334,96 @@ for (const { width, height } of [WIDTHS[3], WIDTHS[4]]) {
           text.right - r.right,
         );
       });
-    // The label is ink on rose: past the button it is ink on plum, unreadable.
+    // Below 768 px the button is an outline: past it the label crosses the line.
     expect(spill, "px of the label outside the button").toBeLessThanOrEqual(
       LAYOUT_EPSILON_PX,
     );
   });
 }
+
+/** DS §7.1, §7.2 (J14): one link, two looks, on each side of the breakpoint. */
+const CALL_LOOKS = [
+  { width: 767, look: "secondary", fill: null, label: "ink-900", border: 1 },
+  {
+    width: 768,
+    look: "primary",
+    fill: "magenta-600",
+    label: "porcelain-50",
+    border: 0,
+  },
+] as const;
+for (const { width, look, fill, label, border } of CALL_LOOKS) {
+  test(`J14: the Call is the ${look} button at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await gotoHydrated(page);
+    const call = page.locator(`${SECTION} [data-look-call]`);
+    const token = (name: string) => tokenColour(page, name);
+    await expect(call).toHaveCSS(
+      "background-color",
+      fill ? await token(fill) : "rgba(0, 0, 0, 0)",
+    );
+    await expect(call).toHaveCSS("color", await token(label));
+    await expect(call).toHaveCSS("border-top-width", `${border}px`);
+    if (border) {
+      await expect(call).toHaveCSS("border-top-color", await token("ink-900"));
+    }
+  });
+}
+
+/** DS §7.1, §7.2: each look has its own fills under the mouse. */
+for (const { width, hover, pressed, label } of [
+  { width: 767, hover: "blush-100", pressed: "blush-300", label: "ink-900" },
+  {
+    width: 768,
+    hover: "magenta-700",
+    pressed: "magenta-800",
+    label: "porcelain-50",
+  },
+]) {
+  test(`J14: the Call's hover and pressed fills at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await gotoHydrated(page);
+    const call = page.locator(`${SECTION} [data-look-call]`);
+    const expectFill = async (fill: string) => {
+      await expect(call).toHaveCSS(
+        "background-color",
+        await tokenColour(page, fill),
+      );
+      await expect(call).toHaveCSS("color", await tokenColour(page, label));
+    };
+    await call.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await call.hover();
+    await expectFill(hover);
+    await page.mouse.down();
+    await expectFill(pressed);
+    // Let go elsewhere, so the tel: link is not followed.
+    await page.mouse.move(0, 450);
+    await page.mouse.up();
+  });
+}
+
+test("DS §7.10: a pressed finish word is ink at 80% without any hover, as on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize(MOBILE);
+  await gotoHydrated(page);
+  const word = option(page, "finish", "chrome");
+  await expect(word).toHaveCSS("color", await tokenColour(page, "stone-500"));
+  await word.focus();
+  // A held Space presses the button with no pointer over it.
+  await page.keyboard.down("Space");
+  expect(await word.evaluate((el) => el.matches(":hover"))).toBe(false);
+  await expect(word).toHaveAttribute("aria-pressed", "false");
+  await expect(word).toHaveCSS("color", await tokenColour(page, "ink-900"));
+  await expect(word).toHaveCSS("opacity", "0.8");
+  await page.keyboard.up("Space");
+});
 
 /** Brief §4.7: a pick and its result are on screen together. */
 for (const viewport of [DESKTOP, { width: 1024, height: 768 }, MOBILE]) {

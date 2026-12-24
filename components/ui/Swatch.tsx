@@ -1,7 +1,7 @@
 import type { Shade } from "@/content/shades";
 
 /**
- * Swatch: the content of one shade card cell on plum (DS §7.8, §3.4), shared
+ * Swatch: the content of one shade card cell (DS §7.8, §3.4), shared
  * by Shade studio and `/styleguide` (Tech §6). It goes inside a
  * `<button aria-pressed>` with the `group` class; its accessible name is the
  * display name, so the number and the hex are `aria-hidden`.
