@@ -13,6 +13,7 @@ import {
   fontsReady,
   gotoHydrated,
   nextFrames,
+  tokenColour,
 } from "./helpers";
 
 /**
@@ -603,6 +604,40 @@ for (const viewport of VIEWPORTS) {
     });
   });
 }
+
+test("J12: the viewer keeps its plum roles: scrim, counter, caption, buttons, hover and ring", async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await gotoHydrated(page);
+  // Opened by keyboard, so Close shows its focus ring.
+  await plate(page, G.g1).focus();
+  await page.keyboard.press("Enter");
+  await expectShown(page, G.g1);
+  const colour = (name: string) => tokenColour(page, name);
+  const [counter, caption] = [0, 1].map((i) =>
+    dialog(page).locator("[data-lightbox-text] p").nth(i),
+  );
+  const close = page.locator("[data-lightbox-close]");
+  const circle = close.locator("> span");
+  // plum-950 at 96%: the same mix, resolved by the browser.
+  const scrim = await dialog(page).evaluate((el) => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.backgroundColor =
+      "color-mix(in oklab, var(--color-plum-950) 96%, transparent)";
+    const { backgroundColor } = getComputedStyle(probe);
+    probe.remove();
+    return backgroundColor;
+  });
+  await expect(dialog(page)).toHaveCSS("background-color", scrim);
+  await expect(counter).toHaveCSS("color", await colour("plum-300"));
+  await expect(caption).toHaveCSS("color", await colour("cream-100"));
+  await expect(circle).toHaveCSS("border-top-color", await colour("cream-100"));
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS("outline-color", await colour("rose-300"));
+  await close.hover();
+  await expect(circle).toHaveCSS("background-color", await colour("plum-800"));
+});
 
 type ModalCall = { text: string[]; alt: string | null };
 type SpyWindow = { __modal: ModalCall[] };

@@ -47,7 +47,7 @@
 - [x] **T2.4** [FE] Offers / Build your bundle: Server Component `Offers` passes the 8 filled results to the React-only client `BundleCalculator`; plan S1 to S14, review Y1 to Y3 (PRD §10, 21 Dec); `e2e/offers.spec.ts` · *F4.1–F4.5*
 - [x] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images); decisions E1 to E13 (PRD §10, 23 Dec); `e2e/gallery.spec.ts` · *F5.1–F5.4*
 - [x] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet, no motion yet); plan J3 to J10 (PRD §10, 24 Dec), hand sketch approved by Goran before the build; F10.1 and F10.3 for the hand only; client JS cap 3.7 KB (PRD §10, 23 Dec, J2) · *F10.1–F10.4, F10.7–F10.9*
-- [ ] **T2.6b** [DL → FE] Shade studio on light blush, the bottle's niche and ledge stay dark plum (PRD §10, 24 Dec, J12). DL first: roles for the section, gloss highlight and ring on light, the Call's colour within the magenta budget, contrast of every pair, the H2; DS and brief §4.7. The lightbox stays plum · *F10.* unchanged, N1*
+- [x] **T2.6b** [DL → FE] Shade studio on light blush, the bottle's niche and ledge stay dark plum (PRD §10, 24 Dec, J12). DL first: roles for the section, gloss highlight and ring on light, the Call's colour within the magenta budget, contrast of every pair, the H2; DS and brief §4.7. The lightbox stays plum · *F10.* unchanged, N1*
 - [ ] **T2.7** [FE] The studio
 - [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
 - [ ] **T2.9** [FE] Testimonials

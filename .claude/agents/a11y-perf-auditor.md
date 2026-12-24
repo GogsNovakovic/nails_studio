@@ -16,7 +16,7 @@ Read `AGENTS.md`, `docs/Tech.md` §8 (targets) and PRD N1–N3 and F12.
 - Lighthouse mobile on the built site (`pnpm build && pnpm preview`): Performance, Accessibility, Best Practices, SEO. Record LCP, CLS, TBT and the LCP element.
 - Client JS: initial gzip size and the 3D chunk size (from the build output).
 - Media: every file in `public/` over 200 KB, and whether hero video loads with reduced motion or save-data (it must not).
-- Contrast: measure computed contrast for every text style on its real background, including text over the hero video frames and inside the dark plum section.
+- Contrast: measure computed contrast for every text style on its real background, including text over the hero video frames and inside the lightbox.
 - Keyboard: focus order, visible focus, no traps except the lightbox, skip link works.
 - Motion: everything over 5 s can be paused, reduced motion respected everywhere.
 - Semantics: one `h1`, heading order, landmarks, alt text, `aria-pressed` on swatches, ARIA tabs.

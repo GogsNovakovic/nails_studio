@@ -6,7 +6,7 @@ import { LookButton } from "./LookButton";
 
 /**
  * The shade card (F10.1, F10.4; DS §7.8; brief §4.7): ten swatches, 5 × 2 at
- * every width, on the raised plum panel. The cells share the panel's full
+ * every width, on the blush-100 panel. The cells share the panel's full
  * width, so there is no side padding. "Shade" is only the group's accessible
  * name: the numbered swatches name themselves (J11).
  */

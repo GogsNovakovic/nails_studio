@@ -29,12 +29,14 @@ import { LOOK_KEYS, type LookKey } from "@/lib/look-url";
 
 /**
  * Shade studio, 05 (PRD §6 item 7; F10.1 to F10.4, F10.7 to F10.9; brief §4.7,
- * §5.4, §5.8; DS §3, §7.8 to §7.10; Tech §6; PRD §10, 24 Dec, J3 to J11).
+ * §5.4, §5.8; DS §3, §7.8 to §7.10; Tech §6; PRD §10, 24 Dec, J3 to J14).
  *
  * A Server Component around four small islands: `ShadeProvider` holds the
  * look, `LookButton`, `NailHand` and `LookSummary` read it. All markup is
  * rendered here, and every id, label and shade value goes down as a prop, so
  * no `content/` module enters client JS (J3).
+ *
+ * A light `bg-band` section: only the bottle's niche and ledge are plum (J12).
  *
  * Layout:
  * - Heading row as in the Gallery: from 1024 px the intro sits in columns 7 to
@@ -46,9 +48,10 @@ import { LOOK_KEYS, type LookKey } from "@/lib/look-url";
  *   line is reserved under the niche; its text waits for a live canvas.
  * - Console: shade card, Shape and Finish. Without JS it is hidden and takes
  *   no space (J9); the default hand, the summary, the Call and the note stay.
- * - The Call spans the width below 768 px; there its label may wrap and the
+ * - The Call spans the width below 768 px and is the secondary button there,
+ *   the primary from 768 px (J14); below 768 px its label may wrap and the
  *   button grows with it when the text is enlarged (48 px tall otherwise).
- * - Summary: only its hairline keeps to columns 1 to 7, because at 1024 px the
+ * - Summary: only its rule keeps to columns 1 to 7, because at 1024 px the
  *   widest look is a hair wider than they are.
  *
  * T4.1 and T4.4 hooks: `data-bottle-niche`, `data-drag-hint`, `data-look-call`
@@ -93,8 +96,7 @@ export function ShadeStudio() {
     <section
       id={SECTION.id}
       aria-labelledby="shade-studio-title"
-      data-surface="plum"
-      className="scroll-mt-2 py-section"
+      className="scroll-mt-2 bg-band py-section"
     >
       <Container>
         <div className="lg:grid lg:grid-cols-12 lg:items-baseline-last lg:gap-x-gutter">
@@ -177,7 +179,7 @@ export function ShadeStudio() {
           <div className="mt-10 lg:grid lg:grid-cols-12 lg:gap-x-gutter">
             <div
               aria-hidden="true"
-              className="h-px bg-hairline lg:col-span-7"
+              className="h-px bg-rule-strong lg:col-span-7"
             />
             <div className="pt-6 lg:col-span-full">
               <p className="flex items-center gap-2 text-meta text-fg-muted uppercase">
@@ -187,6 +189,7 @@ export function ShadeStudio() {
               <LookSummary order={summaryOrder} />
               <ButtonLink
                 href={telHref()}
+                variant="responsive"
                 icon={<Phone className="[--icon:20]" />}
                 className="mt-6 max-md:h-auto max-md:min-h-12 max-md:w-full max-md:py-2 max-md:text-center max-md:whitespace-normal"
                 data-look-call=""
