@@ -1,11 +1,11 @@
 # Session handoff
 
-> Written 23 Dec 2026 (after the T2.5 merge and decisions J1, J2) by the orchestrator session so a fresh session can continue without the chat.
+> Written 24 Dec 2026 (T2.6 plan approved, hand sketch waiting for Goran) by the orchestrator session so a fresh session can continue without the chat.
 > Read this after `AGENTS.md`, `docs/tasks.md` and `docs/agents-playbook.md`. Overwrite it at the next handoff.
 
 ## 1. Where we are
 
-**Phase 0, Phase 1, T2.1 to T2.5 (with T2.3b), T3.1, T3.2, T3.3 and T3.3b are merged** (`main` at `6dd552e`, PR #20 T2.5; CI green including e2e on Linux). Decisions J1 (enlarged text on phones is fixed in T2.12) and J2 (JS budget 150 KB with a cap per task) are on `chore/t2.5-decisions`, docs only. Next: the T2.6 Shade studio plan, only after Goran's ok to start.
+**Phase 0, Phase 1, T2.1 to T2.5 (with T2.3b), T3.1, T3.2, T3.3 and T3.3b are merged** (`main` at `843d8b6`, PR #21 decisions J1 and J2; CI green). **T2.6 Shade studio is in progress** on `feat/t2.6-shade-studio`: plan approved (J3 to J10, PRD §10, 24 Dec), docs committed, no application code yet. The hand sketch waits for Goran's approval (§16).
 
 | Task | Status | Notes |
 |---|---|---|
@@ -18,14 +18,15 @@
 | T2.4 | `[x]` | Merged (PR #17). As built: §13 |
 | T3.1 | `[x]` | Merged (PR #18). As built: §14 |
 | T2.5 | `[x]` | Merged (PR #20). As built: §15 |
+| T2.6 | `[~]` | Plan approved, sketch drawn, build not started: §16 |
 | All others | `[ ]` | |
 
 ## 2. Branches and git
 
 | Branch | Base | State |
 |---|---|---|
-| `main` | | `6dd552e`, local and `origin` equal on 23 Dec. After Goran's GitHub merges run `git fetch origin` before trusting local `main` |
-| `chore/t2.5-decisions` | `main` | Main tree. Docs only: J1 and J2 in PRD §10, Tech §8, tasks, this file. **Not pushed**: Goran pushes and merges |
+| `main` | | `843d8b6`, local and `origin` equal on 24 Dec. After Goran's GitHub merges run `git fetch origin` before trusting local `main` |
+| `feat/t2.6-shade-studio` | `main` | Main tree. Docs only so far (PRD, Tech, DS v1.8, brief, tasks, this file). Not pushed |
 
 Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the commands and PR text. `gh` is not installed; read CI from `curl -s "https://api.github.com/repos/GogsNovakovic/nails_studio/actions/runs?per_page=4"`.
 
@@ -63,6 +64,7 @@ Goran pushes and opens PRs himself (PR into `main`, merge commit): give him the 
 - 16 Dec: T3.3 re-review: Hand, Lash and Wax are used at 32 px and up; the PolishBottle tilts at most 8° (10° ceiling) in T4.1; `DrawOnView` removes its draw class once the draw-on ends; `nail-shapes.ts` takes its ids from `ShapeId` in `content/shades.ts` (type-only import).
 - 23 Dec: T2.5 E1 to E9 (full-viewport plum `<dialog>` that is its own scrim, plates are links to the largest WebP, focus on Close, Previous and Next wrap, one live region, native `showModal()` plus a Tab wrap, same art direction as the plate, gallery spacing, React-only island), E10 (uneven stacks accepted), E11 (counter and caption in the bottom row below 768 px), E12 (G7's caption may take three lines under its plate at 320 px), E13 (Back does not close the lightbox).
 - 23 Dec, after T2.5: J1 (the sideways page overflow with enlarged text on phones is fixed in T2.12, with a mobile-emulation lightbox test), J2 (client JS ≤ 150 KB gzip with a cap per task, a separate lazy budget for Lottie).
+- 24 Dec: T2.6 plan J3 to J10, layout values J11 (in short in §16).
 
 ## 4. The logo (T0.5), in one place
 
@@ -113,7 +115,8 @@ All are in DS §12 unless noted.
 
 ## 7. Open items and what waits on Goran
 
-- **Waiting on Goran:** push and merge `chore/t2.5-decisions`; the ok to start T2.6.
+- **Waiting on Goran: the T2.6 hand sketch** (§16).
+- **Waiting on Goran, before T4.4:** where the drag hint goes on phones; the brief gives it no place below 768 px. Design-lead proposes two lines in the free 50 px above the niche.
 - **Enlarged text on phones (J1, fix in T2.12):** mobile emulation, 375 × 667, `html{font-size:200%}`, open G7: the lightbox is 555 px wide and Previous is off-screen. Header, Services and Prices overflow sideways, which widens the phone's layout viewport; with only the Gallery on the page the lightbox is right. Also at 375 px with 150% text, and at 320 px with 130% text or WCAG 1.4.12 spacing. Until then DS §7.18's "up to 200%" does not hold on phones.
 - **Waiting on Goran, before T4.1:** the Arrow slide easing (recommendation `--ease-out`). Optional: `actions/cache` v5.1.0 to v6.1.0 (one line in CI).
 - **Open:** Goran's portfolio URL is `TODO(link)` (`studio.portfolioUrl`, `footer.portfolio`); left out until he supplies it, T5.2 at the latest.
@@ -128,9 +131,9 @@ All are in DS §12 unless noted.
 
 ## 8. Next 3 steps
 
-1. **After Goran merges `chore/t2.5-decisions`:** `git fetch origin`, check CI, switch the main tree to an up-to-date `main`, delete the branch.
-2. **T2.6 Shade studio** (frontend-engineer, plan first, only after Goran's ok to start): client JS cap 3.7 KB (J2), F10.1 to F10.4 and F10.7 to F10.9, no 3D yet.
-3. Decide the Arrow slide easing before T4.1. Free decision letters: **Q, T, U**; J continues at J3.
+1. **Goran approves the hand sketch** or asks for changes (§16). Changes: frontend-engineer, in `assets-src/sketches/t26-hand/` only, using `source/`.
+2. **Build T2.6** (frontend-engineer, `isolation: worktree`, copy the branch's `docs/` in first), then QA, spec-reviewer and a11y-perf-auditor in parallel, fix round if needed, gates, commit, close-out, PR text for Goran.
+3. T2.7 The studio, plan first. Decide the Arrow slide easing before T4.1. Free decision letters: **Q, T, U**; J continues at J12.
 
 ## 9. T1.5 as delivered (17 Dec)
 
@@ -175,3 +178,18 @@ Decisions E1 to E13 are in PRD §10 (23 Dec); Tech §2 (Lightbox behaviour) and 
 Fix round after the first review: text over 100% overlapped the photo and the dialog did not scroll; a pinch-zoomed photo could not be panned sideways; reopening the same photo announced nothing.
 
 Measured on the final build: client JS 139,976 B, CSS 9,778 B, `index.html` 21,643 B gzip; 0 overlaps, cut-offs or sideways scrolls in 800 layouts per engine (Chromium and WebKit, desktop emulation; 8 photos, 10 viewports, text 100 to 200% with and without 1.4.12 spacing; the old build fails 378); axe 0 violations in the open dialog; counter 7.99:1, caption 13.37:1, focus ring 8.13:1; no lightbox image requested before the first open. Measured before the fix round and not repeated: Lighthouse mobile 100/100/100, LCP 1.28 s (was 1.13 s: the document needs one more round trip), CLS 0.0008.
+
+## 16. T2.6 in progress (24 Dec)
+
+**Decisions** (PRD §10, 24 Dec; Tech §2, §6; DS v1.8; brief §4.7): J3 server-rendered markup, client code only holds the look, data-free `lib/look-url.ts`; J4 `useSyncExternalStore`, separate hidden live region that is empty until the first pick; J5 a pick also writes `#shade-studio`, other query params kept; J6 empty CSS niche and ledge until T4.4; J7 one hand drawing, fingers-up and cropped at the wrist below 768 px; J8 instant changes with hooks, motion in T4.1; J9 pickers hidden without JS; J10 `antialiased` on plum, lightbox included, confirmed by a side-by-side screenshot; J11 layout values by design-lead, for Goran to review with the built section.
+
+**Sketch** (gitignored, only on Goran's Mac): `assets-src/sketches/t26-hand/`: `preview.html`, `hand.svg`, `desktop-1440.png`, `mobile-375.png`, `sheet.png`, `README.md` (build notes), `source/` (generator and crop check). Nails uncropped in all five boxes, 3 shapes and 4 finishes, Chromium and WebKit. Orchestrator's view: the phone version is strong; on desktop the two forearm lines stop abruptly at the right edge, the one thing worth refining.
+
+**For the build:**
+- Files: client `ShadeProvider`, `LookButton`, `NailHand`, `LookSummary`; server `components/sections/ShadeStudio.tsx`, `HandArt`, `ShadePicker`, `ShapePicker`, `FinishPicker`, `components/ui/Swatch.tsx`; `lib/look-url.ts` with tests; `app/page.tsx`; `app/globals.css` (niche and ledge roles, smoothing, its "v1.7" comment). Client files never import `content/`, `lib/fill` or `MetaLine`.
+- Cap 3.7 KB over 139,976 B; the prototype measured 625 B. `index.html` grows from 21.6 to about 28.8 KB gzip: check LCP.
+- Selectors such as `[data-shape] .x` do not match inside `<use>`: use inherited CSS variables or inline the nails. The lying and upright hand need different `viewBox` values.
+- The cat-eye band's fade stops (0, 1/3, 2/3, 1) go into `content/shades.ts`.
+- Small doc gaps to close with the build: Tech §6 says `mask` for the French tip, the sketch uses `clipPath`; DS §3.3 gives no path or width for the gloss highlight (sketch: 1.75 px), design-lead confirms; the `lib/` list and the URL sync line in `AGENTS.md` do not name `lib/look-url.ts` yet (needs Goran's ok).
+- QA: probe `#shade-studio [data-look-option]`; three existing built-HTML checks need an update (heading list, page-wide `aria-live` count, the `NN%` check against the ledge's 18%); an import guard for the new islands.
+- Prototype and measuring scripts were in the 24 Dec session's scratchpad and may be gone.
