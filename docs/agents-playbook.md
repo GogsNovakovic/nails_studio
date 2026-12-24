@@ -34,30 +34,34 @@ There is no backend agent because there is no backend.
 
 If a task needs a file another agent owns, the orchestrator splits it into two tasks.
 
-## 3. The loop for every task
+## 3. The loop for every batch
 
 ```
-orchestrator picks task Tx.y
-  → builder agent: plan (wait for Goran's ok from Phase 2 on) → implement → PR description with AC evidence
-  → qa-engineer: verify every AC, add tests, AC table
-  → spec-reviewer: diff vs spec, verdict
-  → a11y-perf-auditor (visual or motion tasks) / security-compliance (deps, headers, deploy)
-  → orchestrator: fix loop if needed, then merge, mark [x]
+orchestrator picks the next batch (docs/tasks.md, "Order of work")
+  → one short plan with every question at once → Goran's ok
+  → builder: implement, with unit tests and gates
+  → checks by risk (table below)
+  → at most one fix round for blockers and majors; minors are fixed in it or listed for T5.3
+  → Goran sees screenshots at 1440 and 375 px → commit, close-out, PR text
 ```
 
-Run QA, reviewer and auditors **in parallel**: they only read.
+| Batch | Checks after the gates |
+|---|---|
+| Static sections, 404, metadata, copy, colour | `qa-engineer` once: e2e for the new ACs plus a short review of the diff against the spec |
+| 3D bottle, motion, hero video | `qa-engineer`, `spec-reviewer` and `a11y-perf-auditor` in parallel |
+| Launch | `a11y-perf-auditor` (the one full audit, T5.3) and `security-compliance` (T5.3b) in parallel |
+
+Rules that keep it fast:
+
+- **Gates:** format, lint, typecheck, test, build, built-HTML, e2e. The builder runs them in its worktree and the orchestrator once in the main tree before the commit. Checkers do not repeat them.
+- **`design-lead` only** for a new layout, a new colour or new copy. The orchestrator may correct a number or a stale sentence in any doc.
+- **A sketch first** only when a new drawing or a new look is at stake.
+- **Tests:** cover each AC and each bug that was fixed. No tests for looks that a screenshot shows better.
+- **Handoff:** `docs/handoff.md` stays on one page. Facts that later work needs go into `docs/build-notes.md`, a few lines per batch.
 
 ## 4. What can run in parallel
 
-| Phase | Parallel | Sequential |
-|---|---|---|
-| 0 | none | design-lead does T0.2, waits for Goran, then T0.3 → T0.4 → T0.5 |
-| 1 | T1.3 + T1.4 (frontend), T3.3 icons (motion) | T1.1 → T1.2 first |
-| 2 | frontend on sections, motion on T3.4 Lottie generator | sections one PR at a time, in page order |
-| 3–4 | motion on T4.x while frontend fixes review findings | T4.2 after T2.1, T4.4 after T2.6 |
-| 5 | auditors and security together | T5.4 deploy → T5.5 case study (needs live numbers) |
-
-Rule of thumb: at most **two builders** at once, plus any number of read-only checkers.
+At most **two builders** at once, and only when they own different folders, plus any number of read-only checkers. Good pairs: static sections (frontend) with the 3D bottle (motion), once T2.6b is merged; launch metadata (frontend) with motion.
 
 ## 5. Copy-paste prompts for the orchestrator
 
@@ -86,18 +90,16 @@ After each, run the spec-reviewer subagent on the new doc (copy rules, banned
 phrases, contrast table) and show me a summary before moving on.
 ```
 
-### Running a build task
+### Running a batch
 ```
-Next task: <T2.3>. Use the frontend-engineer subagent. First show me its plan and
-wait for my ok. After it finishes, run qa-engineer, spec-reviewer and
-a11y-perf-auditor in parallel on its branch. Give me one combined report:
-AC table, review verdict, blockers. If there are blockers, send them back to
-frontend-engineer and repeat. Merge only when all three are clean.
+Next batch: <B>. Show me one short plan with every question at once and wait for
+my ok. Then build it, run the checks for its risk (playbook §3), fix blockers and
+majors once, and show me screenshots at 1440 and 375 px before you commit.
 ```
 
 ### Two builders in parallel
 ```
-Run in parallel: frontend-engineer on <T2.5> and motion-3d-engineer on <T3.4>.
+Run in parallel: frontend-engineer on batch <B> and motion-3d-engineer on batch <D>.
 They work in separate worktrees and must not touch each other's folders
 (playbook §2). Show me both plans first. When both are done, run the review
 loop on each branch separately.
@@ -119,7 +121,7 @@ my ok before any agent changes code.
 
 ## 6. Getting the most out of the agents
 
-- **One task per run.** A narrow task with listed ACs beats "build the prices section and make it nice".
+- **One batch per run.** A batch with listed ACs beats "build the rest of the page and make it nice".
 - **Plans before code.** Reading a 6-line plan takes 20 seconds and saves an hour of rework.
 - **Evidence, not claims.** Ask for the AC table every time. "Done" without evidence means not done.
 - **Read-only agents stay read-only.** That is what keeps their reviews honest.

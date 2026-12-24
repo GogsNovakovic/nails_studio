@@ -10,12 +10,14 @@ A static one-page site for **Nails Studio**, a fictional nail and lash salon in 
 
 Order of sources of truth: `docs/PRD.md` (what, acceptance criteria F*/N*) → `docs/Tech.md` (how) → `docs/design-system.md` and `docs/design-brief.md` (look and copy) → `docs/tasks.md` (order).
 
-1. **Work only on a task from `docs/tasks.md`.** Mark it `[~]` when you start and `[x]` when done.
-2. **Write a short plan before any code** (3–6 points): which files, which ACs, how you will verify them. Wait for Goran's "ok" on tasks from Phase 2 onwards.
-3. **Do not invent what the spec does not say.** If a requirement, copy or value is missing, stop and ask, or propose a spec change. Never fill gaps by guessing.
-4. **One task = one branch = one PR.** No drive-by "improvements" outside the scope.
-5. **PR description** contains: task ID, the list of ACs, and for each one how it was verified (test, screenshot, manual).
-6. **When the spec changes**, update the document in `docs/` first, then the code.
+This is a portfolio project, not a client job: keep the quality of what visitors see and keep the process around it light (PRD §10, 24 Dec, J13).
+
+1. **Work only on a batch from `docs/tasks.md`** ("Order of work"). Mark its tasks `[~]` when you start and `[x]` when done.
+2. **One short plan per batch before any code** (at most 10 lines): files, ACs, how you will verify them, and every question for Goran at once. Wait for his "ok".
+3. **Goran decides look, copy and scope**, plus new packages, a JS cap that would be exceeded, and anything public. Agents settle the rest themselves within the design system (spacing, accessibility, technical detail) and list those choices in the PR. Never invent copy, prices or facts: if they are missing, ask.
+4. **One batch = one branch = one PR.** No drive-by "improvements" outside the scope.
+5. **PR description** contains: the task IDs, the list of ACs with how each was verified (test, screenshot, manual), and the choices the agents made.
+6. **When the spec changes**, update the document in `docs/` first, then the code. PRD §10 logs only decisions that change the product; layout values go straight into the design system, and nothing is written in two places.
 7. No code until T0.3 and T0.4 are approved.
 
 ## Agent team
@@ -25,7 +27,7 @@ Subagents live in `.claude/agents/`; roles, file ownership, the per-task loop an
 - The main session orchestrates and delegates; it does not write application code.
 - Builders (`frontend-engineer`, `motion-3d-engineer`) only edit the folders they own and work in their own worktree.
 - Checkers (`qa-engineer`, `spec-reviewer`, `a11y-perf-auditor`, `security-compliance`) verify; only QA may write, and only tests.
-- A task is merged only after QA's AC table passes and `spec-reviewer` approves.
+- Which checkers run depends on the risk of the batch (playbook §3). A batch is merged only when the gates are green, every AC has evidence and no blocker or major finding is open.
 
 ## Language
 
@@ -76,7 +78,7 @@ pnpm video        # encode hero video
 ## Design rules
 
 - **Identity:** from Goran's logo (`assets-src/logo/`): blush pink, magenta, warm grey, lotus motif, hand with polish. Marble as a subtle background texture, magenta only for accents, links and CTAs. None of the gradients or glow from the AI-generated logo; everything clean and thin.
-- **One dark section:** Shade studio sits on deep plum so glass and polish stand out. Every other section is light.
+- **One dark stage:** the niche behind the 3D bottle in Shade studio is deep plum so glass and polish stand out. The section around it is light blush, like every other section is light (Goran, 24 Dec, J12; built in T2.6b, plum until then). The lightbox stays plum.
 - **Signature:** the scroll-following Lottie (polish brush painting a line through the page). The 3D bottle is the second peak, but only inside its section. Everything else is quieter.
 - **No two adjacent sections share a skeleton** (e.g. eyebrow + heading + card grid twice in a row).
 - **Mobile is its own design**, not a squeezed desktop. Test at 375 px. Sticky bottom bar (Call · Prices · Hours) on mobile only.
@@ -132,6 +134,8 @@ pnpm video        # encode hero video
 - Subtle: fade + 8–16 px offset, 500–700 ms. No bounce.
 
 ## Accessibility and quality (definition of done)
+
+Every batch meets this list. Contrast is measured for new colour pairs only. Lighthouse, the full accessibility audit and the checks on real devices run once, in T5.3, and for the 3D bottle and motion batches.
 
 - [ ] Semantic landmarks (`header`, `nav`, `main`, `footer`), one `h1`, correct heading order
 - [ ] Visible focus on everything interactive, the whole page works with the keyboard alone

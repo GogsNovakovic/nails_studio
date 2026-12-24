@@ -150,7 +150,7 @@ The final values live in `docs/design-system.md` §1 (colour), §4 (type), §5�
   --color-ink-900: #2b1d22;      /* text, never pure #000 */
   --color-stone-500: #675b5e;    /* warm grey from "STUDIO" in the logo */
   --color-magenta-600: #a3245a;  /* accents, links and CTA only */
-  --color-plum-950: #2a1420;     /* the one dark section (Shade studio) */
+  --color-plum-950: #2a1420;     /* Shade studio until T2.6b (J12), lightbox */
 }
 
 /* next/font variables live on <html>, so the font tokens are inline (DS §1.4) */
@@ -227,7 +227,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - **Materials:** glass `MeshPhysicalMaterial` (`transmission`, `thickness`, `ior ≈ 1.5`), polish with variable `color`, `metalness`, `roughness`, `clearcoat`. Chrome and cat-eye are presets in `content/shades.ts`.
 - **Interaction:** `OrbitControls` (no zoom, no pan, limited polar angle), gentle auto-rotate for **at most 5 s** after the canvas first comes into view, then it rests and moves only when dragged (N3: no motion over 5 s without a pause control). No auto-rotate with `prefers-reduced-motion` (the AVIF fallback is shown). A swatch click lerps the colour over 400 ms.
 - **Lighting:** small local HDR (≤ 300 KB) or `Lightformer` lights, no CDN.
-- **Background:** the section is dark plum, so the glass and polish read clearly.
+- **Background:** the niche is dark plum, so the glass and polish read clearly; the section around it is light blush from T2.6b (PRD §10, 24 Dec, J12).
 - **Performance:** `IntersectionObserver` mounts `<Canvas>` when the section is 200 px from the viewport and pauses rendering (`frameloop="demand"`) when off-screen; `dpr={[1, 1.75]}`. Target ≤ 250 KB gzip for the whole 3D chunk.
 - **Fallback:** ten pre-rendered AVIF images of the bottle, one per shade (gloss), for `prefers-reduced-motion`, low-end devices or no WebGL. Swatches switch between them. No CSS tinting, because it loses the rim light.
 - **Accessibility:** canvas is `aria-hidden`; all meaning is in the swatch buttons and `LookSummary`.

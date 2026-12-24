@@ -1,9 +1,22 @@
 # Tasks: Nails Studio
 
 > Spec-driven flow: **PRD.md** (what and why, acceptance criteria) → **Tech.md** (how) → **design-system.md / design-brief.md** (look and copy) → **this file** (order of work).
-> Rules: one task = one branch = one PR. A task is done when every listed AC is verified and `lint`, `typecheck`, `test` and `build` pass. A task never grows beyond its scope; new work is added here as a new task.
+> Rules: one batch = one branch = one PR (order below; process in `docs/agents-playbook.md` §3). A task is done when every listed AC is verified and `lint`, `typecheck`, `test` and `build` pass. A task never grows beyond its scope; new work is added here as a new task.
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done
-> Owners: **DL** design-lead · **FE** frontend-engineer · **MO** motion-3d-engineer · **QA** qa-engineer · **SEC** security-compliance · every build task is then checked by QA + spec-reviewer (see `docs/agents-playbook.md`).
+> Owners: **DL** design-lead · **FE** frontend-engineer · **MO** motion-3d-engineer · **QA** qa-engineer · **SEC** security-compliance · checks depend on the risk of the batch (see `docs/agents-playbook.md` §3).
+
+## Order of work (from 24 Dec, PRD §10, J13)
+
+| Batch | Tasks | Notes |
+|---|---|---|
+| **A** | T2.6b | Shade studio on blush. Small, first, because the bottle is lit against its niche |
+| **B** | T2.7, T2.8, T2.9, T2.10 | The studio, FAQ, Testimonials, Visit: one plan, one PR |
+| **C** | T2.11, T2.12, T5.2 | 404, navigation, metadata |
+| **D** | T4.4 | 3D bottle. May run next to B or C, in its own worktree and PR |
+| **E** | T4.1, T4.2 | Motion and hero video. T4.1 at its essentials: reveals, icon draw-on, Shade studio colour change; the other micro-motions only if they come cheaply |
+| **F** | T5.3, T5.3b, T5.4 | One full audit, security, deploy with `noindex` |
+| **G** | T5.5 | Case study, right after the deploy (needs live numbers) |
+| Later | T3.4, T4.3, T5.1 | Lottie line and `/styleguide`: after launch, Goran decides then whether they are built or dropped. Until then F7.* and F11.* do not block the launch |
 
 ## Phase 0: Specification (before any code)
 
@@ -34,6 +47,7 @@
 - [x] **T2.4** [FE] Offers / Build your bundle: Server Component `Offers` passes the 8 filled results to the React-only client `BundleCalculator`; plan S1 to S14, review Y1 to Y3 (PRD §10, 21 Dec); `e2e/offers.spec.ts` · *F4.1–F4.5*
 - [x] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images); decisions E1 to E13 (PRD §10, 23 Dec); `e2e/gallery.spec.ts` · *F5.1–F5.4*
 - [x] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet, no motion yet); plan J3 to J10 (PRD §10, 24 Dec), hand sketch approved by Goran before the build; F10.1 and F10.3 for the hand only; client JS cap 3.7 KB (PRD §10, 23 Dec, J2) · *F10.1–F10.4, F10.7–F10.9*
+- [ ] **T2.6b** [DL → FE] Shade studio on light blush, the bottle's niche and ledge stay dark plum (PRD §10, 24 Dec, J12). DL first: roles for the section, gloss highlight and ring on light, the Call's colour within the magenta budget, contrast of every pair, the H2; DS and brief §4.7. The lightbox stays plum · *F10.* unchanged, N1*
 - [ ] **T2.7** [FE] The studio
 - [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
 - [ ] **T2.9** [FE] Testimonials
@@ -66,5 +80,5 @@
   Found in the T2.6 audit, older than T2.6: the selected underline of the Prices tabs disappears in forced colours (check the Offers toggles too); sideways page overflow with WCAG 1.4.12 spacing at 1024 px
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
 - [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
-- [ ] **T5.4** [FE] Deploy to Cloudflare, verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*
+- [ ] **T5.4** [FE] Deploy to Cloudflare; the footer links "Design system" and "Case study" ship only when their pages exist (T5.1, T5.5); verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*
 - [ ] **T5.5** [DL + FE] `/case-study` with real Lighthouse numbers from T5.4, README with screenshots · *F14.1–F14.3*
