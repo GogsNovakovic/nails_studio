@@ -1,0 +1,126 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+
+import {
+  readLook,
+  writeLook,
+  type LookIds,
+  type LookKey,
+} from "@/lib/look-url";
+
+/**
+ * ShadeProvider (F10.7, F10.8; Tech §2, §6; PRD §10, 24 Dec, J3 to J5): the
+ * one place that holds the look. `LookButton`, `NailHand` and `LookSummary`
+ * read it through `useLook`; the 3D bottle does the same from T4.4.
+ *
+ * The URL is the store. `useSyncExternalStore` reads the query string, with
+ * an empty server snapshot, so hydration matches the static HTML (always the
+ * default look) and the look then follows the URL, Back and Forward included.
+ * `pick` writes it with `history.replaceState`: all three params, the
+ * section's hash, every other param kept, no history entry and no scroll.
+ * It passes the current history state on, so the Next router takes it for its
+ * own write. With a null state the router writes the URL a second time, and
+ * Safari allows only 100 writes in a short window: about 50 quick picks then
+ * threw inside the router and took the whole page down. After a plain hash
+ * link the state is null, so the first pick there still goes through the
+ * router, which sets the state again; later picks write once.
+ *
+ * The ids and labels arrive as props, so no `content/` module enters client JS.
+ */
+
+export type LookLabelOptions = {
+  readonly [K in LookKey]: readonly {
+    readonly id: string;
+    readonly label: string;
+  }[];
+};
+
+type LookContext = {
+  look: LookIds;
+  options: LookLabelOptions;
+  /** False until the visitor's first pick (the live region stays empty, J4). */
+  picked: boolean;
+  pick: (key: LookKey, id: string) => void;
+};
+
+const Context = createContext<LookContext | null>(null);
+
+export function useLook(): LookContext {
+  const context = useContext(Context);
+  if (!context) throw new Error("useLook needs a ShadeProvider");
+  return context;
+}
+
+/** `replaceState` fires no event, so a pick tells the store itself. */
+const listeners = new Set<() => void>();
+
+/** A pick the browser refused to write; the look still changes. */
+let unsaved: string | null = null;
+/** The URL's query string when that write failed. */
+let unsavedAt = "";
+
+function getSearch() {
+  return unsaved ?? window.location.search;
+}
+
+function subscribe(onChange: () => void) {
+  function onPopState() {
+    // Hash links fire popstate too; only a new query string is a new look.
+    if (window.location.search !== unsavedAt) unsaved = null;
+    onChange();
+  }
+  listeners.add(onChange);
+  window.addEventListener("popstate", onPopState);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("popstate", onPopState);
+  };
+}
+
+type ShadeProviderProps = {
+  /** Every allowed id with its display label, in card order. */
+  options: LookLabelOptions;
+  defaultLook: LookIds;
+  /** The section's id, written as the hash, so a shared link opens on it. */
+  sectionId: string;
+  children: ReactNode;
+};
+
+export function ShadeProvider({
+  options,
+  defaultLook,
+  sectionId,
+  children,
+}: ShadeProviderProps) {
+  const [picked, setPicked] = useState(false);
+  const search = useSyncExternalStore(subscribe, getSearch, () => "");
+  const look = readLook<LookIds>(search, options, defaultLook);
+
+  function pick(key: LookKey, id: string) {
+    const { history, location } = window;
+    // From the store, not from `look`: two picks can land before a render.
+    const current = readLook<LookIds>(getSearch(), options, defaultLook);
+    const query = `?${writeLook({ ...current, [key]: id }, location.search)}`;
+    const hash = `#${sectionId}`;
+    unsaved = null;
+    if (query + hash !== location.search + location.hash) {
+      try {
+        history.replaceState(history.state, "", query + hash);
+      } catch {
+        unsaved = query;
+        unsavedAt = location.search;
+      }
+    }
+    setPicked(true);
+    listeners.forEach((listener) => listener());
+  }
+
+  return <Context value={{ look, options, picked, pick }}>{children}</Context>;
+}

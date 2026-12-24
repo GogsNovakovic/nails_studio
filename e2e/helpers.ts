@@ -207,11 +207,14 @@ export async function axeScan(
  * - Offers: the `BundleCalculator` toggles, its `data-bundle-toggle` hook
  *   (T2.4, PRD §10, 21 Dec, S14).
  * - Gallery: the `Lightbox` `<dialog>`, in the static HTML (T2.5, Tech §2).
+ * - Shade studio: the `LookButton`s, their `data-look-option` hook (T2.6,
+ *   PRD §10, 24 Dec, J3).
  */
 export const HYDRATION_PROBES = [
   '#prices [role="tab"]',
   "#offers [data-bundle-toggle]",
   "#gallery dialog[data-lightbox]",
+  "#shade-studio [data-look-option]",
 ] as const;
 
 /**
@@ -243,12 +246,13 @@ export async function waitForHydration(
 
 /**
  * Opens `path` and waits until React has hydrated every client island
- * (`HYDRATION_PROBES`: the Prices tabs, the Offers toggles and the Gallery's
- * Lightbox), the fonts are in and two frames have painted. See `waitForHydration` for the
+ * (`HYDRATION_PROBES`: the Prices tabs, the Offers toggles, the Gallery's
+ * Lightbox and the Shade studio's buttons), the fonts are in and two frames have painted. See `waitForHydration` for the
  * `__react*` caveat.
  * A Services row clicked before hydration only scrolls (PRD §10, 21 Dec,
  * known limit), an Offers toggle clicked before hydration does nothing and a
- * Gallery plate clicked before hydration opens the image file, so every behaviour test starts here.
+ * Gallery plate clicked before hydration opens the image file, a Shade studio button
+ * clicked before hydration does nothing, so every behaviour test starts here.
  */
 export async function gotoHydrated(page: Page, path = "/"): Promise<void> {
   await page.goto(path);

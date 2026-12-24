@@ -1,6 +1,6 @@
 /**
  * Nail outlines shared by the Almond, Coffin and Square icons (the Shade studio
- * shape buttons, DS §7.9) and by `NailHand` (T2.6). One source, so the hand and
+ * shape buttons, DS §7.9) and by `HandArt` (T2.6). One source, so the hand and
  * the buttons can never drift apart.
  *
  * Frame (48 × 48 viewBox units, nail pointing up):
@@ -13,8 +13,8 @@
  *
  * Placing a nail on a finger: `translate(fingertip) rotate(angle) scale(k)
  * translate(-24, -43)` puts the cuticle on the fingertip anchor. A scaled copy also
- * scales its stroke, so NailHand sets `vector-effect="non-scaling-stroke"` on its nail
- * paths. That is safe there because NailHand has no `pathLength` draw-on; the icons
+ * scales its stroke, so HandArt sets `vector-effect="non-scaling-stroke"` on its nail
+ * paths. That is safe there because HandArt has no `pathLength` draw-on; the icons
  * themselves never use `vector-effect` (Tech §5).
  * The Hand icon bakes scaled copies of `almond`: regenerate them if it changes.
  *
@@ -38,7 +38,7 @@ export const NAIL_FRAME = {
 /**
  * Fill hook for the shape buttons: the outline is empty unless an ancestor sets
  * `--nail-fill`. ShapePicker sets it to the current shade on the selected button only
- * (DS §7.9), so no hex ever lives in a component. NailHand uses `--nail-color` instead.
+ * (DS §7.9), so no hex ever lives in a component. HandArt uses `--nail-color` instead.
  */
 export const NAIL_FILL_STYLE = { fill: "var(--nail-fill, none)" } as const;
 

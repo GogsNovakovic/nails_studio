@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { copy } from "@/content/copy";
 import { gallery } from "@/content/gallery";
+import { finishes, shades, shapes } from "@/content/shades";
 
 import {
   AXE_WAIVER,
@@ -105,6 +106,38 @@ for (const viewport of VIEWPORTS) {
         expect(report.violations, alt).toEqual([]);
         expect(report.waived, "R1 never applies in the viewer").toEqual([]);
         await page.keyboard.press("ArrowRight");
+      }
+    });
+
+    test("the Shade studio with every shade, shape and finish selected once, nothing left undecided", async ({
+      page,
+    }) => {
+      await gotoHydrated(page);
+      // axe calls contrast "undecided" for text under the sticky header or the
+      // fixed bar, and below 768 px for the first swatches too: the hand's
+      // wrist lines reach into the card, although their box clips them. So all
+      // three are hidden here; the page scan above has them on show.
+      await page.addStyleTag({
+        content: `header, [data-bottombar] { visibility: hidden !important; }
+          [data-hand] { display: none !important; }`,
+      });
+      const option = (id: string, group: string) =>
+        page.locator(`[data-look-group="${group}"] [data-look-option="${id}"]`);
+      for (const [i, shade] of shades.entries()) {
+        const shape = shapes[i % shapes.length].id;
+        const finish = finishes[i % finishes.length].id;
+        await option(shade.id, "shade").click();
+        await option(shape, "shape").click();
+        await option(finish, "finish").click();
+        await expect(option(finish, "finish")).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+        const report = await axeScan(page, "#shade-studio");
+        const look = `${shade.id} ${shape} ${finish}`;
+        expect(report.violations, look).toEqual([]);
+        expect(report.incomplete, `${look}: undecided`).toEqual([]);
+        expect(report.waived, "R1 never applies here").toEqual([]);
       }
     });
 

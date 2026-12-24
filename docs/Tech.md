@@ -48,7 +48,7 @@ nails-studio/
 ├─ components/
 │  ├─ layout/              # Header, MobileActionBar, Footer (T1.5; each page composes them, the root layout keeps only html, body, fonts, metadata and the skip link)
 │  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Testimonials, Visit
-│  ├─ shade/               # ShadeProvider, NailHand, ShadePicker, ShapePicker, FinishPicker, LookSummary
+│  ├─ shade/               # client: ShadeProvider, LookButton, NailHand, LookSummary; server: HandArt, ShadePicker, ShapePicker, FinishPicker (T2.6)
 │  ├─ three/               # PolishBottleScene, PolishBottleModel (procedural model)
 │  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square (T3.3); Arrow, Close, Chevron (T3.3b); Icon.tsx base, nail-shapes.ts, registry.ts (styleguide and tests only); no index barrel
 │  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
@@ -67,6 +67,7 @@ nails-studio/
 │  ├─ hours.ts             # isOpenNow(now), nextOpening(now), visitStatus(now) → { key, runtime } for fill(copy.visit.status[key], runtime); Europe/Dublin from an injected `now`, no bank holidays
 │  ├─ bundle.ts            # getDiscount(selection) → a discount (offer id, value from content/offers.ts) or a hint; never 0 %; `line` and `hint` are the unfilled `offerCopy` templates, the component fills them
 │  ├─ look.ts              # parseLook(search), serializeLook(look), lookLabels(look) (the runtime map for `shadeStudio.summary`)
+│  ├─ look-url.ts          # data-free core of look.ts: reads and writes a look against lists passed in, so client code does not pull in content/shades.ts (T2.6)
 │  ├─ links.ts             # telHref(), portfolioHref() (null until studio.portfolioUrl is an absolute https URL), sectionHref() (T1.5)
 │  ├─ price.ts             # formatPrice(): €25, €1–5 per finger; formatPriceParts() for PriceRow; parseDuration() for "45 min" / "+10 min"; the shared price formatter (DS §7.7), used by fill and PriceRow (T1.4)
 │  ├─ fill.ts              # fill(text, runtime?) fills {price:id}, {time:id}, {offer:id}, {phone} from content/ and runtime tokens ({day}, {n}, {total}, {shade}, {value}, {cs.*}, …) from a passed map; token names may contain dots; it throws on an unknown token kind, an unknown content id, a missing runtime key, or a role id (`fromItem`, `shortestItem`, `longestItem`) left unreplaced. Derived ids ("From" price, shortest/longest time) come from exported, tested selector functions in the same file (`standaloneItems`, `fromItem`, `shortestItem`, `longestItem` take a category's items), applied before filling by `withDerivedIds(text, categoryId)`. `fillParts(text, runtime?, { keep })` returns the same result as segments, so a component can wrap a kept token (the `{phone}` in `faq.more`) in a link; `fill` and `fillParts` share one tokenizer. `splitMeta()` splits a filled " · " line into segments; the component renders the dot and the `sr-only` comma
@@ -110,7 +111,7 @@ Everything is a Server Component by default. `"use client"` only for:
   - `touch-action` is `pan-y pinch-zoom`, so a sideways swipe changes the photo; while `visualViewport.scale` is above 1.01 it is `auto`, so a zoomed photo pans in every direction and never swipes
   - It adds no history entry: Back does not close it (E13)
 - `VisitStatus` (Open now)
-- `ShadeProvider`, `NailHand`, `ShadePicker`, `ShapePicker`, `FinishPicker`, `LookSummary`
+- `ShadeProvider`, `LookButton` (one `aria-pressed` button, used by all three pickers), `NailHand` (a wrapper that sets `data-shape`, `data-finish` and the shade's CSS variables), `LookSummary`, all in `components/shade/`. They import only React, each other and `lib/look-url.ts`; ids, labels and shade values arrive as props. `HandArt`, `ShadePicker`, `ShapePicker`, `FinishPicker` and `components/ui/Swatch` are Server Components (PRD §10, 24 Dec, J3)
 - `PolishBottleScene`
 - `ScrollLottie`, `Reveal`, `DrawOnView`
 
@@ -202,22 +203,26 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 `ShadeProvider` (React context) holds `{ shade, shape, finish }`. `NailHand`, `PolishBottleScene` and `LookSummary` read it, so one click updates all of them. No external state library.
 
 ### URL sync ("Book this look")
-- `lib/look.ts`: `parseLook(params)` validates against `content/shades.ts` and the allowed shapes and finishes, falling back to defaults; `serializeLook(look)` builds the query string. Both are unit tested.
-- On mount, `ShadeProvider` reads `window.location.search` inside `useEffect` (not `useSearchParams`, which would force a Suspense boundary and a client render of the section in a static export).
-- On change, it calls `history.replaceState` (no new history entries, no scroll jump).
-- `LookSummary` shows "Teal cat-eye · Almond · Gloss" in an `aria-live="polite"` region and a "Call to book this look" button (`tel:`).
+- `lib/look.ts`: `parseLook(params)` validates against `content/shades.ts` and the allowed shapes and finishes, falling back to defaults; `serializeLook(look)` builds the query string. Both are unit tested. They delegate to the data-free `lib/look-url.ts`, which is what the client imports (J3).
+- The static HTML always holds the default look. `ShadeProvider` reads `window.location.search` through `useSyncExternalStore` with an empty server snapshot (not `useSearchParams`, which would force a Suspense boundary and a client render of the section in a static export), so hydration matches and the look then follows the URL, Back and Forward included. A visitor landing on the section may briefly see the default look (PRD §10, 24 Dec, J4).
+- On change, it calls `history.replaceState` (no new history entries, no scroll jump) with all three params, `#shade-studio` and any other query parameters kept (J5).
+- `LookSummary` shows "Teal cat-eye · Almond · Gloss"; a separate visually hidden `aria-live="polite"` region stays empty until the first pick and then announces each new summary (J4). "Call to book this look" (`tel:`) is server-rendered under it.
+- Without JS the three pickers are hidden (`noscript:`); the default hand, the niche, the summary, the Call and the note stay (J9).
 
 ### SVG hand (`NailHand`)
-- Hand-drawn hand in the style of the logo, thin line; each nail is its own `<path>` with `fill="var(--nail-color)"`, placed from `components/icons/nail-shapes.ts`. NailHand may use `vector-effect="non-scaling-stroke"` to keep its 1.25 px line (DS §3.1) at every width: it has no `pathLength` draw-on, so the icon rule against `vector-effect` does not apply there.
-- Nail shape (almond / coffin / square) is three path variants per nail, swapped with a short crossfade.
-- Finishes as SVG `<defs>`, exact recipes in `docs/design-system.md` §3.3: gloss = shade fill + cream highlight stroke, chrome = multi-stop gradient from the shade's own highlight and shadow stops, cat-eye = shade fill + a light band that follows the pointer, French = `frenchBase` nail with the tip in the shade colour via `mask`.
-- Colour change: CSS variable `--nail-color` with `transition: fill 400ms` and, **at the same time**, a "brush stroke" (a mask that grows from cuticle to tip, 500 ms). They run in parallel so the colour lands within 500 ms (F10.1).
+- Hand-drawn hand in the style of the logo, thin line; one nail, drawn from `components/icons/nail-shapes.ts` with every shape and finish as a layer, is cloned five times with `<use>` in `HandArt`. Selectors from outside do not match inside `<use>`, so inherited CSS variables switch the layers (`app/globals.css`) and carry the colours (`--nail-color` and the finish colours). HandArt uses `vector-effect="non-scaling-stroke"` to keep its 1.25 px line (DS §3.1) at every width: it has no `pathLength` draw-on, so the icon rule against `vector-effect` does not apply there.
+- Nail shape (almond / coffin / square) is three path variants per nail, switched with `display` in T2.6; T4.1 replaces that switch with a short crossfade.
+- Finishes as SVG `<defs>`, exact recipes in `docs/design-system.md` §3.3: gloss = shade fill + cream highlight stroke, chrome = multi-stop gradient from the shade's own highlight and shadow stops, cat-eye = shade fill + a light band that follows the pointer, French = `frenchBase` nail with the tip in the shade colour, cut to the smile curve with a `clipPath`.
+- Colour change (T4.1): the colour animates over 400 ms and, **at the same time**, a "brush stroke" (a mask that grows from cuticle to tip, 500 ms). They run in parallel so the colour lands within 500 ms (F10.1). `transition: fill` alone is not enough: under gloss, chrome and cat-eye the polish is a gradient whose stops read the variables, so the stops' `stop-color` (or registered custom properties) must animate.
 - Works without WebGL and renders on the server with the default colour.
+- T2.6 switches colour, shape and finish instantly and leaves hooks; the crossfade, the 400 ms fill, the brush mask, the pointer-following cat-eye band, the sliding underline and the Sparkle twinkle are T4.1 (J8). The cat-eye band rests at its DS §3.3 position.
+- One drawing with five nails: lying across the stage from 768 px, turned fingers-up and cropped at the wrist below (J7).
 
 ### Polish palette
 10 shades inspired by the references: Blush nude, Magenta (brand), Cherry, Teal cat-eye, Midnight black, Chrome silver, Neon pink, Peach ombre, Lilac French, Sky French (sentence case, as in DS §3.2 and brief §5.4). Exact hex values in `docs/design-system.md` and `content/shades.ts`. The `Swatch` component is shared by Shade studio and `/styleguide`.
 
 ### Interactive 3D bottle
+- **Until T4.4** an empty niche and ledge in CSS (`aria-hidden`, final size) hold the bottle's place; T4.4 keeps them as the loading placeholder (J6). The bottle reads the ids from `ShadeProvider` outside `<Canvas>` and looks its materials up in `content/shades.ts` inside its own lazy chunk (J3).
 - **Model:** procedural, no external `.glb`. It **matches the hero video bottle**: square glass body with rounded vertical edges (`RoundedBox` or an extruded rounded rectangle), short threaded neck (stacked thin tori or a lathe profile), tall cylindrical blush-pink cap. Polish inside as a slightly smaller rounded box. Reference frames: `public/video/hero-desktop-poster.jpg`.
 - **Materials:** glass `MeshPhysicalMaterial` (`transmission`, `thickness`, `ior ≈ 1.5`), polish with variable `color`, `metalness`, `roughness`, `clearcoat`. Chrome and cat-eye are presets in `content/shades.ts`.
 - **Interaction:** `OrbitControls` (no zoom, no pan, limited polar angle), gentle auto-rotate for **at most 5 s** after the canvas first comes into view, then it rests and moves only when dragged (N3: no motion over 5 s without a pause control). No auto-rotate with `prefers-reduced-motion` (the AVIF fallback is shown). A swatch click lerps the colour over 400 ms.

@@ -10,7 +10,7 @@
 @source not "../components/icons";
 
 /*
- * Design tokens, copied 1:1 from docs/design-system.md v1.7
+ * Design tokens, copied 1:1 from docs/design-system.md v1.8
  * (§1 colour, §4.1 fonts, §4.3 type, §5.1 spacing, §6 radii and shadows, §8.2 motion).
  * That document wins over anything here. Components never use a hex value.
  */
@@ -192,7 +192,7 @@
 
 /*
  * §1.3 Semantic roles, plum values (Shade studio and the lightbox).
- * --contour exists on plum only, so border-contour outside plum falls back to currentColor.
+ * --contour, --niche and --ledge exist on plum only, so border-contour outside plum falls back to currentColor.
  */
 [data-surface="plum"] {
   --page: var(--color-plum-950);
@@ -205,6 +205,8 @@
   --on-accent: var(--color-ink-900);
   --border-strong: var(--color-cream-100);
   --contour: var(--color-plum-400);
+  --niche: var(--color-plum-800);
+  --ledge: var(--color-plum-700);
   --hairline: var(--color-plum-700);
   --focus: var(--color-rose-300);
   --disabled-bg: var(--color-plum-900);
@@ -227,6 +229,8 @@
   --color-on-accent: var(--on-accent);
   --color-border-strong: var(--border-strong);
   --color-contour: var(--contour);
+  --color-niche: var(--niche);
+  --color-ledge: var(--ledge);
   --color-hairline: var(--hairline);
   --color-leader: var(--leader);
   --color-rule-strong: var(--rule-strong);
@@ -514,6 +518,64 @@
 }
 
 /*
+ * Shade studio nails (DS §3.3, J3, J8). `NailHand` sets data-shape and
+ * data-finish; one nail in `HandArt` holds every shape and finish and is
+ * cloned with <use>. A selector that starts outside a <use> does not match
+ * inside it, but variables inherit into it, so they switch the layers.
+ * "polish" is the flat shade under gloss and cat-eye.
+ */
+@layer components {
+  [data-shape="almond"] {
+    --nail-almond: inline;
+  }
+  [data-shape="coffin"] {
+    --nail-coffin: inline;
+  }
+  [data-shape="square"] {
+    --nail-square: inline;
+  }
+  [data-finish="gloss"] {
+    --nail-polish: inline;
+    --nail-gloss: inline;
+  }
+  [data-finish="chrome"] {
+    --nail-chrome: inline;
+  }
+  [data-finish="cat-eye"] {
+    --nail-polish: inline;
+    --nail-cat-eye: inline;
+  }
+  [data-finish="french"] {
+    --nail-french: inline;
+  }
+
+  [data-nail-shape="almond"] {
+    display: var(--nail-almond, none);
+  }
+  [data-nail-shape="coffin"] {
+    display: var(--nail-coffin, none);
+  }
+  [data-nail-shape="square"] {
+    display: var(--nail-square, none);
+  }
+  [data-nail-layer="polish"] {
+    display: var(--nail-polish, none);
+  }
+  [data-nail-layer="gloss"] {
+    display: var(--nail-gloss, none);
+  }
+  [data-nail-layer="chrome"] {
+    display: var(--nail-chrome, none);
+  }
+  [data-nail-layer="cat-eye"] {
+    display: var(--nail-cat-eye, none);
+  }
+  [data-nail-layer="french"] {
+    display: var(--nail-french, none);
+  }
+}
+
+/*
  * Semantic roles are read with --theme(... inline), which compiles to the scoped
  * property (for example var(--focus)). A plain var(--color-focus) would resolve
  * once on :root and keep the light value inside [data-surface="plum"].
@@ -538,10 +600,16 @@
     font-family: var(--font-body);
   }
 
-  /* DS §1.4: the plum scope paints itself, so a plum section is never ink on plum. */
+  /*
+   * DS §1.4: the plum scope paints itself, so a plum section is never ink on
+   * plum. Light text on plum is antialiased (DS §4.1 rule 6, J10): macOS
+   * thickens it, which fills the Bodoni hairlines.
+   */
   [data-surface="plum"] {
     background-color: --theme(--color-page inline);
     color: --theme(--color-fg inline);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
