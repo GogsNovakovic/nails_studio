@@ -13,7 +13,9 @@
  * copy in any JS file, the band selection rule), the Gallery and the closed
  * Lightbox (T2.5: plates, sources, Tech §7 `sizes`, slides, labels), the Shade
  * studio (T2.6: the default look, pickers, live region, no-JS classes, no shade
- * data in any JS file), the fonts (the
+ * data in any JS file), the last four sections (T2.7 to T2.10: order, the
+ * studio plate, FAQ and its JSON-LD, the reviews, the empty status, the hours
+ * and the map), the fonts (the
  * italic Bodoni shares the roman's family and is not preloaded, V2), that
  * every class in the HTML has CSS behind it (Tailwind source scan) and the
  * copy hygiene of the rendered text.
@@ -38,16 +40,23 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { Gallery } from "@/components/sections/Gallery";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { copy, sections } from "@/content/copy";
-import { gallery, type GalleryImage, type ImageRatio } from "@/content/gallery";
+import {
+  gallery,
+  studioPlate,
+  type GalleryImage,
+  type ImageRatio,
+} from "@/content/gallery";
 import { offerCopy, offers } from "@/content/offers";
 import { priceCategories, type CategoryId } from "@/content/prices";
 import { defaultLook, finishes, shades, shapes } from "@/content/shades";
 import { studio } from "@/content/studio";
+import { testimonials } from "@/content/testimonials";
 import { getDiscount } from "@/lib/bundle";
 import { fill, withDerivedIds } from "@/lib/fill";
 import { portfolioHref, sectionHref, telHref } from "@/lib/links";
 import { lookLabels } from "@/lib/look";
 import { formatPrice, formatPriceParts } from "@/lib/price";
+import { faqEntries, faqPageSchema } from "@/lib/schema";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const INDEX = join(REPO, "out", "index.html");
@@ -1314,27 +1323,32 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(intro).toHaveLength(1);
     });
 
-    test("page headings: h1, the Services h2, the Prices h2 with its four no-JS h3s, then the Offers, Gallery and Shade studio h2s (K1, L2; T2.4 to T2.6)", () => {
+    test("page headings: h1, the Services h2, the Prices h2 with its four no-JS h3s, then one h2 per later section and the Visit h3s (K1, L2; T2.4 to T2.10)", () => {
       expect(byTag(body, "h2").map((h) => h.attrs.id)).toStrictEqual([
         "services-title",
         "prices-title",
         "offers-title",
         "gallery-title",
         "shade-studio-title",
+        "studio-title",
+        "faq-title",
+        "reviews-title",
+        "visit-title",
       ]);
       const headings = elements(main).filter((el) => /^h[1-6]$/.test(el.tag));
       // Document order: the Prices h3s sit inside section#prices, so they
       // come before the Offers h2. Offers adds no heading of its own below
-      // its h2 (the no-JS list has none, DS §7.11 S7); the Gallery and the
-      // Shade studio have only their h2.
+      // its h2 (the no-JS list has none, DS §7.11 S7); the sections after it
+      // have only their h2, except Visit with its three labels.
       expect(headings.map((h) => h.tag)).toStrictEqual([
         "h1",
         "h2",
         "h2",
         ...IDS.map(() => "h3"),
-        "h2",
-        "h2",
-        "h2",
+        ...Array<string>(7).fill("h2"),
+        "h3",
+        "h3",
+        "h3",
       ]);
       expect(headings.map((h) => h.attrs.id ?? "")).toStrictEqual([
         expect.any(String),
@@ -1344,6 +1358,13 @@ describe.skipIf(SKIP)(TITLE, () => {
         "offers-title",
         "gallery-title",
         "shade-studio-title",
+        "studio-title",
+        "faq-title",
+        "reviews-title",
+        "visit-title",
+        "",
+        "",
+        "",
       ]);
       // The h3s are the category labels, one per panel, each its panel's
       // first child, so they follow the Prices h2 in document order.
@@ -1471,8 +1492,11 @@ describe.skipIf(SKIP)(TITLE, () => {
       const leader = rulesFor(".leader").join(";");
       const host = rulesFor(".leader-host").join(";");
       expect(leader).toMatch(/display:\s*inline-block/);
-      expect(leader).toMatch(/background-image:[^;]*radial-gradient/);
+      expect(leader).toMatch(/background-image:[^;]*linear-gradient/);
       expect(leader).toMatch(/background-repeat:\s*repeat-x/);
+      // Whole pixels, and no content-box clip: WebKit blurs one (DS §7.7).
+      expect(leader).toMatch(/height:\s*2px/);
+      expect(leader).not.toMatch(/content-box/);
       expect(host).toMatch(/overflow-x:\s*clip/);
       // The dots are the leader role, read through the scoped property.
       expect(leader).toContain("var(--leader)");
@@ -2671,6 +2695,267 @@ describe.skipIf(SKIP)(TITLE, () => {
         needles.filter((n) => code.includes(n)).map((n) => `${f}: ${n}`),
       );
       expect(found).toStrictEqual([]);
+    });
+  });
+
+  describe("T2.7 to T2.10: The studio, FAQ, Reviews, Visit (F6.3, F13.1, F13.2; brief §4.8 to §4.11, §5.5, §5.6, §5.8; PRD §10, 24 Dec, J15)", () => {
+    const kidEls = (el: El) =>
+      el.kids.filter((kid): kid is El => kid.kind === "el");
+    const classes = (el: El) => (el.attrs.class ?? "").split(/\s+/);
+    const byId = (id: string) => {
+      const found = all.filter((el) => el.attrs.id === id);
+      expect(found, id).toHaveLength(1);
+      return found[0];
+    };
+    const within = (root: El, attr: string) =>
+      elements(root).filter((el) => attr in el.attrs);
+    const telLinks = (root: El) =>
+      byTag(root, "a").filter((a) => a.attrs.href === telHref());
+
+    test("main holds the hero, then the nine sections in content order, each labelled by its h2 with its one <em>", () => {
+      const [, ...rest] = kidEls(byTag(body, "main")[0]);
+      expect(rest.map((el) => el.attrs.id)).toStrictEqual(
+        sections.map(({ id }) => id),
+      );
+      const text = {
+        studio: copy.studio,
+        faq: copy.faq,
+        reviews: copy.reviews,
+        visit: copy.visit,
+      };
+      for (const [id, { eyebrow, heading }] of Object.entries(text)) {
+        const section = byId(id);
+        expect(section.tag).toBe("section");
+        expect(section.attrs["aria-labelledby"]).toBe(`${id}-title`);
+        expect(classes(section)).toContain("scroll-mt-2");
+        const h2 = byTag(section, "h2");
+        expect(h2.map((el) => el.attrs.id)).toStrictEqual([`${id}-title`]);
+        expect(textOf(h2[0])).toBe(heading.text);
+        expect(byTag(h2[0], "em").map(textOf)).toStrictEqual([heading.italic]);
+        const { number } = sections.find((s) => s.id === id)!;
+        expect(textOf(byTag(section, "p")[0])).toBe(`${number}${eyebrow}`);
+      }
+    });
+
+    test("The studio: three filled paragraphs, no link; the plate is art-directed, lazy, with the Tech §7 sizes and real files", () => {
+      const section = byId("studio");
+      expect(byTag(section, "p").slice(1).map(textOf)).toStrictEqual(
+        [copy.studio.p1, copy.studio.p2, copy.studio.p3].map((p) => fill(p)),
+      );
+      expect(elements(section).filter(isFocusable)).toStrictEqual([]);
+      expect(byTag(section, "figcaption").map(textOf)).toStrictEqual([
+        copy.studio.imageCaption,
+      ]);
+
+      const tech = readFileSync(join(REPO, "docs", "Tech.md"), "utf8");
+      const sizes = (label: string) => {
+        const row = tech.split("\n").find((l) => l.startsWith(`| ${label}`))!;
+        return /`([^`]+)` \|$/.exec(row)![1];
+      };
+      const mobileSizes = sizes("Studio, mobile 3:2 source");
+      const desktopSizes = sizes("Studio, desktop source");
+      const { image, mobile } = studioPlate;
+      expect([image.ratio, mobile.ratio]).toStrictEqual(["4:5", "3:2"]);
+
+      const pictures = byTag(section, "picture");
+      expect(pictures).toHaveLength(1);
+      const kids = kidEls(pictures[0]);
+      expect(kids.slice(0, -1).map((el) => el.attrs)).toStrictEqual([
+        ...(["avif", "webp"] as const).map((format) => ({
+          media: "(width < 48rem)",
+          type: `image/${format}`,
+          srcset: mobile.srcSet[format],
+          sizes: mobileSizes,
+          width: String(mobile.width),
+          height: String(mobile.height),
+        })),
+        { type: "image/avif", srcset: image.srcSet.avif, sizes: desktopSizes },
+      ]);
+      const img = kids.at(-1)!;
+      expect(img.attrs).toMatchObject({
+        alt: copy.studio.imageAlt,
+        loading: "lazy",
+        decoding: "async",
+        width: String(image.width),
+        height: String(image.height),
+        srcset: image.srcSet.webp,
+        sizes: desktopSizes,
+      });
+      expect(img.attrs).not.toHaveProperty("fetchpriority");
+      for (const el of kids) {
+        for (const entry of el.attrs.srcset.split(", ")) {
+          const url = entry.split(" ")[0];
+          expect(existsSync(join(REPO, "out", url)), url).toBe(true);
+        }
+      }
+    });
+
+    test("DS §6: the marble is on The studio and the footer only", () => {
+      expect(
+        within(body, "data-marble").map((el) => el.attrs.id ?? el.tag),
+      ).toStrictEqual(["studio", "footer"]);
+    });
+
+    test("F13.1: every FAQ item is a closed native <details> with its question in the <summary> and the filled answer after it", () => {
+      const items = byTag(byId("faq"), "details");
+      const entries = faqEntries();
+      expect(items).toHaveLength(entries.length);
+      for (const [i, details] of items.entries()) {
+        expect(details.attrs).not.toHaveProperty("open");
+        const [summary, answer, ...more] = kidEls(details);
+        expect(more).toStrictEqual([]);
+        expect(summary.tag).toBe("summary");
+        expect(textOf(summary)).toBe(entries[i].question);
+        expect(textOf(answer)).toBe(entries[i].answer);
+      }
+    });
+
+    test("F13.2: one FAQPage JSON-LD, saying word for word what the page shows", () => {
+      const scripts = all.filter(
+        (el) => el.tag === "script" && el.attrs.type === "application/ld+json",
+      );
+      expect(scripts).toHaveLength(1);
+      const [json] = scripts[0].kids;
+      const raw = json.kind === "text" ? json.text : "";
+      expect(raw).not.toContain("<");
+      const shown = byTag(byId("faq"), "details").map((details) => {
+        const [summary, answer] = kidEls(details);
+        return { question: textOf(summary), answer: textOf(answer) };
+      });
+      expect(JSON.parse(raw)).toStrictEqual(faqPageSchema(shown));
+    });
+
+    test("the FAQ phone line: the number alone is the tel: link", () => {
+      const links = telLinks(byId("faq"));
+      expect(links.map(textOf)).toStrictEqual([studio.phoneDisplay]);
+      expect(textOf(links[0].parent!)).toBe(fill(copy.faq.more));
+    });
+
+    test("Reviews: the disclosure, the featured quote, then the others in a named, focusable region that is hidden from 768 px while its list is not", () => {
+      const section = byId("reviews");
+      expect(textOf(section)).toContain(copy.reviews.disclosure);
+      const [featured, ...others] = testimonials;
+      const figure = byTag(section, "figure");
+      expect(figure).toHaveLength(1);
+      expect(textOf(byTag(figure[0], "p")[0])).toBe(featured.quote);
+      expect(textOf(byTag(figure[0], "figcaption")[0])).toBe(
+        `${featured.name}${featured.service}`,
+      );
+
+      expect(elements(section).filter(isFocusable)).toHaveLength(1);
+      const region = elements(section).find(isFocusable)!;
+      expect(region.attrs).toMatchObject({
+        role: "region",
+        "aria-label": copy.reviews.rowLabel,
+        tabindex: "0",
+      });
+      expect(classes(region)).toContain("md:invisible");
+      const [list] = kidEls(region);
+      expect(list.tag).toBe("ul");
+      expect(classes(list)).toContain("md:visible");
+      const items = kidEls(list);
+      expect(items.map((li) => li.tag)).toStrictEqual(["li", "li", "li"]);
+      for (const [i, li] of items.entries()) {
+        const { quote, name, service } = others[i];
+        expect(textOf(byTag(li, "blockquote")[0])).toBe(quote);
+        expect(textOf(li)).toBe(`${quote}${name}${service}`);
+      }
+    });
+
+    test("F6.3: the status line is empty in the static HTML, has its height reserved and is no live region", () => {
+      const status = within(byId("visit"), "data-visit-status");
+      expect(status).toHaveLength(1);
+      expect(status[0].kids).toStrictEqual([]);
+      expect(classes(status[0])).toContain("min-h-6");
+      expect(
+        elements(byId("visit")).filter(
+          (el) => "aria-live" in el.attrs || el.attrs.role === "status",
+        ),
+      ).toStrictEqual([]);
+      const start = copy.visit.status.open.split(" · ")[0];
+      expect(textOf(body)).not.toContain(start);
+    });
+
+    test("Visit: the hours table, address, phone link, note, and a Call that is hidden below 768 px (P2)", () => {
+      const section = byId("visit");
+      const { visit } = copy;
+      expect(byTag(section, "h3").map(textOf)).toStrictEqual([
+        visit.hoursLabel,
+        visit.addressLabel,
+        visit.phoneLabel,
+      ]);
+      const cells = (tag: string) => byTag(section, tag).map(textOf);
+      expect(cells("dt")).toStrictEqual(
+        studio.hours.map(({ id }) => visit.hours[id]),
+      );
+      expect(cells("dd")).toStrictEqual(
+        studio.hours.map((group) =>
+          group.closed ? visit.hours.closed : `${group.open}–${group.close}`,
+        ),
+      );
+      expect(cells("address")).toStrictEqual([studio.addressLines.join("")]);
+      expect(textOf(section)).toContain(visit.note);
+      const [phone, call] = telLinks(section);
+      expect(textOf(phone)).toBe(studio.phoneDisplay);
+      expect(textOf(call)).toBe(visit.call);
+      expect(classes(call)).toContain("max-md:hidden");
+      expect(telLinks(section)).toHaveLength(2);
+    });
+
+    test("the map: one named image with nothing readable inside, no street names, then the caption and the credit with its link (J15)", () => {
+      const section = byId("visit");
+      const plate = within(section, "data-visit-map")[0];
+      expect(plate.attrs).toMatchObject({
+        role: "img",
+        "aria-label": copy.visit.mapLabel,
+      });
+      for (const kid of kidEls(plate)) {
+        expect(kid.attrs["aria-hidden"], kid.tag).toBe("true");
+      }
+      expect(byTag(plate, "span").map(textOf)).toStrictEqual(
+        Object.values(copy.visit.mapNames),
+      );
+      expect(readFileSync(INDEX, "utf8")).not.toContain("data-street");
+      const paths = byTag(plate, "path");
+      expect(paths.every((path) => path.attrs.pathlength === "1")).toBe(true);
+      expect(
+        paths.filter((path) => "vector-effect" in path.attrs),
+      ).toStrictEqual([]);
+
+      const { mapCaption, mapCredit } = copy.visit;
+      const caption = byTag(section, "figcaption");
+      expect(caption.map(textOf)).toStrictEqual([
+        `${mapCaption} ${mapCredit.text}`,
+      ]);
+      const links = byTag(caption[0], "a");
+      expect(links.map((a) => [textOf(a), a.attrs.href])).toStrictEqual([
+        [mapCredit.link, mapCredit.href],
+      ]);
+    });
+
+    test("no copy of these sections reaches a JS file; the island's chunk is among those searched", () => {
+      const dir = join(REPO, "out", "_next", "static", "chunks");
+      const js = readdirSync(dir)
+        .filter((f) => f.endsWith(".js"))
+        .map((f) => [f, readFileSync(join(dir, f), "utf8")] as const);
+      expect(
+        js.filter(([, code]) => code.includes("data-visit-status")).length,
+      ).toBeGreaterThan(0);
+      const needles = [
+        ...faqEntries().map(({ question }) => question),
+        ...testimonials.map(({ quote }) => quote),
+        copy.studio.p1,
+        copy.visit.status.open.split("{")[0],
+        copy.visit.status.closed.split("{")[0],
+        copy.visit.mapCaption,
+        copy.visit.hours.monWed,
+        studio.timeZone,
+      ];
+      expect(
+        js.flatMap(([f, code]) =>
+          needles.filter((n) => code.includes(n)).map((n) => `${f}: ${n}`),
+        ),
+      ).toStrictEqual([]);
     });
   });
 

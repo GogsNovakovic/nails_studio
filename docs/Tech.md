@@ -47,12 +47,12 @@ nails-studio/
 │  └─ opengraph-image.png
 ├─ components/
 │  ├─ layout/              # Header, MobileActionBar, Footer (T1.5; each page composes them, the root layout keeps only html, body, fonts, metadata and the skip link)
-│  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Testimonials, Visit
+│  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Reviews, Visit (with VisitStatus and VisitMap)
 │  ├─ shade/               # client: ShadeProvider, LookButton, NailHand, LookSummary; server: HandArt, ShadePicker, ShapePicker, FinishPicker (T2.6)
 │  ├─ three/               # PolishBottleScene, PolishBottleModel (procedural model)
-│  ├─ icons/               # Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square (T3.3); Arrow, Close, Chevron (T3.3b); Icon.tsx base, nail-shapes.ts, registry.ts (styleguide and tests only); no index barrel
+│  ├─ icons/               # Lash, PolishBottle, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square (T3.3); Arrow, Close, Chevron (T3.3b); Icon.tsx base, nail-shapes.ts, registry.ts (styleguide and tests only); no index barrel
 │  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
-│  └─ ui/                  # Button, Container, ItalicText (heading with its one italic word, T2.1), Eyebrow, Tabs, Lightbox, PriceRow, Accordion, Swatch, MarbleBg
+│  └─ ui/                  # Button, Container, ItalicText (heading with its one italic word, T2.1), Eyebrow, Tabs, Lightbox, PriceRow, Swatch, Photo (AVIF/WebP <picture>)
 ├─ content/
 │  ├─ studio.ts            # name, address, phone, hours, time zone (Europe/Dublin), portfolio link (no geo: the address is fictional)
 │  ├─ prices.ts            # price list by category, with durations (PRD §2.1)
@@ -65,6 +65,7 @@ nails-studio/
 │  └─ copy.ts              # all other English copy from design-brief.md, verbatim
 ├─ lib/
 │  ├─ hours.ts             # isOpenNow(now), nextOpening(now), visitStatus(now) → { key, runtime } for fill(copy.visit.status[key], runtime); Europe/Dublin from an injected `now`, no bank holidays
+│  ├─ open-hours.ts        # the hours logic without content; the only part the VisitStatus island imports
 │  ├─ bundle.ts            # getDiscount(selection) → a discount (offer id, value from content/offers.ts) or a hint; never 0 %; `line` and `hint` are the unfilled `offerCopy` templates, the component fills them
 │  ├─ look.ts              # parseLook(search), serializeLook(look), lookLabels(look) (the runtime map for `shadeStudio.summary`)
 │  ├─ look-url.ts          # data-free core of look.ts: reads and writes a look against lists passed in, so client code does not pull in content/shades.ts (T2.6)
@@ -110,7 +111,7 @@ Everything is a Server Component by default. `"use client"` only for:
   - The page scroll lock is CSS on `html:has([data-lightbox][open])`. On open the island sets `data-gutter` on the dialog when the page's scrollbar takes space; CSS then keeps that strip reserved (`scrollbar-gutter: stable`) and paints it in the scrim's colour, because the dialog cannot cover it
   - `touch-action` is `pan-y pinch-zoom`, so a sideways swipe changes the photo; while `visualViewport.scale` is above 1.01 it is `auto`, so a zoomed photo pans in every direction and never swipes
   - It adds no history entry: Back does not close it (E13)
-- `VisitStatus` (Open now)
+- `VisitStatus` (Open now, T2.10) lives in `components/sections/`, imports only React and `lib/open-hours.ts` and receives both status lines of every day as rendered props
 - `ShadeProvider`, `LookButton` (one `aria-pressed` button, used by all three pickers), `NailHand` (a wrapper that sets `data-shape`, `data-finish` and the shade's CSS variables), `LookSummary`, all in `components/shade/`. They import only React, each other and `lib/look-url.ts`; ids, labels and shade values arrive as props. `HandArt`, `ShadePicker`, `ShapePicker`, `FinishPicker` and `components/ui/Swatch` are Server Components (PRD §10, 24 Dec, J3)
 - `PolishBottleScene`
 - `ScrollLottie`, `Reveal`, `DrawOnView`
@@ -187,7 +188,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - `--icon` is unitless (`[--icon:32]`); a unit breaks the `calc` and the icon loses its size.
 - Icons are imported by file path (no barrel), so a client component never pulls the whole set into its chunk. `components/icons/registry.ts` lists the set for `/styleguide` and tests only; it is never imported by a client component.
 - One subpath per `<path>`: with `pathLength="1"` the dash pattern restarts at every `M`, so several subpaths in one path would draw at once and the short ones would finish early. The per-path stagger gives the pen order.
-- Motion notes for T4.1: the hidden state is `stroke-dasharray: 1 2; stroke-dashoffset: 1.001` (with `1`/`1` round caps leave dots), applied only by the class `DrawOnView` adds after hydration and only under `prefers-reduced-motion: no-preference`, never keyed on `data-animated` (it is in the static HTML, so no-JS visitors would see empty icons); transforms inside the SVG are in viewBox units (a 3 px lift at 24 px is 6 units); the Lash blink stops at about `scaleY(0.15)`, not 0, so the lid line never vanishes. Lash, Wax and Hand are used at 32 px and up only (Hand's nails touch below 32 px); Sparkle beside "Your look" is 24 px. The PolishBottle tilt is at most 8° (10° ceiling), so the upright drop stays clear of the body at 24 px. `DrawOnView` removes its draw class once the draw-on ends, so the final frame is the rest render.
+- Motion notes for T4.1: the hidden state is `stroke-dasharray: 1 2; stroke-dashoffset: 1.001` (with `1`/`1` round caps leave dots), applied only by the class `DrawOnView` adds after hydration and only under `prefers-reduced-motion: no-preference`, never keyed on `data-animated` (it is in the static HTML, so no-JS visitors would see empty icons); transforms inside the SVG are in viewBox units (a 3 px lift at 24 px is 6 units); the Lash blink stops at about `scaleY(0.15)`, not 0, so the lid line never vanishes. Lash and Wax are used at 32 px and up only; Sparkle beside "Your look" is 24 px. The PolishBottle tilt is at most 8° (10° ceiling), so the upright drop stays clear of the body at 24 px. `DrawOnView` removes its draw class once the draw-on ends, so the final frame is the rest render.
 - A T1.4 test guards that no `"use client"` file imports `components/icons/registry.ts` (it would add the whole set, about 2.7 KB gzip). It follows imports transitively, and type-only imports, `import()` and `require()` count too.
 - Draw on entry: `pathLength="1"`, `stroke-dashoffset` from the hidden state above to 0 via the class that `DrawOnView` adds and removes when the draw ends.
 - Hover / focus / tap micro-motions in hand-written CSS keyed on `data-icon` / `data-part` and the interactive parent's `:hover` / `:focus-visible` / `:active` (the parent carries Tailwind `group`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only. No Tailwind classes inside `components/icons`: Tailwind does not scan it (§3), so they would generate no CSS.

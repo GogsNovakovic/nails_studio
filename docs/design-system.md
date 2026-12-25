@@ -15,7 +15,7 @@
 > v1.6 addendum (T1.5 review, Goran, PRD §10, 17 Dec): `html` carries `scroll-padding-top: calc(var(--header-h) + 8px)` and `scroll-padding-bottom: calc(var(--bottombar-h) + 8px)`, so a focus ring (5 px) is never drawn under the header or the bar, and sections use `scroll-margin-top: 8px`, so anchors still land at `--header-h` + 16 px (§5.1); outer margins respect the left and right safe-area insets through `--outer-margin`, `--outer-left` and `--outer-right` (§1.4, §5.1, §5.2). No colour, contrast or budget changes.
 > v1.5 addendum (Goran, PRD §10, 14 Dec, T3.3): §8.1 drops `vector-effect` from the icon attributes (the `--icon` size variable keeps the line at 1.25 px), Play and Pause have no micro-motion of their own, T3.3b adds Arrow, Close and Chevron.
 > 15 Dec addendum (Goran, PRD §10, T1.3 review): §3.3 French smile at 72% of nail length is measured from the cuticle.
-> 15 and 16 Dec addendum (Goran, PRD §10, T3.3 review): §8.1 every icon `<path>` is one continuous stroke and icons are balanced from 20 px; Hand, Lash and Wax are used at 32 px and up.
+> 15 and 16 Dec addendum (Goran, PRD §10, T3.3 review): §8.1 every icon `<path>` is one continuous stroke and icons are balanced from 20 px; Lash and Wax are used at 32 px and up.
 > v1.5 changelog (Goran, PRD §10, 13 Dec, point 1): the disabled split is named as three semantic roles, `--color-disabled-fg`, `--color-disabled-fg-outline` and `--color-disabled-border` (§1.3, §1.4, §7); no colour, contrast or budget changes; §7.12 focus rule and §1.4 role-reading rule corrected for the plum scope, font tokens in `@theme inline`, plum scope paints itself (PRD §10, 14 Dec).
 > v1.4 changelog (T0.5 picks, Goran, PRD §10, 12 Dec): the logo roles are the "Nails Studio" signature in Great Vibes ("Nails" magenta-600, "Studio" stone-500) and the badge with magenta-600 nails and brush and a cap-400 polish swoosh (§1.1); the allowed-magenta list gains the badge nails and brush, and the header allowance rows become the header wordmark with measured values (§2); the header shows the signature wordmark at every width, 219 × 46 from 1024 px and 129 × 27 below, with no mark, and the 768 px fit is re-checked (§7.16); the T0.5 constraints become measured facts plus render caps (§12). No total changes.
 > v1.3 changelog (from the T0.4 brief review, approved by Goran): one magenta-budget basis, the area above the bottom bar on phones, with the 375 px numbers restated (§2); P2 no magenta button in the Offers band, no magenta Call in Visit below 768 px, compact icon-free Call on the mobile 404 (§2, §12); P3 the Lottie holds at most 700 px² of magenta at any scroll position below 768 px (§12); P4 the Lottie layer is clipped out of the plum section, so no magenta is drawn on plum (§2, §8.3).
@@ -93,6 +93,7 @@ Components use the semantic names, never the palette names. The lightbox swaps t
 | `--color-secondary-hover` | blush-100 | plum-800 | Hover fill of secondary buttons and of light, on-media and plum icon buttons (§7.2, §7.3, §7.5) |
 | `--color-secondary-pressed` | blush-300 | plum-700 | Pressed fill of secondary buttons (§7.2, §7.3); blush-300 on every light section, the blush-200 ones included (v1.7, option C) |
 | `--color-contour` | stone-500 | (not used) | Swatch contour ring (§3.4) |
+| `--color-map-minor` | stone-400 | (not used) | Minor streets on the Visit map, 1 px, decorative (brief §4.11) |
 | `--color-niche` | plum-800 | (not used) | Shade studio niche, the backdrop behind the bottle (§3.1) |
 | `--color-ledge` | plum-700 | (not used) | Shade studio ledge, the bottom 18% of the niche (§3.1) |
 | `--color-hairline` | blush-200 | plum-700 | Decorative rules on porcelain (on blush-200 use `--color-rule-strong`) |
@@ -166,6 +167,7 @@ T1.2 copies this into `app/globals.css`. Where each kind of token lives:
   --secondary-hover: var(--color-blush-100);
   --secondary-pressed: var(--color-blush-300);
   --contour: var(--color-stone-500);
+  --map-minor: var(--color-stone-400);
   --niche: var(--color-plum-800);
   --ledge: var(--color-plum-700);
   /* ...every semantic role from §1.3, light values */
@@ -737,7 +739,7 @@ Order (Goran, 11 Dec; PRD §6 item 4): **name · dot leader · minutes · price*
 | Part | Style | Colour |
 |---|---|---|
 | Name | Body (17 px desktop, 16 px mobile) | ink-900 |
-| Dot leader | 1.5 px dots on a 4 px pitch along the text baseline (radial-gradient background), fills the free space, `aria-hidden` | blush-300 (decorative) |
+| Dot leader | 2 px dots on a 4 px pitch along the text baseline (whole pixels, so every row draws the same; linear-gradient background), fills the free space, `aria-hidden` | blush-300 (decorative) |
 | Minutes | Meta style, right aligned in a fixed 64 px column | stone-500 (6.04:1) |
 | Price | Price style, right aligned, `min-width: 4ch`, tabular | ink-900 |
 | Range price | Range in Price style ("€1–5", built by the formatter), unit in Small stone-500 on the same baseline, 4 px apart | ink-900 range, stone-500 unit |
@@ -964,11 +966,11 @@ At 320 px the longest caption (G7) keeps to two lines in the viewer, where the t
 ### 8.1 Icon spec (from AGENTS.md, restated)
 
 - `viewBox="0 0 48 48"`, `fill="none"`, `stroke="currentColor"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, no `vector-effect`; the line stays 1.25 px at every size through the `--icon` size variable (`stroke-width` = 60 / `--icon`, Tech §5; Goran, 14 Dec).
-- Drawn by hand, every `<path>` one continuous stroke (one subpath), as few strokes as possible, optically balanced at 20, 24, 32 and 48 px (Hand, Lash and Wax are used at 32 px and up, Tech §5). Every icon takes `className` and `animated?: boolean`.
+- Drawn by hand, every `<path>` one continuous stroke (one subpath), as few strokes as possible, optically balanced at 20, 24, 32 and 48 px (Lash and Wax are used at 32 px and up, Tech §5). Every icon takes `className` and `animated?: boolean`.
 - Colour: `--color-fg` (ink-900; cream-100 in the lightbox), porcelain-50 inside a magenta button. Icons are never magenta on their own.
 - Draw-on: `pathLength="1"`, `stroke-dashoffset` from the hidden state (Tech §5) to 0, `--duration-draw`, `--ease-pen`, 80 ms stagger per path in document order.
 - Micro-motion on hover, focus-visible and tap: one meaningful motion per icon (lash blinks, bottle tilts and drips, brush strokes, clock hand moves, pin hops, phone rocks), `transform`, `opacity` or `stroke-dashoffset` only, at most 400 ms.
-- Set: Lash, PolishBottle, Hand, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines (Almond, Coffin, Square) for §7.9. Play and Pause have no micro-motion of their own (the swap and the pressed scale are the feedback). T3.3b adds Arrow, Close and Chevron.
+- Set: Lash, PolishBottle, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, plus the three nail outlines (Almond, Coffin, Square) for §7.9. Play and Pause have no micro-motion of their own (the swap and the pressed scale are the feedback). T3.3b adds Arrow, Close and Chevron.
 
 ### 8.2 Motion tokens
 

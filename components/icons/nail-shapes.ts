@@ -16,7 +16,6 @@
  * scales its stroke, so HandArt sets `vector-effect="non-scaling-stroke"` on its nail
  * paths. That is safe there because HandArt has no `pathLength` draw-on; the icons
  * themselves never use `vector-effect` (Tech §5).
- * The Hand icon bakes scaled copies of `almond`: regenerate them if it changes.
  *
  * Ids are `ShapeId` from `content/shades.ts`, so the shape buttons, the URL values and
  * the outlines share one list (PRD §10, 14 Dec, point 8; 16 Dec, point 4). Type-only

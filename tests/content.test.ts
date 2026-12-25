@@ -1505,6 +1505,8 @@ function asBrief(v: unknown): string | undefined {
     return text.replace(italic, `*${italic}*`);
   }
   if ("text" in o && "hiddenSuffix" in o) return o.text as string;
+  // A sentence with one linked word (`visit.mapCredit`).
+  if ("text" in o && "href" in o) return o.text as string;
   if ("label" in o && "section" in o) return o.label as string;
   return Object.values(o).map(asBrief).join(" · ");
 }
@@ -1589,6 +1591,11 @@ const JUDGED: Record<string, { brief: string; content: string }> = {
     brief:
       "Monday · Tuesday · Wednesday · Thursday · Friday · Saturday (Sunday never opens)",
     content: "Monday · Tuesday · Wednesday · Thursday · Friday · Saturday",
+  },
+  "visit.mapCredit": {
+    brief:
+      'Map data © OpenStreetMap contributors. ("OpenStreetMap" links to https://www.openstreetmap.org/copyright)',
+    content: "Map data © OpenStreetMap contributors.",
   },
   "footer.portfolio": {
     brief: "Goran's portfolio (`TODO(link)`)",

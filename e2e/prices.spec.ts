@@ -558,7 +558,7 @@ for (const viewport of VIEWPORTS) {
  * word, also on wrapped names; leader and price sit on the name's last line,
  * on one baseline. Measured on every row at five widths, with and without
  * JavaScript. Tolerances: the first dot within 0 to 8 px of the last word
- * (4 px padding + 1.25 px tile inset by design); a visible leader of at least
+ * (4 px margin + 1 px tile inset by design); a visible leader of at least
  * 16 px (DS minimum) less 0.5 px; at least 8 px (the grid gap) less 0.5 px
  * from the last dot to the next cell; baselines within 1.5 px; dots within
  * 1 px of the baseline.

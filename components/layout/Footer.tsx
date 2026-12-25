@@ -17,7 +17,7 @@ import { portfolioHref, telHref } from "@/lib/links";
  *   the portfolio link shows only once `portfolioHref()` is not null (D10).
  * - The fictional-brand note always renders (AGENTS hard rule 6).
  * - `{year}` is filled during the build, so it is fixed at build time.
- * - `data-marble`: hook for the marble watermark (T3.1 / T2.7, D9).
+ * - `data-marble`: the marble watermark, in `app/globals.css` (DS §6, D9).
  */
 
 const LINK =

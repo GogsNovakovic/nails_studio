@@ -262,7 +262,7 @@ export const copy = {
     note: "Booking is by phone only.",
     call: "Call to book",
     mapLabel:
-      "Stylised map of Balbriggan showing the coast, the harbour, the railway line and the Nails Studio pin.",
+      "Map of Balbriggan showing the coast, the harbour, the railway line and the Nails Studio pin.",
     mapNames: {
       town: "Balbriggan",
       sea: "Irish Sea",
@@ -271,6 +271,12 @@ export const copy = {
       studio: "Nails Studio",
     },
     mapCaption: "Map drawn for this concept. The address is fictional.",
+    /** Follows the caption; `link`, a word of `text`, links to `href`. */
+    mapCredit: {
+      text: "Map data © OpenStreetMap contributors.",
+      link: "OpenStreetMap",
+      href: "https://www.openstreetmap.org/copyright",
+    },
   },
 
   footer: {
