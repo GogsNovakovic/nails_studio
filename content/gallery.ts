@@ -117,3 +117,13 @@ export const gallery = [
     image: source("g8", "4:5"),
   },
 ] as const satisfies readonly GalleryImage[];
+
+/**
+ * The studio plate (brief §4.8, §6; T3.1, Z1): 4:5 from 768 px, the
+ * art-directed 3:2 `mobile` source below. Its caption and alt text are
+ * `studio.imageCaption` and `studio.imageAlt` in `content/copy.ts`.
+ */
+export const studioPlate = {
+  image: source("studio", "4:5"),
+  mobile: source("studio-mobile", "3:2", MOBILE_WIDTHS),
+} as const satisfies Pick<GalleryImage, "image" | "mobile">;

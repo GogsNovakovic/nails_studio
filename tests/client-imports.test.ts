@@ -436,6 +436,45 @@ describe("the four Shade studio islands import only React, each other and lib/lo
   });
 });
 
+describe("VisitStatus is the only Visit client island and reaches only lib/open-hours.ts (T2.10; Tech §2)", () => {
+  const ISLAND = "components/sections/VisitStatus.tsx";
+  const CORE = "lib/open-hours.ts";
+  const { clientFiles } = scan(REPO, ["tests/fixtures"]);
+
+  test("it is the only client file in components/sections", () => {
+    expect(
+      clientFiles.filter((f) => f.startsWith("components/sections/")),
+    ).toStrictEqual([ISLAND]);
+    for (const name of ["Studio", "Faq", "Reviews", "Visit", "VisitMap"]) {
+      expect(existsSync(join(REPO, `components/sections/${name}.tsx`))).toBe(
+        true,
+      );
+    }
+  });
+
+  test("it imports react and the data-free hours core: no content/, lib/hours or lib/fill", () => {
+    expect(reachable(REPO, ISLAND)).toStrictEqual([CORE]);
+    expect(parseSource(join(REPO, CORE)).specifiers).toStrictEqual([]);
+    const packages = parseSource(join(REPO, ISLAND)).specifiers.filter(
+      (spec) => resolveSpecifier(spec, join(REPO, ISLAND), REPO) === null,
+    );
+    expect([...new Set(packages)]).toStrictEqual(["react"]);
+  });
+
+  test("the reachability walk bites: the Visit server tree does reach the island, content and lib/hours", () => {
+    expect(reachable(REPO, "components/sections/Visit.tsx")).toEqual(
+      expect.arrayContaining([
+        ISLAND,
+        CORE,
+        "content/copy.ts",
+        "content/studio.ts",
+        "lib/fill.ts",
+        "lib/hours.ts",
+      ]),
+    );
+  });
+});
+
 describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
   const result = scan(FIXTURE);
 

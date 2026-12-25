@@ -7,7 +7,6 @@ import { Close } from "./Close";
 import { Coffin } from "./Coffin";
 import { Foot } from "./Foot";
 import { Gift } from "./Gift";
-import { Hand } from "./Hand";
 import { Heart } from "./Heart";
 import type { IconProps } from "./Icon";
 import { Lash } from "./Lash";
@@ -54,13 +53,6 @@ export const ICONS: readonly IconEntry[] = [
     Component: PolishBottle,
     parts: ["bottle", "drip"],
     maxPaths: 4,
-  },
-  {
-    label: "Hand",
-    name: "hand",
-    Component: Hand,
-    parts: ["fingers"],
-    maxPaths: 6,
   },
   {
     label: "Foot",

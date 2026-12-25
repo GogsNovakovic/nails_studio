@@ -306,8 +306,9 @@ At 1440 × 900 the stage, its caption and the shade card fit one screen together
 
 ### 4.8 The studio, 06
 
-**Desktop.** Marble watermark across the section (DS §6). Columns 1 to 5: Hand icon (32 px), heading block, three short paragraphs (Body, max 62ch), 24 px apart. Columns 7 to 12: one 4:5 plate, 588 × 735 px, top-aligned with the eyebrow, Caption under it. No CTA: this is the quiet page of the menu.
+**Desktop.** Marble watermark across the section (DS §6). Columns 1 to 5: heading block, three short paragraphs (Body, max 62ch), 24 px apart. Columns 7 to 12: one 4:5 plate, 588 × 735 px, top-aligned with the eyebrow, Caption under it. No CTA: this is the quiet page of the menu.
 **768 to 1023.** Text in columns 1 to 4, plate in 5 to 8 (4:5).
+No icon in this section (PRD §10, 25 Dec, J17).
 **Mobile.** Heading block beside the number column, then the plate at full width in a **3:2** crop (335 × 223 px, art-directed `<picture>`), then the paragraphs beside the number column.
 
 ### 4.9 FAQ and aftercare, 07 (F13.1, F13.2, DS §7.13)
@@ -324,7 +325,7 @@ At 1440 × 900 the stage, its caption and the shade card fit one screen together
 - columns 9 to 12: three short quotes stacked, each in Body with a 1 px blush-200 hairline on top, name in Title and service in Meta.
 No cards, no stars, no photos of people.
 **768 to 1023.** Featured quote full width, the three short quotes in a row of three below.
-**Mobile.** Heading block beside the number column, then the featured quote (H3 at 28 px) at the **full 335 px content width**, with its hanging mark. This is a deliberate exception to DS §5.2, which puts testimonials beside the number column: measured (Bodoni Moda 500, 28 px), the featured quote takes 6 lines at 295 px with "photo." alone on the last, and 5 lines at 335 px, so the full width keeps it a compact pull quote; `text-wrap: pretty` keeps the last word from standing alone.
+**Mobile.** Heading block beside the number column, then the featured quote (H3 at 28 px) at the **full 335 px content width**, with its quote mark above the text, so the text keeps its full width. This is a deliberate exception to DS §5.2, which puts testimonials beside the number column: measured (Bodoni Moda 500, 28 px), the featured quote takes 6 lines at 295 px with "photo." alone on the last, and 5 lines at 335 px, so the full width keeps it a compact pull quote; `text-wrap: pretty` keeps the last word from standing alone.
 Then the three short quotes in a **horizontal swipe row** beside the number column, no hairlines:
 - markup: a `<ul>` of three `<li>`, each holding a `<blockquote>` and its attribution, so screen readers announce "list, 3 items";
 - each quote `width: min(240px, 100% − 48px)`, 16 px apart, so the next quote peeks in at every width (at 320 px the row is 240 px wide and each quote 192 px);
@@ -337,7 +338,7 @@ Then the three short quotes in a **horizontal swipe row** beside the number colu
 **Desktop.** Columns 1 to 5: heading block; status label (DS §7.14, 24 px reserved); "Opening hours" label with the Clock icon and the hours as a small menu (day group · leader · hours, same leader as price rows, no price column); "Address" with the Pin icon; "Phone" with the Phone icon and the number as a magenta link; the note; standard primary "Call to book" with icon. Columns 7 to 12: the map plate, 1:1, 588 × 588 px, blush-100 fill, drawn in 1.25 px ink lines: coastline, harbour, railway line, the studio pin (the Pin icon, ink, it hops on hover). Map labels in Caption stone-500 on blush-100 (5.44:1). Caption under the plate.
 **768 to 1023.** Information in columns 1 to 4, map 1:1 in 5 to 8.
 **Mobile.** Information beside the number column; the phone number is the call action here (magenta link), with **no Call button** (DS §2, P2): the bottom bar Call sits 64 px below. Budget on the DS §2 basis (area above the bar, 226,125 px²): phone link 659 px² (555.7 coverage + 103.4 underline, Title 17 px measured), header wordmark ≤ 300 (measured 281), Lottie ≤ 700 = 1,659 px² = **0.73%**; a compact magenta Call would add 5,676 px² and reach 3.24%. Map plate full width (335 × 335) last.
-The map is an inline SVG, not a photo, and shows no street grid, so the fictional pin cannot point at a real building.
+The map is an inline SVG, not a photo, drawn from OpenStreetMap data: north up, true proportions, 900 × 900 m, with the coast, harbour and railway in ink 1.25 px, main streets in stone-500 1.25 px and minor streets in stone-400 1 px (12 of them on desktop, 6 on mobile). No street names, buildings or businesses. The address is fictional, so the pin stands on open ground near the harbour, never on a building (Goran, 24 Dec, J15). The credit `visit.mapCredit` follows the caption, with "OpenStreetMap" linked to its copyright page.
 
 ### 4.12 Footer (PRD §6 item 12)
 
@@ -693,9 +694,10 @@ Captions name what is shown (style, shape); they do not claim a client or a date
 | `visit.phoneLabel` | Phone |
 | `visit.note` | Booking is by phone only. |
 | `visit.call` | Call to book |
-| `visit.mapLabel` | Stylised map of Balbriggan showing the coast, the harbour, the railway line and the Nails Studio pin. |
+| `visit.mapLabel` | Map of Balbriggan showing the coast, the harbour, the railway line and the Nails Studio pin. |
 | `visit.mapNames` | Balbriggan · Irish Sea · Harbour · Railway · Nails Studio |
 | `visit.mapCaption` | Map drawn for this concept. The address is fictional. |
+| `visit.mapCredit` | Map data © OpenStreetMap contributors. ("OpenStreetMap" links to https://www.openstreetmap.org/copyright) |
 
 Status rules for `lib/hours.ts` (F6, Europe/Dublin): open from the opening time up to, but not including, the closing time; when closed, `{day}` is the weekday name of the next opening, always, exactly as in F6.2. The F6.4 test cases, with a Tuesday for the weekday times: Sunday 14:00 → "Closed · opens Monday 10:00"; Tuesday 09:59 → "Closed · opens Tuesday 10:00"; Tuesday 10:00 → "Open now · until 18:00"; Tuesday 17:59 → "Open now · until 18:00"; Tuesday 18:00 → "Closed · opens Wednesday 10:00"; Thursday 18:30 → "Open now · until 19:00". Also: Saturday 18:00 → "Closed · opens Monday 10:00".
 
@@ -797,7 +799,7 @@ Sources allowed: Goran's own, Unsplash or Pexels (licence allows commercial use)
 | The studio plate | 4:5 desktop, 3:2 mobile (art-directed) | 588 × 735 | 335 × 223 | Nail desk, no people: white desk, a pot of small white flowers, a cup of nail art brushes and files, a bottle of cuticle oil, blush chairs soft behind | `docs/ai-prompts.md` §D "The studio" (mood only) | Pexels 7755452 (T3.1, Z1, `image-credits.md`); new `studio.imageCaption` and `studio.imageAlt` approved by Goran, 22 Dec | `studio.imageAlt` |
 | Marble watermark | one non-repeating mask per surface (`mask-size: cover`), not a tile | ≤ 30 KB AVIF | same file | Greyscale vein mask, veins light, stone black, no alpha; a luminance mask, so every use sets `mask-mode: luminance` (DS §6, Z4) | `docs/ai-prompts.md` §D marble | Pexels 4709531 (T3.1, `image-credits.md`); stock, own or AI allowed | decorative, CSS only, no alt |
 | 3D fallback | 4:5 | 320 × 400 | 136 × 170 | The bottle in the niche, one per shade (DS §3.4) | `hero-desktop-poster.jpg` | Rendered from our own scene in T4.4 | `shadeStudio.bottleAlt` |
-| Visit map | 1:1 | 588 × 588 | 335 × 335 | Inline SVG drawing (§4.11) | none | Drawn by us | `visit.mapLabel` |
+| Visit map | 1:1 | 588 × 588 | 335 × 335 | Inline SVG drawing (§4.11) | none | Drawn by us from OpenStreetMap data (ODbL) | `visit.mapLabel` |
 | OG image (T5.2) | 1200 × 630 | n/a | n/a | Hero poster crop with the headline set in Bodoni | `hero-desktop-poster.jpg` | Built from our own AI poster | `meta.ogAlt` |
 | Case-study screenshots (T5.5) | 16:10 and 9:19.5 | 792 wide | 335 wide | Screenshots of the live site | n/a | Goran's own | written in T5.5 |
 
@@ -822,7 +824,7 @@ Motion is built last (Phase 4). Tokens from DS §8.2. Only `transform`, `opacity
 | Offers | Tick draws into the box; underline appears; numeral or hint rises and fades in; Gift icon draws on, and on hover or focus of the secondary Call its lid lifts 3 px and tilts 6° (`transform`). All of it is T4.1: T2.4 ships no motion (tick, underline and result switch instantly) and leaves the hooks `data-bundle`, `data-bundle-toggle`, the tick `<path data-part="tick" pathLength="1">` kept in the DOM, `data-bundle-underline`, `data-bundle-result` with `data-state` set to `discount` or `hint`, `data-offers-note`, `data-offers-call`; T4.1 never remounts nodes inside the live region (DS §7.11, PRD §10, 21 Dec, S14) | Toggle; in view; hover, focus-visible, tap | Tick 300 ms `--ease-pen`; result 600 ms `--ease-out`; draw 800 ms; lid `--duration-micro` 320 ms `--ease-out` | Tick and result appear instantly; Gift fully drawn, lid still; `aria-live` unchanged |
 | Gallery | Plates reveal; lightbox fades in; image cross-fades on next and previous; lightbox Close turns a quarter turn about its centre; previous and next Chevrons nudge 2 px in the direction they point | In view; open; arrow keys or swipe; Close and Chevrons on hover, focus-visible, tap | 600 ms reveal; 200 ms `--ease-in-out`; Close and Chevrons `--duration-micro` 320 ms `--ease-out`, `transform` only | No reveal; lightbox and image switch instantly; Close and Chevrons static, no turn or nudge |
 | Shade studio | Swatch: nail fill, brush mask and 3D colour start in the same frame (DS §3.3); shape outlines cross-fade; finish underline slides; cat-eye band follows the pointer; swatch lifts 2 px on hover; shape outline redraws tip first on hover; Sparkle icon by "Your look" draws on, then twinkles once each time the summary changes (scale 0.85 to 1 and a 15° turn, `transform` and `opacity`); 3D bottle (§7.3). The look-change motion is T4.1: T2.6 switches colour, shape, finish and underline instantly and leaves the hooks (DS §3.3, PRD §10, 24 Dec, J8); the 3D colour is T4.4 | Click or tap; pointer move; hover; in view; summary change | Fill 400 ms, mask 500 ms, lerp 400 ms (colour lands within 500 ms, F10.1); shape cross-fade 300 ms `--ease-in-out`; lift 200 ms; redraw 360 ms `--ease-pen`; Sparkle draw 800 ms, twinkle 320 ms `--ease-out` | Fill and 3D colour switch instantly, no mask; cat-eye band static at 40% from the tip; Sparkle fully drawn, no twinkle; static AVIF bottle (F10.5) |
-| The studio | Hand icon draws on; on hover or tap the fingers flex (the finger path rotates up to 6° about the knuckles, `transform`); text and plate reveal | In view; hover, tap (the icon is decorative and not focusable, so there is no focus trigger) | Draw 800 ms `--ease-pen`; flex 320 ms `--ease-out`; reveal 600 ms | Static, fully drawn, no flex |
+| The studio | Text and plate reveal | In view | Reveal 600 ms | Static |
 | FAQ | Plus turns into a cross | `<details>` toggle | 240 ms `--ease-out` | Instant |
 | Reviews | Quotes reveal; Heart icon draws on, then gives one small beat on hover | In view; hover | 600 ms; micro 320 ms | Static |
 | Visit | Clock, Pin and Phone draw on; clock hand moves on hover; pin hops on hover; status label fades into its reserved 24 px | In view; hover; client hydration | 800 ms; 320 ms; 200 ms opacity | Static; label appears without fade (no CLS either way, F6.3) |

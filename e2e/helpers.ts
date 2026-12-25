@@ -41,14 +41,14 @@ export const SPACING_TOLERANCE_PX = 1;
 
 /**
  * The dot leader (DS §7.7; `@utility leader` in `app/globals.css`): 4 px
- * tiles with a 1.5 px dot centred in each, so the first dot starts 1.25 px
- * into the content box and ends 2.75 px into it; at least 16 px long.
+ * tiles with a 2 px dot centred in each, so the first dot starts 1 px into
+ * the leader box and ends 3 px into it; at least 16 px long.
  */
 export const LEADER = {
   tile: 4,
-  dot: 1.5,
-  inset: (4 - 1.5) / 2,
-  firstDotEnd: (4 - 1.5) / 2 + 1.5,
+  dot: 2,
+  inset: 1,
+  firstDotEnd: 3,
   minLength: 16,
 } as const;
 
@@ -209,12 +209,14 @@ export async function axeScan(
  * - Gallery: the `Lightbox` `<dialog>`, in the static HTML (T2.5, Tech §2).
  * - Shade studio: the `LookButton`s, their `data-look-option` hook (T2.6,
  *   PRD §10, 24 Dec, J3).
+ * - Visit: the `VisitStatus` line, in the static HTML empty (T2.10, F6.3).
  */
 export const HYDRATION_PROBES = [
   '#prices [role="tab"]',
   "#offers [data-bundle-toggle]",
   "#gallery dialog[data-lightbox]",
   "#shade-studio [data-look-option]",
+  "#visit [data-visit-status]",
 ] as const;
 
 /**
@@ -247,7 +249,7 @@ export async function waitForHydration(
 /**
  * Opens `path` and waits until React has hydrated every client island
  * (`HYDRATION_PROBES`: the Prices tabs, the Offers toggles, the Gallery's
- * Lightbox and the Shade studio's buttons), the fonts are in and two frames have painted. See `waitForHydration` for the
+ * Lightbox, the Shade studio's buttons and the Visit status), the fonts are in and two frames have painted. See `waitForHydration` for the
  * `__react*` caveat.
  * A Services row clicked before hydration only scrolls (PRD §10, 21 Dec,
  * known limit), an Offers toggle clicked before hydration does nothing and a
@@ -274,6 +276,28 @@ export function tokenColour(page: Page, name: string): Promise<string> {
     probe.remove();
     return color;
   }, name);
+}
+
+/** Forced colours on a dark system theme, for `page.emulateMedia`. */
+export const FORCED_DARK = {
+  forcedColors: "active",
+  colorScheme: "dark",
+} as const;
+
+/** The computed `rgb()` of a CSS system colour, for example "CanvasText". */
+export function systemColour(page: Page, name: string): Promise<string> {
+  return page.evaluate((value) => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = value;
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, name);
+}
+
+/** The visitor's text size, as a percentage of the browser default. */
+export async function enlargeText(page: Page, percent: number): Promise<void> {
+  await page.addStyleTag({ content: `html { font-size: ${percent}% }` });
 }
 
 /** Resolves after `count` animation frames. */

@@ -48,10 +48,10 @@
 - [x] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images); decisions E1 to E13 (PRD §10, 23 Dec); `e2e/gallery.spec.ts` · *F5.1–F5.4*
 - [x] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet, no motion yet); plan J3 to J10 (PRD §10, 24 Dec), hand sketch approved by Goran before the build; F10.1 and F10.3 for the hand only; client JS cap 3.7 KB (PRD §10, 23 Dec, J2) · *F10.1–F10.4, F10.7–F10.9*
 - [x] **T2.6b** [DL → FE] Shade studio on light blush, the bottle's niche and ledge stay dark plum (PRD §10, 24 Dec, J12). DL first: roles for the section, gloss highlight and ring on light, the Call's colour within the magenta budget, contrast of every pair, the H2; DS and brief §4.7. The lightbox stays plum · *F10.* unchanged, N1*
-- [ ] **T2.7** [FE] The studio
-- [ ] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
-- [ ] **T2.9** [FE] Testimonials
-- [ ] **T2.10** [FE] Visit: hours, Open now, SVG map; client JS cap 1.5 KB (PRD §10, 23 Dec, J2) · *F6.1–F6.3*
+- [x] **T2.7** [FE] The studio
+- [x] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
+- [x] **T2.9** [FE] Testimonials
+- [x] **T2.10** [FE] Visit: hours, Open now, SVG map; client JS cap 1.5 KB (PRD §10, 23 Dec, J2) · *F6.1–F6.3*
 - [ ] **T2.11** [FE] 404, with the bottom bar below 768 px (D22) and the footer with the fictional-brand note (AGENTS rule 6); no route ships without the note (PRD §10, 17 Dec, R7), so the built-HTML checks for the note, `noindex` and `tel:` run over every `out/**/*.html` · *F9.1*
 - [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); fix the sideways page overflow with enlarged text on phones (Header, Services, Prices) and add a mobile-emulation lightbox test, QA (PRD §10, 23 Dec, J1); JS scrolling must apply `scroll-padding-top` (`--header-h` + 8 px) plus the 8 px `scroll-margin-top` itself; client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *F1.1, F1.2, F1.4*
 

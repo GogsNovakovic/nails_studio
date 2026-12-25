@@ -2,6 +2,7 @@ import { Chevron } from "@/components/icons/Chevron";
 import { Close } from "@/components/icons/Close";
 import { Container } from "@/components/ui/Container";
 import { Lightbox, type LightboxItem } from "@/components/ui/Lightbox";
+import { Photo, largestWebp } from "@/components/ui/Photo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { copy, sections } from "@/content/copy";
 import {
@@ -9,7 +10,6 @@ import {
   type GalleryId,
   type GalleryImage,
   type ImageRatio,
-  type ImageSource,
 } from "@/content/gallery";
 import { fill } from "@/lib/fill";
 
@@ -65,73 +65,6 @@ const LIGHTBOX_SIZES = {
   "3:2":
     "(width >= 64rem) min(calc(100vw - 328px), calc(150vh - 204px)), min(calc(100vw - 200px), calc(150vh - 154px))",
 } as const satisfies Record<ImageRatio, string>;
-
-/** URL of the widest WebP of a source. */
-function largestWebp(source: ImageSource): string {
-  const url = source.srcSet.webp
-    .split(", ")
-    .find((entry) => entry.endsWith(` ${source.width}w`))
-    ?.split(" ")[0];
-  if (url === undefined) throw new Error("Gallery: no file at source.width");
-  return url;
-}
-
-type PhotoProps = {
-  photo: GalleryImage;
-  /** `sizes` of the `-mobile` source. */
-  mobileSizes: string;
-  /** Goes before `sizes` when the photo has no `-mobile` source. */
-  narrowSizes: string;
-  sizes: string;
-  className: string;
-  draggable?: false;
-};
-
-/**
- * AVIF, then WebP; the art-directed `-mobile` files first, below 768 px.
- * `loading` comes before the sources, so no browser starts an eager fetch.
- */
-function Photo({
-  photo,
-  mobileSizes,
-  narrowSizes,
-  sizes,
-  className,
-  draggable,
-}: PhotoProps) {
-  const { image, mobile, alt } = photo;
-  const all = mobile === undefined ? `${narrowSizes}, ${sizes}` : sizes;
-  return (
-    <picture>
-      {mobile === undefined
-        ? null
-        : (["avif", "webp"] as const).map((format) => (
-            <source
-              key={format}
-              media={NARROW}
-              type={`image/${format}`}
-              srcSet={mobile.srcSet[format]}
-              sizes={mobileSizes}
-              width={mobile.width}
-              height={mobile.height}
-            />
-          ))}
-      <source type="image/avif" srcSet={image.srcSet.avif} sizes={all} />
-      <img
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        width={image.width}
-        height={image.height}
-        sizes={all}
-        srcSet={image.srcSet.webp}
-        src={largestWebp(image)}
-        draggable={draggable}
-        className={className}
-      />
-    </picture>
-  );
-}
 
 function Plate({ photo, index }: { photo: GalleryImage; index: number }) {
   const large = LARGE.has(photo.id);

@@ -22,7 +22,6 @@ import { shapes } from "@/content/shades";
 import { Arrow } from "@/components/icons/Arrow";
 import { Chevron } from "@/components/icons/Chevron";
 import { Close } from "@/components/icons/Close";
-import { Hand } from "@/components/icons/Hand";
 import type { IconProps } from "@/components/icons/Icon";
 import {
   NAIL_CUTICLE,
@@ -250,61 +249,6 @@ function points(d: string): [number, number][] {
   return out;
 }
 
-/**
- * Least-squares similarity fit B ≈ s·R·A + t (reflection allowed), as complex
- * numbers. Returns the largest point residual in viewBox units.
- */
-function similarityResidual(
-  A: [number, number][],
-  B: [number, number][],
-): number {
-  const n = A.length;
-  let best = Number.POSITIVE_INFINITY;
-  for (const reflect of [false, true]) {
-    const a = A.map(([x, y]) => [x, reflect ? -y : y] as const);
-    const ma = a.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
-    const mb = B.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
-    let re = 0;
-    let im = 0;
-    let den = 0;
-    for (let k = 0; k < n; k += 1) {
-      const x = [a[k][0] - ma[0], a[k][1] - ma[1]];
-      const y = [B[k][0] - mb[0], B[k][1] - mb[1]];
-      re += y[0] * x[0] + y[1] * x[1];
-      im += y[1] * x[0] - y[0] * x[1];
-      den += x[0] * x[0] + x[1] * x[1];
-    }
-    const c = [re / den, im / den];
-    let worst = 0;
-    for (let k = 0; k < n; k += 1) {
-      const x = [a[k][0] - ma[0], a[k][1] - ma[1]];
-      const z = [
-        c[0] * x[0] - c[1] * x[1] + mb[0],
-        c[1] * x[0] + c[0] * x[1] + mb[1],
-      ];
-      worst = Math.max(worst, Math.hypot(z[0] - B[k][0], z[1] - B[k][1]));
-    }
-    best = Math.min(best, worst);
-  }
-  return best;
-}
-
-/** Best fit of a closed outline `U` (points without the repeated start) to `P`, over every start point and direction. */
-function bestOutlineFit(U: [number, number][], P: [number, number][]) {
-  let best = Number.POSITIVE_INFINITY;
-  for (let shift = 0; shift < U.length; shift += 1) {
-    for (const dir of [1, -1]) {
-      const A: [number, number][] = [];
-      for (let k = 0; k <= U.length; k += 1) {
-        A.push(U[(((shift + dir * k) % U.length) + U.length) % U.length]);
-      }
-      if (A.length === P.length)
-        best = Math.min(best, similarityResidual(A, P));
-    }
-  }
-  return best;
-}
-
 /* ------------------------------------------------------------------------ */
 /* Source hygiene                                                            */
 /* ------------------------------------------------------------------------ */
@@ -367,11 +311,11 @@ const HYGIENE: [RegExp, string][] = [
 /* ------------------------------------------------------------------------ */
 
 describe("the set (AGENTS 'SVG icons', Tech §2)", () => {
-  test("AGENTS.md names 16 T3.3 icons and 3 T3.3b icons, 19 in all", () => {
+  test("AGENTS.md names 15 T3.3 icons and 3 T3.3b icons, 18 in all", () => {
     const { t33, t33b } = agentsSetParts();
-    expect(t33).toHaveLength(16);
+    expect(t33).toHaveLength(15);
     expect(t33b).toStrictEqual(["Arrow", "Close", "Chevron"]);
-    expect(agentsSet()).toHaveLength(19);
+    expect(agentsSet()).toHaveLength(18);
   });
 
   test("registry labels equal the AGENTS set, in order, with unique names", () => {
@@ -710,33 +654,6 @@ describe("nail outlines (DS §7.9, PRD §10 14 and 16 Dec)", () => {
       /\} as const satisfies Record<ShapeId, string>;/,
     );
   });
-});
-
-describe("Hand nails are scaled, rotated copies of NAIL_SHAPES.almond", () => {
-  const svg = svgOf(render(Hand, {}));
-  const fingers = groupsOf(svg).find(
-    (g) => g.attrs["data-part"] === "fingers",
-  )!;
-  const nailFingers = fingers.kids
-    .filter((k) => k.tag === "path")
-    .filter((p) => points(p.attrs.d).length > 10);
-  const almond = points(NAIL_SHAPES.almond);
-  const outline = almond.slice(0, -1);
-
-  test("three fingers carry a nail", () => {
-    expect(almond[0]).toStrictEqual(almond[almond.length - 1]);
-    expect(nailFingers).toHaveLength(3);
-  });
-
-  test.each([0, 1, 2])(
-    "finger %i: the nail (after the finger edge) fits almond with residual < 0.01",
-    (i) => {
-      // Finger path: M (finger root) L (nail side wall) … nail … back to the side wall.
-      const nail = points(nailFingers[i].attrs.d).slice(1);
-      expect(nail).toHaveLength(almond.length);
-      expect(bestOutlineFit(outline, nail)).toBeLessThan(0.01);
-    },
-  );
 });
 
 describe("source hygiene (Tech §5, AGENTS 'SVG icons')", () => {
