@@ -46,6 +46,7 @@ pnpm test         # Vitest (lib/, tests/), from T1.4
 pnpm format       # Prettier, write
 pnpm format:check # Prettier, check only
 pnpm images       # optimise images from assets-src/
+pnpm og           # regenerate public/og.jpg (share image)
 pnpm lottie       # regenerate public/lottie/polish-trail.json
 pnpm video        # encode hero video
 ```

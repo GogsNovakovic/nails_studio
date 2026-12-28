@@ -20,8 +20,8 @@ import { sectionHref, telHref } from "@/lib/links";
  * there is no video and no button (nothing moves, so nothing to pause).
  *
  * Two layouts, one DOM:
- * - Desktop (1024 px and up, landscape): the poster fills the hero, height
- *   max(100svh - header, 640px); the text sits on it in columns 7 to 12 with
+ * - Desktop (1024 px and up, landscape): the poster fills the hero, height at
+ *   least max(100svh - header, 640px), more with enlarged text; the text sits on it in columns 7 to 12 with
  *   its top at 16% of the hero height, all ink (safe box, DS §9).
  * - Below 1024 px or in portrait: the poster on top (16:9 from 768 px, the
  *   clamp box below), and a porcelain menu card overlapping it.
@@ -112,7 +112,7 @@ export function Hero() {
     <section
       data-hero=""
       aria-labelledby="hero-title"
-      className="relative scroll-mt-2 text-fg lg:landscape:h-[max(calc(100svh_-_var(--header-h)),640px)]"
+      className="relative scroll-mt-2 text-fg lg:landscape:min-h-(--hero-h) lg:landscape:[--hero-h:max(calc(100svh_-_var(--header-h)),640px)]"
     >
       <div
         data-hero-media=""
@@ -158,10 +158,10 @@ export function Hero() {
 
       <div
         data-hero-copy=""
-        className="relative lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:top-[16%]"
+        className="relative lg:landscape:pt-[calc(var(--hero-h)*0.16)] lg:landscape:pb-section"
       >
         <Container className="grid grid-cols-4 gap-x-gutter md:grid-cols-8 lg:grid-cols-12">
-          <div className="col-span-full -mt-8 flex flex-col rounded-xs bg-page p-5 shadow-card md:col-span-6 md:col-start-3 md:-mt-16 md:p-8 lg:col-span-8 lg:col-start-5 lg:landscape:col-span-6 lg:landscape:col-start-7 lg:landscape:mt-0 lg:landscape:bg-transparent lg:landscape:p-0 lg:landscape:shadow-none">
+          <div className="col-span-full -mt-8 flex flex-col rounded-xs bg-page p-[20px] shadow-card md:col-span-6 md:col-start-3 md:-mt-16 md:p-8 lg:col-span-8 lg:col-start-5 lg:landscape:col-span-6 lg:landscape:col-start-7 lg:landscape:mt-0 lg:landscape:bg-transparent lg:landscape:p-0 lg:landscape:shadow-none">
             <h1
               id="hero-title"
               className="font-display text-display text-balance"
@@ -169,7 +169,10 @@ export function Hero() {
               {headline.lines.map((line, index) => (
                 <Fragment key={line}>
                   {index > 0 ? " " : null}
-                  <span className="block whitespace-nowrap">
+                  {/* One line each at normal text size: the 8 px pull lets a
+                      browser that sets them a little wider run into the
+                      padding or gutter. Enlarged text wraps (J1). */}
+                  <span className="-mr-2 block wrap-anywhere">
                     {index === italicLine ? (
                       <ItalicText text={line} italic={headline.italic} />
                     ) : (
@@ -186,13 +189,13 @@ export function Hero() {
 
             <div
               data-hero-cta=""
-              className="mt-4 flex flex-wrap items-center gap-x-6 max-md:order-1 md:mt-8 lg:landscape:h-12"
+              className="mt-4 flex flex-wrap items-center gap-x-6 max-md:order-1 md:mt-8 lg:landscape:min-h-12"
             >
               <ButtonLink
                 href={telHref()}
                 size="compact"
                 icon={<Phone className="hidden [--icon:20] md:block" />}
-                className={["md:h-12 md:px-6", ON_VIDEO_FOCUS].join(" ")}
+                className={["md:min-h-12 md:px-6", ON_VIDEO_FOCUS].join(" ")}
               >
                 {copy.hero.call}
               </ButtonLink>

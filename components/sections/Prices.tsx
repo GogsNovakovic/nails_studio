@@ -16,8 +16,8 @@ import { priceCategories } from "@/content/prices";
  * scroll (G1, K8). Header and bottom-bar "Prices" links never change the tab.
  *
  * Layout (brief §4.4):
- * - 1024 and up: heading block in columns 1 to 4, sticky at `--header-h` +
- *   32 px; tabs and panel in 5 to 12, the top edge of the tab buttons level
+ * - 1024 and up: heading block in columns 1 to 4, sticky at `--header-stick`
+ *   (the header's height while it sticks) + 32 px; tabs and panel in 5 to 12, the top edge of the tab buttons level
  *   with the top of the eyebrow line (L1).
  * - 768 to 1023: heading block on top, not sticky; tabs below, full width.
  * - Below 768: heading block beside the hanging number column; the tab row
@@ -46,7 +46,7 @@ export function Prices() {
             <span>{category.note}</span>
           </p>
         ) : null}
-        <ul role="list">
+        <ul role="list" className="@container">
           {category.items.map((item) => (
             <PriceRow key={item.id} item={item} />
           ))}
@@ -68,7 +68,7 @@ export function Prices() {
           eyebrow={prices.eyebrow}
           heading={prices.heading}
           intro={prices.intro}
-          className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-4"
+          className="lg:sticky lg:top-[calc(var(--header-stick)+2rem)] lg:col-span-4"
         />
         <div className="mt-12 lg:col-span-8 lg:mt-0">
           <Tabs

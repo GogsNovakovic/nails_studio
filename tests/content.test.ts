@@ -868,10 +868,10 @@ describe("F8.2: editing content/prices.ts (or offers.ts) updates every filled st
         const cells = topLevel(m[1]);
         expect(cells).toHaveLength(3);
         // name cell (text, then the aria-hidden empty leader as its last
-        // child; M1), minutes, price cell.
+        // child; M1), minutes, price cell. The leader may carry more classes.
         expect(cells[0][0]).toContain("leader-host");
         expect(cells[0][1]).toMatch(
-          /<span aria-hidden="true" class="leader"><\/span>$/,
+          /<span aria-hidden="true" class="leader(?: [^"]*)?"><\/span>$/,
         );
         return cells.map(([, inner]) => text(inner)).join(" | ");
       });

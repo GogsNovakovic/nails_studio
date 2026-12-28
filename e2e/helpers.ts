@@ -60,6 +60,18 @@ export const LEADER = {
 export const LANDING_OFFSET_PX = 16;
 export const LANDING_TOLERANCE_PX = 1;
 
+/**
+ * How far a section's top is from where its anchor should land: 16 px below
+ * the part of the header that covers the page (F1.1; DS §7.16). A header that
+ * scrolls away covers nothing.
+ */
+export function landingError(id: string): number {
+  const header = document.querySelector("header")!.getBoundingClientRect();
+  const { top } = document.getElementById(id)!.getBoundingClientRect();
+  // 16 is LANDING_OFFSET_PX; this function runs in the page.
+  return Math.abs(top - Math.max(0, header.bottom) - 16);
+}
+
 /** Waits for the web fonts, so geometry is measured on the final text. */
 export async function fontsReady(page: Page): Promise<void> {
   await page.evaluate(async () => {
@@ -200,9 +212,16 @@ export async function axeScan(
 }
 
 /**
+ * The header's island (`HeaderState`, T2.12) sets `data-scrolled` once it has
+ * hydrated. It is the only island on the 404.
+ */
+export const HEADER_PROBE = "header[data-header][data-scrolled]";
+
+/**
  * One selector per client island on the page (Tech §2), naming the
  * interactive elements React hydrates. Add a line here when a task adds an
  * island: `waitForHydration` then waits for it everywhere.
+ * - Header: `HEADER_PROBE` (T2.12).
  * - Prices: the `Tabs` buttons (T2.3).
  * - Offers: the `BundleCalculator` toggles, its `data-bundle-toggle` hook
  *   (T2.4, PRD §10, 21 Dec, S14).
@@ -212,6 +231,7 @@ export async function axeScan(
  * - Visit: the `VisitStatus` line, in the static HTML empty (T2.10, F6.3).
  */
 export const HYDRATION_PROBES = [
+  HEADER_PROBE,
   '#prices [role="tab"]',
   "#offers [data-bundle-toggle]",
   "#gallery dialog[data-lightbox]",
@@ -248,7 +268,7 @@ export async function waitForHydration(
 
 /**
  * Opens `path` and waits until React has hydrated every client island
- * (`HYDRATION_PROBES`: the Prices tabs, the Offers toggles, the Gallery's
+ * (`HYDRATION_PROBES`: the header, the Prices tabs, the Offers toggles, the Gallery's
  * Lightbox, the Shade studio's buttons and the Visit status), the fonts are in and two frames have painted. See `waitForHydration` for the
  * `__react*` caveat.
  * A Services row clicked before hydration only scrolls (PRD §10, 21 Dec,
@@ -256,9 +276,13 @@ export async function waitForHydration(
  * Gallery plate clicked before hydration opens the image file, a Shade studio button
  * clicked before hydration does nothing, so every behaviour test starts here.
  */
-export async function gotoHydrated(page: Page, path = "/"): Promise<void> {
+export async function gotoHydrated(
+  page: Page,
+  path = "/",
+  probes: readonly string[] = HYDRATION_PROBES,
+): Promise<void> {
   await page.goto(path);
-  await waitForHydration(page);
+  await waitForHydration(page, probes);
   await fontsReady(page);
   await nextFrames(page);
 }
@@ -295,9 +319,51 @@ export function systemColour(page: Page, name: string): Promise<string> {
   }, name);
 }
 
+/** A route that does not exist: the host answers with `out/404.html` (F9.1). */
+export const UNKNOWN_ROUTE = "/no-such-page/";
+
+/** Opens the 404 and waits for its one island. */
+export const gotoNotFound = (page: Page, path: string = UNKNOWN_ROUTE) =>
+  gotoHydrated(page, path, [HEADER_PROBE]);
+
 /** The visitor's text size, as a percentage of the browser default. */
 export async function enlargeText(page: Page, percent: number): Promise<void> {
   await page.addStyleTag({ content: `html { font-size: ${percent}% }` });
+}
+
+/** Visible elements past the right edge that no overflow-clipping ancestor contains. */
+export function overflowing(): {
+  docWidth: number;
+  viewport: number;
+  out: string[];
+} {
+  const vw = document.documentElement.clientWidth;
+  const clips = (el: Element) => {
+    const x = getComputedStyle(el).overflowX;
+    return x === "hidden" || x === "clip" || x === "auto" || x === "scroll";
+  };
+  const out: string[] = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || r.right <= vw + 0.5) continue;
+    let clipped = false;
+    for (
+      let p = el.parentElement;
+      p && p !== document.body;
+      p = p.parentElement
+    ) {
+      if (clips(p) && p.getBoundingClientRect().right <= vw + 0.5) {
+        clipped = true;
+        break;
+      }
+    }
+    if (!clipped) {
+      out.push(
+        `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)} right=${r.right}`,
+      );
+    }
+  }
+  return { docWidth: document.documentElement.scrollWidth, viewport: vw, out };
 }
 
 /** Resolves after `count` animation frames. */

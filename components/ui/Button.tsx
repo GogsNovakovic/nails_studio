@@ -13,6 +13,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
  *   The two looks sit in ranges that never overlap, so neither overrides the
  *   other.
  * - standard: 48 px tall, 24 px padding; compact: 44 px tall, 20 px padding.
+ *   A label with no room (enlarged text, J1) wraps and the button grows.
  * - icon: an optional 20 px icon left of the label, 8 px gap; pass it sized,
  *   for example `<Phone className="[--icon:20]" />`.
  *
@@ -31,11 +32,11 @@ type ButtonLinkProps = Omit<ComponentPropsWithoutRef<"a">, "className"> & {
 };
 
 const BASE =
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-xs text-button whitespace-nowrap active:scale-98";
+  "inline-flex shrink-0 items-center justify-center max-w-full gap-2 rounded-xs py-2 text-center text-button active:scale-98";
 
 const SIZES = {
-  standard: "h-12 px-6",
-  compact: "h-11 px-5",
+  standard: "min-h-12 px-6",
+  compact: "min-h-11 px-5",
 } as const;
 
 const VARIANTS = {

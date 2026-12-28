@@ -18,7 +18,9 @@
  * and the map), the fonts (the
  * italic Bodoni shares the roman's family and is not preloaded, V2), that
  * every class in the HTML has CSS behind it (Tailwind source scan) and the
- * copy hygiene of the rendered text.
+ * copy hygiene of the rendered text. Every page of the export has the note,
+ * `noindex` and a `tel:` link (R7); the 404 (F9.1) and the metadata, JSON-LD,
+ * robots, sitemap and share image (N4) are checked here too.
  * Copy, labels and the phone number come from `content/` and `lib/`, never typed.
  *
  * Missing or stale `out/`: the suite is skipped, and its title says why. CI
@@ -35,11 +37,12 @@ import { fileURLToPath } from "node:url";
 
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import sharp from "sharp";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { Gallery } from "@/components/sections/Gallery";
 import { Lightbox } from "@/components/ui/Lightbox";
-import { copy, sections } from "@/content/copy";
+import { copy, sections, type SectionId } from "@/content/copy";
 import {
   gallery,
   studioPlate,
@@ -56,10 +59,12 @@ import { fill, withDerivedIds } from "@/lib/fill";
 import { portfolioHref, sectionHref, telHref } from "@/lib/links";
 import { lookLabels } from "@/lib/look";
 import { formatPrice, formatPriceParts } from "@/lib/price";
-import { faqEntries, faqPageSchema } from "@/lib/schema";
+import { faqEntries, faqPageSchema, nailSalonSchema } from "@/lib/schema";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const INDEX = join(REPO, "out", "index.html");
+const OUT = join(REPO, "out");
+const INDEX = join(OUT, "index.html");
+const NOT_FOUND = join(OUT, "404.html");
 const REQUIRED = process.env.BUILT_HTML === "required";
 
 type LightboxProps = ComponentProps<typeof Lightbox>;
@@ -268,6 +273,31 @@ function ancestors(el: El): El[] {
   for (let p = el.parent; p !== null; p = p.parent) out.push(p);
   return out;
 }
+
+/** Every JSON-LD script of a document: its raw text and the parsed data. */
+function jsonLd(root: El) {
+  return elements(root)
+    .filter(
+      (el) => el.tag === "script" && el.attrs.type === "application/ld+json",
+    )
+    .map((el) => {
+      const [json] = el.kids;
+      const raw = json?.kind === "text" ? json.text : "";
+      return { raw, data: JSON.parse(raw) as Record<string, unknown> };
+    });
+}
+
+/** The contents of every <meta> with this name or property. */
+const metas = (root: El, key: string) =>
+  byTag(root, "meta")
+    .filter((el) => el.attrs.name === key || el.attrs.property === key)
+    .map((el) => el.attrs.content);
+
+/** The hrefs of every <link> with this rel. */
+const linkHrefs = (root: El, rel: string) =>
+  byTag(root, "link")
+    .filter((el) => el.attrs.rel === rel)
+    .map((el) => el.attrs.href);
 
 const inside = (el: El, container: El) => ancestors(el).includes(container);
 
@@ -1827,7 +1857,9 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(call.attrs["aria-labelledby"]).toBeUndefined();
       expect(call.attrs["aria-describedby"]).toBeUndefined();
       expect(byTag(call, "svg")).toStrictEqual([]);
-      expect(classes(call)).toEqual(expect.arrayContaining(["h-12", "px-6"]));
+      expect(classes(call)).toEqual(
+        expect.arrayContaining(["min-h-12", "px-6"]),
+      );
     });
 
     test("S2, S4: three type=button toggles, aria-pressed false, in a role=group labelled by offers.groupLabel, box and tick aria-hidden", () => {
@@ -2811,18 +2843,17 @@ describe.skipIf(SKIP)(TITLE, () => {
     });
 
     test("F13.2: one FAQPage JSON-LD, saying word for word what the page shows", () => {
-      const scripts = all.filter(
-        (el) => el.tag === "script" && el.attrs.type === "application/ld+json",
+      const faqPages = jsonLd(doc).filter(
+        ({ data }) => data["@type"] === "FAQPage",
       );
-      expect(scripts).toHaveLength(1);
-      const [json] = scripts[0].kids;
-      const raw = json.kind === "text" ? json.text : "";
+      expect(faqPages).toHaveLength(1);
+      const [{ raw, data }] = faqPages;
       expect(raw).not.toContain("<");
       const shown = byTag(byId("faq"), "details").map((details) => {
         const [summary, answer] = kidEls(details);
         return { question: textOf(summary), answer: textOf(answer) };
       });
-      expect(JSON.parse(raw)).toStrictEqual(faqPageSchema(shown));
+      expect(data).toStrictEqual(faqPageSchema(shown));
     });
 
     test("the FAQ phone line: the number alone is the tel: link", () => {
@@ -3085,18 +3116,20 @@ describe.skipIf(SKIP)(TITLE, () => {
   });
 
   describe("built CSS covers the markup (Tailwind source scan)", () => {
-    test("every class in the HTML has a rule in the linked stylesheets", () => {
+    test.each([
+      ["home", INDEX],
+      ["404", NOT_FOUND],
+    ])("%s: every class has a rule in the linked stylesheets", (_, file) => {
       // A class Tailwind did not extract (for example one written right
       // before a template `${…}`) ships in the HTML with no CSS behind it.
-      const sheets = all
-        .filter((el) => el.tag === "link" && el.attrs.rel === "stylesheet")
-        .map((el) => el.attrs.href);
+      const root = parseDocument(readFileSync(file, "utf8"));
+      const sheets = linkHrefs(root, "stylesheet");
       expect(sheets.length).toBeGreaterThan(0);
       const css = sheets
         .map((href) => readFileSync(join(REPO, "out", href), "utf8"))
         .join("\n");
       const classes = new Set(
-        elements(body).flatMap((el) =>
+        elements(byTag(root, "body")[0]).flatMap((el) =>
           (el.attrs.class ?? "").split(/\s+/).filter(Boolean),
         ),
       );
@@ -3114,6 +3147,203 @@ describe.skipIf(SKIP)(TITLE, () => {
         return false;
       };
       expect([...classes].filter((name) => !hasRule(name))).toStrictEqual([]);
+    });
+  });
+
+  describe("every page of the export (AGENTS hard rule 6; PRD §10, 17 Dec, R7)", () => {
+    const files = SKIP
+      ? []
+      : readdirSync(OUT, { recursive: true, encoding: "utf8" }).filter((name) =>
+          name.endsWith(".html"),
+        );
+
+    test("the scan finds the home page and the 404", () => {
+      expect(files).toEqual(expect.arrayContaining(["index.html", "404.html"]));
+    });
+
+    test.each(files)(
+      "%s: the concept note, noindex and a tel: link",
+      (file) => {
+        const root = parseDocument(readFileSync(join(OUT, file), "utf8"));
+        const footers = byTag(root, "footer");
+        expect(footers).toHaveLength(1);
+        expect(textOf(footers[0])).toContain(copy.footer.note);
+
+        // The 404 has two tags, because Next adds its own; none may allow it.
+        const robots = metas(root, "robots");
+        expect(robots.length).toBeGreaterThan(0);
+        for (const content of robots) {
+          expect(content.split(/\s*,\s*/)).toContain("noindex");
+        }
+
+        const tel = byTag(root, "a").filter((a) =>
+          a.attrs.href?.startsWith("tel:"),
+        );
+        expect(tel.length).toBeGreaterThan(0);
+        expect(new Set(tel.map((a) => a.attrs.href))).toStrictEqual(
+          new Set([telHref()]),
+        );
+
+        const text = textOf(root);
+        expect(text).not.toContain("\u2014");
+        expect(text).not.toContain("TODO(");
+      },
+    );
+  });
+
+  describe("T2.11: the 404 (F9.1; brief §4.14, §5.8; PRD §10, 17 Dec, D5, D22; 24 Dec, J16)", () => {
+    const { notFound } = copy;
+    let page: El;
+    let main: El;
+    const links = (root: El) =>
+      byTag(root, "a").map((a) => [textOf(a), a.attrs.href]);
+
+    beforeAll(() => {
+      page = parseDocument(readFileSync(NOT_FOUND, "utf8"));
+      main = byTag(page, "main")[0];
+    });
+
+    test("its own title; one h1 with its one <em>, the meta line and the body", () => {
+      expect(byTag(page, "title").map(textOf)).toStrictEqual([
+        copy.meta.title404,
+      ]);
+      const h1 = byTag(page, "h1");
+      expect(h1.map(textOf)).toStrictEqual([notFound.heading.text]);
+      expect(byTag(h1[0], "em").map(textOf)).toStrictEqual([
+        notFound.heading.italic,
+      ]);
+      expect(byTag(main, "p").map(textOf)).toStrictEqual([
+        notFound.meta,
+        notFound.body,
+      ]);
+    });
+
+    test("two links in main: home, then the Call; the bottle is decorative", () => {
+      expect(links(main)).toStrictEqual([
+        [notFound.home, "/"],
+        [notFound.call, telHref()],
+      ]);
+      const svgs = byTag(main, "svg");
+      expect(svgs.length).toBeGreaterThan(0);
+      for (const svg of svgs) expect(svg.attrs["aria-hidden"]).toBe("true");
+    });
+
+    test("the logo links home under its own name (J16)", () => {
+      const [logo] = byTag(byTag(page, "header")[0], "a");
+      expect(logo.attrs.href).toBe("/");
+      expect(byTag(logo, "img").map((img) => img.attrs.alt)).toStrictEqual([
+        copy.header.logoLabelAway,
+      ]);
+    });
+
+    test("header and bottom bar are there, and their section links lead to /#id", () => {
+      const nav = (label: string) =>
+        byTag(page, "nav").find((el) => el.attrs["aria-label"] === label)!;
+      const away = (item: { label: string; section: SectionId }) => [
+        item.label,
+        sectionHref(item.section, { onHome: false }),
+      ];
+      expect(links(nav(copy.header.navLabel))).toStrictEqual(
+        copy.header.nav.map(away),
+      );
+      const { call, prices, hours } = copy.bottomBar;
+      expect(links(nav(copy.bottomBar.label))).toStrictEqual([
+        [call.text + call.hiddenSuffix, telHref()],
+        away(prices),
+        away(hours),
+      ]);
+    });
+  });
+
+  describe("T5.2: metadata (N4; brief §5.8, §5.9; Tech §3)", () => {
+    let notFoundDoc: El;
+    /** The origin this export was built with (NEXT_PUBLIC_SITE_URL). */
+    let origin: string;
+
+    beforeAll(() => {
+      notFoundDoc = parseDocument(readFileSync(NOT_FOUND, "utf8"));
+      origin = new URL(linkHrefs(doc, "canonical")[0]).origin;
+    });
+
+    test("the canonical link and og:url are the home page's, and only there", () => {
+      expect(linkHrefs(doc, "canonical")).toStrictEqual([`${origin}/`]);
+      expect(metas(doc, "og:url")).toStrictEqual([`${origin}/`]);
+      expect(linkHrefs(notFoundDoc, "canonical")).toStrictEqual([]);
+      expect(metas(notFoundDoc, "og:url")).toStrictEqual([]);
+    });
+
+    test("title, description and share cards of both pages come from content", () => {
+      const { title, title404, description, ogAlt } = copy.meta;
+      for (const [root, name] of [
+        [doc, title],
+        [notFoundDoc, title404],
+      ] as const) {
+        expect(byTag(root, "title").map(textOf)).toStrictEqual([name]);
+        const image = `${origin}/og.jpg`;
+        for (const [key, value] of Object.entries({
+          description,
+          "og:title": name,
+          "og:description": description,
+          "og:site_name": studio.name,
+          "og:locale": "en_IE",
+          "og:type": "website",
+          "og:image": image,
+          "og:image:width": "1200",
+          "og:image:height": "630",
+          "og:image:alt": ogAlt,
+          "twitter:card": "summary_large_image",
+          "twitter:title": name,
+          "twitter:description": description,
+          "twitter:image": image,
+          "twitter:image:alt": ogAlt,
+        })) {
+          expect(metas(root, key), `${name}: ${key}`).toStrictEqual([value]);
+        }
+      }
+    });
+
+    test("og.jpg is a 1200 × 630 JPEG under 300 KB", async () => {
+      const file = join(OUT, "og.jpg");
+      expect(await sharp(file).metadata()).toMatchObject({
+        format: "jpeg",
+        width: 1200,
+        height: 630,
+      });
+      expect(statSync(file).size).toBeLessThan(300_000);
+    });
+
+    test("one NailSalon JSON-LD, on the home page only: equal to content, no postal code, geo point or rating", () => {
+      const ofType = (root: El) =>
+        jsonLd(root).filter(({ data }) => data["@type"] === "NailSalon");
+      expect(jsonLd(notFoundDoc)).toStrictEqual([]);
+      const found = ofType(doc);
+      expect(found).toHaveLength(1);
+      const [{ raw, data }] = found;
+      expect(raw).not.toContain("<");
+      expect(data).toStrictEqual({
+        ...nailSalonSchema(),
+        url: `${origin}/`,
+        image: `${origin}/og.jpg`,
+      });
+      // At any depth, whatever lib/schema.ts says.
+      expect(raw).not.toMatch(/"(?:postalCode|geo|aggregateRating|review)"/i);
+    });
+
+    test("J18: robots.txt lets crawlers in, so they can read noindex and the share card, and names no sitemap; the sitemap lists the home page only", () => {
+      const lines = readFileSync(join(OUT, "robots.txt"), "utf8")
+        .split("\n")
+        .filter(Boolean);
+      expect(lines).toStrictEqual(["User-Agent: *", "Allow: /"]);
+      const sitemap = readFileSync(join(OUT, "sitemap.xml"), "utf8");
+      expect(
+        [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]),
+      ).toStrictEqual([`${origin}/`]);
+    });
+
+    test("the favicon is the logo mark, with an .ico fallback, and both files ship", () => {
+      const paths = linkHrefs(doc, "icon").map((href) => href.split("?")[0]);
+      expect(paths).toStrictEqual(["/favicon.ico", "/brand/logo-mark.svg"]);
+      for (const path of paths) expect(existsSync(join(OUT, path))).toBe(true);
     });
   });
 

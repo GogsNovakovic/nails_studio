@@ -1939,6 +1939,8 @@ test.describe("the checks can fail", () => {
       "already at normal text",
     ).toEqual([expect.stringMatching(/^image and text: /)]);
     await old.evaluate((el) => (el as unknown as Element).remove());
+    // Its longest word fits at 320 px, so this half needs a narrower screen.
+    await page.setViewportSize({ width: 260, height: 256 });
     await page.addStyleTag({ content: LARGE_SPACED_CSS });
     expect(overlaps(await page.evaluate(readViewer))).toEqual([]);
     expect((await page.evaluate(readReach)).cut).toBeLessThanOrEqual(1);

@@ -187,7 +187,7 @@ export function Tabs({ label, idPrefix, items, linkAttribute }: TabsProps) {
           tabIndex={0}
           data-tab-panel=""
           className={[
-            "mt-4 rounded-xs max-md:ml-10",
+            "mt-4 rounded-xs max-md:ml-(--hang)",
             item.id === selected ? "" : "hidden noscript:block",
             index === 0 ? "noscript:mt-0" : "noscript:mt-12",
           ]

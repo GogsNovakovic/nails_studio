@@ -6,7 +6,9 @@ import {
   fontsReady,
   gotoHydrated,
   landed,
+  gotoNotFound,
   nextFrames,
+  overflowing,
   pricesState,
   toTop,
 } from "./helpers";
@@ -153,6 +155,27 @@ for (const viewport of VIEWPORTS) {
       await keyboardPass(page, viewport.width < 768);
     });
 
+    test("the 404: Tab and Shift+Tab reach every control, visibly, in order", async ({
+      page,
+    }) => {
+      await gotoNotFound(page);
+      const forward = await walk(page, "Tab");
+      const backward = await walk(page, "Shift+Tab");
+      expect(forward[0].isSkipLink).toBe(true);
+      expect(
+        [...forward, ...backward].filter((stop) => !stop.ringed || !stop.ok),
+      ).toEqual([]);
+      expect(backward.map((stop) => stop.desc)).toEqual(
+        forward.map((stop) => stop.desc).reverse(),
+      );
+      // Every link and button on show is a stop: none is skipped.
+      const shown = await page
+        .locator("a[href], button")
+        .filter({ visible: true })
+        .count();
+      expect(forward).toHaveLength(shown);
+    });
+
     test("the skip link moves the focus start into main", async ({ page }) => {
       await gotoHydrated(page);
       await page.keyboard.press("Tab");
@@ -249,37 +272,6 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-/** Visible elements past the right edge that no overflow-clipping ancestor contains. */
-function overflowing(): { docWidth: number; viewport: number; out: string[] } {
-  const vw = document.documentElement.clientWidth;
-  const clips = (el: Element) => {
-    const x = getComputedStyle(el).overflowX;
-    return x === "hidden" || x === "clip" || x === "auto" || x === "scroll";
-  };
-  const out: string[] = [];
-  for (const el of document.body.querySelectorAll("*")) {
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0 || r.right <= vw + 0.5) continue;
-    let clipped = false;
-    for (
-      let p = el.parentElement;
-      p && p !== document.body;
-      p = p.parentElement
-    ) {
-      if (clips(p) && p.getBoundingClientRect().right <= vw + 0.5) {
-        clipped = true;
-        break;
-      }
-    }
-    if (!clipped) {
-      out.push(
-        `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)} right=${r.right}`,
-      );
-    }
-  }
-  return { docWidth: document.documentElement.scrollWidth, viewport: vw, out };
-}
-
 const OVERFLOW_WIDTHS = [320, 375, 768, 1024, 1440] as const;
 
 test.describe("N1: no horizontal scroll from 320 px up", () => {
@@ -301,6 +293,17 @@ test.describe("N1: no horizontal scroll from 320 px up", () => {
       }
     });
   }
+
+  test("the 404 at every width", async ({ page }) => {
+    await gotoNotFound(page);
+    for (const width of OVERFLOW_WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      await nextFrames(page);
+      const { docWidth, viewport, out } = await page.evaluate(overflowing);
+      expect(docWidth, `${width} px`).toBeLessThanOrEqual(viewport);
+      expect(out, `${width} px`).toEqual([]);
+    }
+  });
 
   test.describe("without JavaScript", () => {
     test.use({

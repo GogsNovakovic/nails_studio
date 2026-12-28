@@ -60,7 +60,7 @@ export function Reviews() {
             eyebrow={reviews.eyebrow}
             heading={reviews.heading}
           />
-          <p className="mt-4 text-caption text-fg-muted max-md:pl-10">
+          <p className="mt-4 text-caption text-fg-muted max-md:pl-(--hang)">
             {reviews.disclosure}
           </p>
         </div>
@@ -86,7 +86,7 @@ export function Reviews() {
           </figcaption>
         </figure>
 
-        <div className="mt-10 max-md:pl-10 lg:col-span-4 lg:col-start-9 lg:mt-16">
+        <div className="mt-10 max-md:pl-(--hang) lg:col-span-4 lg:col-start-9 lg:mt-16">
           <div
             role="region"
             aria-label={reviews.rowLabel}

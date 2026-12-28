@@ -107,7 +107,7 @@ export function ShadeStudio() {
             heading={shadeStudio.heading}
             className="lg:col-span-5"
           />
-          <div className="mt-6 max-md:pl-10 lg:col-span-5 lg:col-start-7 lg:mt-0">
+          <div className="mt-6 max-md:pl-(--hang) lg:col-span-5 lg:col-start-7 lg:mt-0">
             <p className="max-w-[46ch] text-lead text-pretty">
               {shadeStudio.intro}
             </p>
@@ -191,7 +191,7 @@ export function ShadeStudio() {
                 href={telHref()}
                 variant="responsive"
                 icon={<Phone className="[--icon:20]" />}
-                className="mt-6 max-md:h-auto max-md:min-h-12 max-md:w-full max-md:py-2 max-md:text-center max-md:whitespace-normal"
+                className="mt-6 max-md:w-full"
                 data-look-call=""
               >
                 {shadeStudio.call}

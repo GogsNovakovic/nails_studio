@@ -94,6 +94,8 @@ export const copy = {
 
   header: {
     logoLabel: "Nails Studio, back to top",
+    /** Every route but the home page, where the logo links to `/` (J16). */
+    logoLabelAway: "Nails Studio, home",
     navLabel: "Sections",
     nav: headerNav,
     call: callStudio,
