@@ -171,6 +171,15 @@ Decision J16. New files: `app/not-found.tsx`, `robots.ts`, `sitemap.ts`, `compon
 - The 404 has two `noindex` tags, because Next adds its own.
 - Magenta on the mobile 404: 2.66% on the first screen, at most 3.44% for a moment while scrolling, when the Call and the footer show together.
 
+### Batch D as delivered (T4.4, 28 Dec)
+
+- Sizes (gzip): first client JS 142,214 B (+696 B, cap 800); lazy 3D chunks about 194 KB (cap 250); ten AVIFs, one loads per shade shown. Lighthouse mobile 100/100/100 before the fix round, LCP 1.2 to 1.3 s, CLS 0.001.
+- Tests: 1,169 (135 of them on the built HTML), 388 e2e.
+- Rim against plum-800 (minimum 3:1), lowest over ten shades: 7.74 live, 6.81 in the AVIFs. Measured in gloss at rest.
+- **Headless Chromium has no graphics card, so it shows the static image.** For the canvas, launch with `--use-angle=metal` on a Mac or fake the GPU name as `e2e/bottle.spec.ts` does.
+- After a change to the scene: `pnpm build`, `pnpm bottle`, `pnpm build`. The script fails if a rim drops under 3:1.
+- For T5.3: Safari, Firefox and real phones; a real move between 1x and 2x screens. Dragging only is an accepted exception (J19).
+
 ## 17. Tools, worktrees and checks
 
 **Harness quirks:** agents with `isolation: worktree` get their own worktree from `origin/main` and **can write only inside it**. For work on a branch, tell the builder to `cp` the branch's files from the main tree first, edit there, never run git; then diff, copy the files back, run the gates and commit. Its copies of `docs/` go stale: never copy them back. **`pnpm exec` or any `pnpm <script>` in a worktree without `node_modules` silently installs one.** **Never symlink `node_modules`** (Turbopack `next build` fails and pnpm re-links the main tree); use `cp -cR /Users/gogs/Developer/nails_studio/node_modules <worktree>/node_modules`. A plan-only run leaves the worktree unchanged, so the harness deletes it when the agent stops. Checkers that build use their own scratch copy; only QA works in the main tree and writes only `e2e/` and `tests/`. Everyone stops only the servers they started, by PID. Agent definitions are cached per session: after editing `.claude/agents/*.md` reload the window and check the model ID a subagent reports (`claude-opus-5-6`). The 5-hour usage limit can stop agents mid-run; resume them with SendMessage.

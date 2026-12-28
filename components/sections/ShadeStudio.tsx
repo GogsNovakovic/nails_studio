@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 import { Phone } from "@/components/icons/Phone";
 import { Sparkle } from "@/components/icons/Sparkle";
+import { BottleStage } from "@/components/three/BottleStage";
 import { FinishPicker } from "@/components/shade/FinishPicker";
 import { HandArt } from "@/components/shade/HandArt";
 import { LookSummary } from "@/components/shade/LookSummary";
@@ -29,23 +30,25 @@ import { LOOK_KEYS, type LookKey } from "@/lib/look-url";
 
 /**
  * Shade studio, 05 (PRD §6 item 7; F10.1 to F10.4, F10.7 to F10.9; brief §4.7,
- * §5.4, §5.8; DS §3, §7.8 to §7.10; Tech §6; PRD §10, 24 Dec, J3 to J14).
+ * §5.4, §5.8; DS §3, §7.8 to §7.10; Tech §6; PRD §10, 24 Dec, J3 to J14;
+ * 28 Dec, J19).
  *
- * A Server Component around four small islands: `ShadeProvider` holds the
- * look, `LookButton`, `NailHand` and `LookSummary` read it. All markup is
- * rendered here, and every id, label and shade value goes down as a prop, so
- * no `content/` module enters client JS (J3).
+ * A Server Component around five small islands: `ShadeProvider` holds the
+ * look, `LookButton`, `NailHand`, `LookSummary` and `BottleStage` read it. All
+ * markup is rendered here, and every id, label and shade value goes down as a
+ * prop, so no `content/` module enters the page's first client JS (J3).
  *
  * A light `bg-band` section: only the bottle's niche and ledge are plum (J12).
  *
  * Layout:
  * - Heading row as in the Gallery: from 1024 px the intro sits in columns 7 to
  *   11 on the H2's last baseline.
- * - Stage: the hand and the empty bottle niche (4:5, the ledge its bottom
- *   18%), `aria-hidden`; T4.4 puts the canvas in the niche and keeps it as the
- *   loading placeholder (J6). 220 px tall below 768 px, 320 px below 1024 px,
- *   then as tall as the niche in columns 9 to 12. From 768 px the drag hint's
- *   line is reserved under the niche; its text waits for a live canvas.
+ * - Stage: the hand and the bottle's niche (4:5, the ledge its bottom 18%).
+ *   The niche is plain CSS here; `BottleStage` puts the 3D bottle or its image
+ *   over it (T4.4, J6). 220 px tall below 768 px, 320 px below 1024 px, then
+ *   as tall as the niche in columns 9 to 12. The drag hint shows only with a
+ *   live canvas and moves nothing: from 768 px its line is reserved under the
+ *   niche, below that it stands in the free 50 px above it (J19).
  * - Console: shade card, Shape and Finish. Without JS it is hidden and takes
  *   no space (J9); the default hand, the summary, the Call and the note stay.
  * - The Call spans the width below 768 px and is the secondary button there,
@@ -54,8 +57,8 @@ import { LOOK_KEYS, type LookKey } from "@/lib/look-url";
  * - Summary: only its rule keeps to columns 1 to 7, because at 1024 px the
  *   widest look is a hair wider than they are.
  *
- * T4.1 and T4.4 hooks: `data-bottle-niche`, `data-drag-hint`, `data-look-call`
- * and those listed in the shade components.
+ * Hooks: `data-bottle-niche`, `data-drag-hint`, `data-look-call` and those
+ * listed in the shade components.
  */
 
 const SECTION = sections.find((section) => section.id === "shade-studio")!;
@@ -128,24 +131,22 @@ export function ShadeStudio() {
               ].join(" ")}
             >
               <HandArt idPrefix={SECTION.id} className="lg:col-span-7" />
-              <div
-                aria-hidden="true"
-                data-bottle-niche=""
+              <BottleStage
+                alt={shadeStudio.bottleAlt}
+                hint={shadeStudio.dragHint}
                 className={[
-                  "relative aspect-4/5 w-full self-end overflow-hidden rounded-xs bg-niche",
+                  "relative col-start-2 row-start-1 aspect-4/5 w-full self-end overflow-hidden rounded-xs bg-niche",
+                  "lg:col-span-4 lg:col-start-9 lg:max-w-[320px] lg:justify-self-end",
+                ].join(" ")}
+                hintClassName={[
+                  "col-start-2 w-full text-caption text-fg-muted",
+                  "max-md:row-start-1 max-md:mb-[178px] max-md:max-w-28 max-md:self-end max-md:text-balance",
+                  "md:mt-2 md:h-[1lh]",
                   "lg:col-span-4 lg:col-start-9 lg:max-w-[320px] lg:justify-self-end",
                 ].join(" ")}
               >
                 <div className="absolute inset-x-0 bottom-0 h-[18%] bg-ledge" />
-              </div>
-              <div
-                aria-hidden="true"
-                data-drag-hint=""
-                className={[
-                  "mt-2 h-[1lh] w-full text-caption text-fg-muted max-md:hidden md:col-start-2",
-                  "lg:col-span-4 lg:col-start-9 lg:max-w-[320px] lg:justify-self-end",
-                ].join(" ")}
-              />
+              </BottleStage>
             </div>
 
             <div

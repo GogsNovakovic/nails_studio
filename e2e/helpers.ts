@@ -227,7 +227,8 @@ export const HEADER_PROBE = "header[data-header][data-scrolled]";
  *   (T2.4, PRD §10, 21 Dec, S14).
  * - Gallery: the `Lightbox` `<dialog>`, in the static HTML (T2.5, Tech §2).
  * - Shade studio: the `LookButton`s, their `data-look-option` hook (T2.6,
- *   PRD §10, 24 Dec, J3).
+ *   PRD §10, 24 Dec, J3), and the `BottleStage` niche, in the static HTML
+ *   empty (T4.4, Tech §6).
  * - Visit: the `VisitStatus` line, in the static HTML empty (T2.10, F6.3).
  */
 export const HYDRATION_PROBES = [
@@ -236,6 +237,7 @@ export const HYDRATION_PROBES = [
   "#offers [data-bundle-toggle]",
   "#gallery dialog[data-lightbox]",
   "#shade-studio [data-look-option]",
+  "#shade-studio [data-bottle-niche]",
   "#visit [data-visit-status]",
 ] as const;
 
@@ -269,7 +271,7 @@ export async function waitForHydration(
 /**
  * Opens `path` and waits until React has hydrated every client island
  * (`HYDRATION_PROBES`: the header, the Prices tabs, the Offers toggles, the Gallery's
- * Lightbox, the Shade studio's buttons and the Visit status), the fonts are in and two frames have painted. See `waitForHydration` for the
+ * Lightbox, the Shade studio's buttons and niche and the Visit status), the fonts are in and two frames have painted. See `waitForHydration` for the
  * `__react*` caveat.
  * A Services row clicked before hydration only scrolls (PRD §10, 21 Dec,
  * known limit), an Offers toggle clicked before hydration does nothing and a

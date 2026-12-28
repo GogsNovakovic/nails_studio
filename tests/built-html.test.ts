@@ -2650,9 +2650,16 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(refs.filter((id) => !ids.includes(id))).toStrictEqual([]);
     });
 
-    test("J6: the niche and the drag hint's line are aria-hidden and empty; the hint's text is not rendered", () => {
-      expect(one("data-bottle-niche").attrs["aria-hidden"]).toBe("true");
-      expect(textOf(one("data-bottle-niche"))).toBe("");
+    test("J6, J19: the static niche is empty: no image, canvas or text, only the ledge; the drag hint's line is aria-hidden and empty", () => {
+      const niche = one("data-bottle-niche");
+      // The bottle's image, with its alt, goes in here later (F10.5).
+      expect(niche.attrs["aria-hidden"]).toBeUndefined();
+      expect(textOf(niche)).toBe("");
+      expect(
+        elements(niche)
+          .filter((el) => el !== niche)
+          .map((el) => el.tag),
+      ).toStrictEqual(["div"]);
       expect(one("data-drag-hint").attrs["aria-hidden"]).toBe("true");
       expect(textOf(one("data-drag-hint"))).toBe("");
       expect(textOf(section)).not.toContain(text.dragHint);
@@ -2707,13 +2714,17 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(smooth[0][2]).toMatch(/-moz-osx-font-smoothing:\s*grayscale/);
     });
 
-    test("J3: no shade name, hex or section copy reaches a JS file; the island's chunk is among those searched", () => {
+    test("J3, F10.6: no shade name, hex or section copy, and no three, is in the JS the page loads first; the bottle's lazy chunk has them", () => {
       const dir = join(REPO, "out", "_next", "static", "chunks");
       const js = readdirSync(dir)
         .filter((f) => f.endsWith(".js"))
         .map((f) => [f, readFileSync(join(dir, f), "utf8")] as const);
+      // Named anywhere in the page: script tags, preloads and the RSC data.
+      const html = readFileSync(INDEX, "utf8");
+      const first = js.filter(([f]) => html.includes(f));
+      const later = js.filter(([f]) => !html.includes(f));
       expect(
-        js.filter(([, code]) => code.includes("data-look-option")).length,
+        first.filter(([, code]) => code.includes("data-look-option")).length,
       ).toBeGreaterThan(0);
       const needles = [
         ...shades.flatMap((s) => [s.id, s.hex, s.catEyeBand]),
@@ -2722,11 +2733,15 @@ describe.skipIf(SKIP)(TITLE, () => {
         text.intro,
         text.call,
         text.note,
+        "WebGLRenderer",
       ];
-      const found = js.flatMap(([f, code]) =>
+      const found = first.flatMap(([f, code]) =>
         needles.filter((n) => code.includes(n)).map((n) => `${f}: ${n}`),
       );
       expect(found).toStrictEqual([]);
+      const scene = later.filter(([, code]) => code.includes("WebGLRenderer"));
+      expect(scene).toHaveLength(1);
+      expect(scene[0][1]).toContain(shades[0].hex);
     });
   });
 

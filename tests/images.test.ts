@@ -23,6 +23,7 @@ import { describe, expect, test } from "vitest";
 
 import { copy } from "@/content/copy";
 import { gallery } from "@/content/gallery";
+import { shades } from "@/content/shades";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(REPO, "public");
@@ -440,7 +441,7 @@ describe("content/gallery.ts files (F5.4; Tech §7; brief §6)", () => {
     expect(got).toStrictEqual(want);
   });
 
-  test("every file in public/images/ is a gallery file, a studio plate file or the marble mask (no orphans)", () => {
+  test("every file in public/images/ is a gallery file, a studio plate file, a bottle image or the marble mask (no orphans)", () => {
     const referenced = new Set(
       gallery.flatMap((g) =>
         sourcesOf(g).flatMap(([, s]) =>
@@ -453,10 +454,14 @@ describe("content/gallery.ts files (F5.4; Tech §7; brief §6)", () => {
       ),
     );
     const studio = /^studio(-mobile)?-\d+\.(avif|webp)$/;
+    // One per shade (`pnpm bottle`, F10.5).
+    const bottles = shades.map(({ id }) => `bottle-${id}-640.avif`);
+    expect(imageFiles).toEqual(expect.arrayContaining(bottles));
     const orphans = imageFiles.filter(
       (name) =>
         !referenced.has(name) &&
         !studio.test(name) &&
+        !bottles.includes(name) &&
         name !== "marble-mask.avif",
     );
     expect(orphans).toStrictEqual([]);
