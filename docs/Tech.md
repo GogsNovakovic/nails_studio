@@ -11,7 +11,7 @@
 | Styling | **Tailwind CSS 4.x**, tokens in `@theme` in `globals.css` | No `tailwind.config.js`, everything in CSS |
 | Fonts | `next/font` (self-hosted) | No layout shift, no runtime calls to Google |
 | Lottie | **`lottie-web` (light SVG player)**, dynamically imported | Small, `goToAndStop(frame)` for scroll-linked playback |
-| 3D | **`three` + `@react-three/fiber` + `@react-three/drei`**, Shade studio only, `next/dynamic` + `ssr: false`, mounted when the section is near the viewport | Real interactive 3D for the portfolio with no impact on LCP |
+| 3D | **`three` + `@react-three/fiber`**, Shade studio only, a plain `import()` in an effect, mounted when the section is near the viewport | Real interactive 3D for the portfolio with no impact on LCP |
 | Animation | CSS + `IntersectionObserver` + a small `useScrollProgress` hook | Minimal JS. Add `motion` only if something cannot be done cleanly in CSS (ask first) |
 | Icons | Custom inline SVG React components | No icon library, full control over animation |
 | Images | `sharp` script → AVIF + WebP at several widths, `<picture>` | `next/image` optimisation does not work with static export |
@@ -49,7 +49,7 @@ nails-studio/
 │  ├─ layout/              # Header, MobileActionBar, Footer (T1.5; each page composes them, the root layout keeps only html, body, fonts, metadata and the skip link)
 │  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Reviews, Visit (with VisitStatus and VisitMap)
 │  ├─ shade/               # client: ShadeProvider, LookButton, NailHand, LookSummary; server: HandArt, ShadePicker, ShapePicker, FinishPicker (T2.6)
-│  ├─ three/               # PolishBottleScene, PolishBottleModel (procedural model)
+│  ├─ three/               # BottleStage (small client island in the first JS), PolishBottleScene (lazy), PolishBottleModel, bottle-geometry.ts, bottle-materials.ts (T4.4)
 │  ├─ icons/               # Lash, PolishBottle, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square (T3.3); Arrow, Close, Chevron (T3.3b); Icon.tsx base, nail-shapes.ts, registry.ts (styleguide and tests only); no index barrel
 │  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
 │  └─ ui/                  # Button, Container, ItalicText (heading with its one italic word, T2.1), Eyebrow, Tabs, Lightbox, PriceRow, Swatch, Photo (AVIF/WebP <picture>)
@@ -84,6 +84,7 @@ nails-studio/
 ├─ assets-src/             # originals (gitignored): hero/, logo/, reference-only/ (NEVER publish)
 ├─ scripts/
 │  ├─ optimize-images.mjs
+│  ├─ render-bottle.mjs    # renders public/images/bottle-*-640.avif from the 3D scene
 │  ├─ build-lottie.mjs     # generates public/lottie/polish-trail.json
 │  └─ encode-video.sh      # seamless loop with crossfade + WebM/MP4
 ├─ docs/
@@ -114,7 +115,7 @@ Everything is a Server Component by default. `"use client"` only for:
   - It adds no history entry: Back does not close it (E13)
 - `VisitStatus` (Open now, T2.10) lives in `components/sections/`, imports only React and `lib/open-hours.ts` and receives both status lines of every day as rendered props
 - `ShadeProvider`, `LookButton` (one `aria-pressed` button, used by all three pickers), `NailHand` (a wrapper that sets `data-shape`, `data-finish` and the shade's CSS variables), `LookSummary`, all in `components/shade/`. They import only React, each other and `lib/look-url.ts`; ids, labels and shade values arrive as props. `HandArt`, `ShadePicker`, `ShapePicker`, `FinishPicker` and `components/ui/Swatch` are Server Components (PRD §10, 24 Dec, J3)
-- `PolishBottleScene`
+- `BottleStage` (`components/three/`, T4.4): decides between the 3D bottle and its static image and loads `PolishBottleScene` on demand; imports only React and `ShadeProvider`, copy arrives as props
 - `ScrollLottie`, `Reveal`, `DrawOnView`
 
 The FAQ accordion uses native `<details>` and stays a Server Component.
@@ -225,14 +226,14 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 10 shades inspired by the references: Blush nude, Magenta (brand), Cherry, Teal cat-eye, Midnight black, Chrome silver, Neon pink, Peach ombre, Lilac French, Sky French (sentence case, as in DS §3.2 and brief §5.4). Exact hex values in `docs/design-system.md` and `content/shades.ts`. The `Swatch` component is shared by Shade studio and `/styleguide`.
 
 ### Interactive 3D bottle
-- **Until T4.4** an empty niche and ledge in CSS (`aria-hidden`, final size) hold the bottle's place; T4.4 keeps them as the loading placeholder (J6). The bottle reads the ids from `ShadeProvider` outside `<Canvas>` and looks its materials up in `content/shades.ts` inside its own lazy chunk (J3).
-- **Model:** procedural, no external `.glb`. It **matches the hero video bottle**: square glass body with rounded vertical edges (`RoundedBox` or an extruded rounded rectangle), short threaded neck (stacked thin tori or a lathe profile), tall cylindrical blush-pink cap. Polish inside as a slightly smaller rounded box. Reference frames: `public/video/hero-desktop-poster.jpg`.
+- **Until T4.4** an empty niche and ledge in CSS (`aria-hidden`, final size) hold the bottle's place; T4.4 keeps them as the loading placeholder (J6). The bottle reads the ids from `ShadeProvider` outside the canvas and looks its materials up in `content/shades.ts` inside its own lazy chunk (J3).
+- **Model:** procedural, no external `.glb`. It **matches the hero video bottle**: square glass body with rounded vertical edges (lofted from rounded cross-sections in `bottle-geometry.ts`), short threaded neck (stacked thin tori or a lathe profile), tall cylindrical blush-pink cap, on and upright, with a thin part of the neck showing under it (J19). Polish inside as a slightly smaller rounded box. Reference frames: `public/video/hero-desktop-poster.jpg`.
 - **Materials:** glass `MeshPhysicalMaterial` (`transmission`, `thickness`, `ior ≈ 1.5`), polish with variable `color`, `metalness`, `roughness`, `clearcoat`. Chrome and cat-eye are presets in `content/shades.ts`.
-- **Interaction:** `OrbitControls` (no zoom, no pan, limited polar angle), gentle auto-rotate for **at most 5 s** after the canvas first comes into view, then it rests and moves only when dragged (N3: no motion over 5 s without a pause control). No auto-rotate with `prefers-reduced-motion` (the AVIF fallback is shown). A swatch click lerps the colour over 400 ms.
-- **Lighting:** small local HDR (≤ 300 KB) or `Lightformer` lights, no CDN.
+- **Interaction:** our own drag code, no drei: the bottle turns, the camera stays. No zoom, no pan; the mouse can also tip the bottle a little, touch turns it sideways only and a vertical swipe scrolls the page. Automatic turn: a quarter turn in 4.5 s (**at most 5 s**) after the canvas first comes into view; a drag ends it, and it never restarts in the same page view (N3). There is no keyboard or single-tap way to turn it (accepted exception, J19). A swatch click lerps the colour over 400 ms.
+- **Lighting:** light panels built in code, no HDR file, no CDN.
 - **Background:** the niche is dark plum, so the glass and polish read clearly; the section around it is light blush (DS §3.1).
-- **Performance:** `IntersectionObserver` mounts `<Canvas>` when the section is 200 px from the viewport and pauses rendering (`frameloop="demand"`) when off-screen; `dpr={[1, 1.75]}`. Target ≤ 250 KB gzip for the whole 3D chunk.
-- **Fallback:** ten pre-rendered AVIF images of the bottle, one per shade (gloss), for `prefers-reduced-motion`, low-end devices or no WebGL. Swatches switch between them. No CSS tinting, because it loses the rim light.
+- **Performance:** `IntersectionObserver` mounts the canvas (R3F's `createRoot` instead of `<Canvas>`, 58 KB gzip less) when the section is 200 px from the viewport and pauses rendering (`frameloop="demand"`) when off-screen; `dpr={[1, 1.75]}`. Target ≤ 250 KB gzip for the whole 3D chunk.
+- **Fallback:** ten pre-rendered AVIF images of the bottle, one per shade (gloss), for `prefers-reduced-motion`, low-end devices (`deviceMemory` ≤ 2 or save-data, J19), WebGL without graphics acceleration (J19) or no WebGL. Swatches switch between them. No CSS tinting, because it loses the rim light.
 - **Accessibility:** canvas is `aria-hidden`; all meaning is in the swatch buttons and `LookSummary`.
 
 ### Design system (`/styleguide`)
@@ -303,6 +304,7 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
     "format:check": "prettier --check .",
     "images": "node scripts/optimize-images.mjs",
     "og": "node scripts/build-og.mjs",
+    "bottle": "node scripts/render-bottle.mjs",
     "lottie": "node scripts/build-lottie.mjs",
     "video": "bash scripts/encode-video.sh"
   }

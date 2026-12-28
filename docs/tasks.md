@@ -68,7 +68,7 @@
 - [ ] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions; Shade studio look-change motion: 400 ms fill with the brush mask, shape crossfade, pointer-following cat-eye band, sliding finish underline, swatch lift, Sparkle twinkle (DS §3.3, brief §7.1; PRD §10, 24 Dec, J8), checked against the cap in the plan; client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *N3 (reduced motion)*
 - [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.5%, y 6.7 to 26.5% at the `50% 14%` crop, brief §4.2) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4); client JS cap 1.0 KB (PRD §10, 23 Dec, J2) · *F12.1–F12.3*
 - [ ] **T4.3** [MO] ScrollLottie; client JS cap 0.9 KB for the loader; propose the lazy Lottie budget once measured (PRD §10, 23 Dec, J2) · *F7.1–F7.4*
-- [ ] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback; takes over the T2.6 niche as its loading placeholder and adds the drag hint (PRD §10, 24 Dec, J6); client JS cap 0.8 KB for the loader (PRD §10, 23 Dec, J2) · *F10.1, F10.3, F10.5, F10.6, F10.10*
+- [x] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback; takes over the T2.6 niche as its loading placeholder and adds the drag hint (PRD §10, 24 Dec, J6); client JS cap 0.8 KB for the loader (PRD §10, 23 Dec, J2) · *F10.1, F10.3, F10.5, F10.6, F10.10*
 
 ## Phase 5: Styleguide, case study, SEO, verification
 

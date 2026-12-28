@@ -291,7 +291,7 @@ At 1440 × 900 the stage, its caption and the shade card fit one screen together
 
 **Mobile.** Every module spans the full 335 px (DS §5.2).
 1. Heading block beside the number column, 48 px to the stage.
-2. Stage row, 220 px tall: hand in the left 183 px, niche 136 × 170 px (4:5) on the right, bottom-aligned, 16 px apart. The hand is the same drawing turned fingers-up and cropped at the wrist on the stage's bottom edge (J7). The niche keeps its size at every width below 768 px and the hand's box takes the rest (128 px at 320, 575 px at 767), the hand centred in it at no more than the stage's height.
+2. Stage row, 220 px tall: hand in the left 183 px, niche 136 × 170 px (4:5) on the right, bottom-aligned, 16 px apart. The drag hint (Caption, stone-500, only with a live canvas) sits on two lines in the free 50 px above the niche, on its left edge, so nothing moves when it appears (J19). The hand is the same drawing turned fingers-up and cropped at the wrist on the stage's bottom edge (J7). The niche keeps its size at every width below 768 px and the hand's box takes the rest (128 px at 320, 575 px at 767), the hand centred in it at no more than the stage's height.
 3. Shade card, 16 px below: 5 × 2 cells of 67 × 114 px (DS §7.8), hex hidden. Panel height 16 + 114 + 8 + 114 + 16 = 268 px.
    At 375 × 667 the stage and the shade card take 220 + 16 + 268 = 504 px (504.4 measured) of the 547 px between header and bottom bar, so every swatch tap shows its result on screen.
 4. 32 px; Shape row (288 px, DS §7.9); 32 px; Finish row (291 px measured), each with its Meta label 16 px above. Below 360 px both rows use 16 px gaps instead of 24, so they fit the 280 px content width at 320 (272 and 268 px).

@@ -436,6 +436,69 @@ describe("the four Shade studio islands import only React, each other and lib/lo
   });
 });
 
+describe("BottleStage keeps three, content/ and the scene out of the first client JS (T4.4; F10.6; Tech §2, §6)", () => {
+  const STAGE = "components/three/BottleStage.tsx";
+  const SCENE = "components/three/PolishBottleScene.tsx";
+  const parse = (file: string) => {
+    const path = join(REPO, file);
+    return ts.createSourceFile(
+      path,
+      readFileSync(path, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    );
+  };
+  /** Specifiers that end up in the same chunk: no `import type`, no `import()`. */
+  const bundled = (file: string) =>
+    parse(file).statements.flatMap((node) =>
+      (ts.isImportDeclaration(node) &&
+        node.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword) ||
+      (ts.isExportDeclaration(node) && !node.isTypeOnly)
+        ? node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)
+          ? [node.moduleSpecifier.text]
+          : []
+        : [],
+    );
+
+  test("it is the only client file in components/three: the scene is client code because it loads it", () => {
+    const { clientFiles } = scan(REPO, ["tests/fixtures"]);
+    expect(
+      clientFiles.filter((f) => f.startsWith("components/three/")),
+    ).toStrictEqual([STAGE]);
+  });
+
+  test("it bundles only React and ShadeProvider; the scene comes through import()", () => {
+    expect(bundled(STAGE).sort()).toStrictEqual([
+      "@/components/shade/ShadeProvider",
+      "react",
+    ]);
+    expect(readFileSync(join(REPO, STAGE), "utf8")).toContain(
+      'import("./PolishBottleScene")',
+    );
+  });
+
+  test("nothing but BottleStage names the scene, and no other file imports three", () => {
+    const importers = listSources(REPO, ["tests", "e2e", "scripts"])
+      .map((file) => relative(REPO, file).split(sep).join("/"))
+      .filter((file) => !file.startsWith("components/three/"))
+      .filter((file) =>
+        parseSource(join(REPO, file)).specifiers.some((spec) =>
+          /^(three|@react-three\/.*)$|PolishBottle(Scene|Model)|\/three\/bottle-/.test(
+            spec,
+          ),
+        ),
+      );
+    expect(importers).toStrictEqual([]);
+  });
+
+  test("the check bites: the scene does bundle three", () => {
+    expect(bundled(SCENE)).toEqual(
+      expect.arrayContaining(["three", "@react-three/fiber"]),
+    );
+  });
+});
+
 describe("VisitStatus is the only Visit client island and reaches only lib/open-hours.ts (T2.10; Tech §2)", () => {
   const ISLAND = "components/sections/VisitStatus.tsx";
   const CORE = "lib/open-hours.ts";

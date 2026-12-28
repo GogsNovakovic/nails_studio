@@ -130,4 +130,4 @@ my ok before any agent changes code.
 - **Model and effort:** every agent is pinned to `model: claude-opus-5-6` with `effort: high`; `motion-3d-engineer` runs at `effort: xhigh` because 3D, shaders and the Lottie generator need the deepest reasoning. Change `model:` or `effort:` in any agent file to trade cost for quality (`effort` accepts low, medium, high, xhigh, max). The main session's model and effort are set separately with `/model` in Claude Code.
 
 ## 7. Packages the agents may install without asking
-`lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `vitest`, `sharp`, `prettier`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`), `vite` (dev, pinned, Vitest's peer). Anything else: ask Goran.
+`lottie-web`, `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three` (dev), `vitest`, `sharp`, `prettier`, `prettier-plugin-tailwindcss`, `@playwright/test`, `@axe-core/playwright`, `lighthouse` (dev), `serve` (dev, pinned, for `pnpm preview`), `vite` (dev, pinned, Vitest's peer). Anything else: ask Goran.

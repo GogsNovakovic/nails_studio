@@ -14,12 +14,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "images": "node scripts/optimize-images.mjs",
-    "og": "node scripts/build-og.mjs"
+    "og": "node scripts/build-og.mjs",
+    "bottle": "node scripts/render-bottle.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "9.8.2",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -28,6 +31,7 @@
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.188.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "prettier": "3.10.2",
