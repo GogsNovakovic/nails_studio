@@ -265,13 +265,27 @@
 /*
  * §5.1 Breakpoint-dependent sizes (Tech §3): md = 48rem, lg = 64rem.
  * --outer-margin is the §5.2 outer margin (20, 40, 96 px), the one source for
- * the content container and the skip link. With viewport-fit=cover, the left
- * and right edges never sit inside a safe-area inset (§5.2 "Safe areas").
+ * the content container and the skip link. It is in px, so with enlarged text
+ * the extra room goes to the text, not to the margins (J1). With
+ * viewport-fit=cover, the left and right edges never sit inside a safe-area
+ * inset (§5.2 "Safe areas").
+ *
+ * --hang is the hanging number column of §5.2 below 768 px: 28 px for the
+ * number and a 12 px gap. It stops growing at 12.5vw, so enlarged text keeps a
+ * usable line (J1).
+ *
+ * --header-stick is the height the sticky header covers: --header-h, or 0 when
+ * the header scrolls away with the page. It does that in a viewport under
+ * 30rem tall (§7.16, J16) and when enlarged text no longer fits in one row
+ * beside the wordmark (129 or 219 px; the nav and Call take 31.2rem). The
+ * factor 999 turns the free width into a switch between the two values.
  */
 :root {
   --header-h: 3.5rem;
+  --header-stick: var(--header-h);
+  --hang: min(2.5rem, 12.5vw);
   --bottombar-h: calc(4rem + env(safe-area-inset-bottom));
-  --outer-margin: 1.25rem;
+  --outer-margin: 20px;
   --outer-left: max(var(--outer-margin), env(safe-area-inset-left));
   --outer-right: max(var(--outer-margin), env(safe-area-inset-right));
 }
@@ -279,14 +293,30 @@
 @media (width >= 48rem) {
   :root {
     --bottombar-h: 0px;
-    --outer-margin: 2.5rem;
+    --outer-margin: 40px;
+    --header-stick: clamp(
+      0px,
+      (100vw - 2 * var(--outer-margin) - 129px - 32rem) * 999,
+      var(--header-h)
+    );
   }
 }
 
 @media (width >= 64rem) {
   :root {
     --header-h: 4.5rem;
-    --outer-margin: 6rem;
+    --outer-margin: 96px;
+    --header-stick: clamp(
+      0px,
+      (100vw - 2 * var(--outer-margin) - 219px - 32rem) * 999,
+      var(--header-h)
+    );
+  }
+}
+
+@media (height < 30rem) {
+  :root {
+    --header-stick: 0px;
   }
 }
 
@@ -623,11 +653,25 @@
    * never left under either. The extra 8 px keeps the 5 px focus ring
    * (3 px offset + 2 px width) clear of both, because Chrome stops a focused
    * element flush with the scroll-padding edge. Sections (T2.x) add
-   * scroll-margin-top: 8px, so anchors land at --header-h + 16 px.
+   * scroll-margin-top: 8px, so anchors land at --header-h + 16 px, or 16 px
+   * below the top where the header scrolls away (--header-stick).
    */
   html {
-    scroll-padding-top: calc(var(--header-h) + 8px);
+    scroll-padding-top: calc(var(--header-stick) + 8px);
     scroll-padding-bottom: calc(var(--bottombar-h) + 8px);
+  }
+
+  /*
+   * F1.1, F1.4: a clicked anchor glides. Two scrolls stay instant: the first
+   * one of a shared link (`HeaderState` adds data-scrolled after hydration),
+   * and moving through the page by keyboard, so the focused element never
+   * waits off-screen. `data-scroll-behavior` on <html> keeps route changes
+   * instant.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has([data-scrolled]):not(:has(:focus-visible)) {
+      scroll-behavior: smooth;
+    }
   }
 
   body {

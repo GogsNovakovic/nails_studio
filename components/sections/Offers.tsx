@@ -73,11 +73,11 @@ export function Offers() {
     <section
       id={SECTION.id}
       aria-labelledby="offers-title"
-      className="scroll-mt-2 bg-band py-section"
+      className="scroll-mt-2 bg-band py-section wrap-anywhere"
     >
       <Container
         className={[
-          "grid gap-y-12",
+          "grid grid-cols-1 gap-y-12",
           "lg:grid-cols-12 lg:items-start lg:gap-x-gutter",
         ].join(" ")}
       >

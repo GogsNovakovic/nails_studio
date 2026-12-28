@@ -22,6 +22,10 @@ import { formatPriceParts } from "@/lib/price";
  *   (`leader` and `leader-host` in `globals.css`). Last-baseline alignment
  *   (K10) puts the price (and from 768 px the minutes) on the name's last
  *   line, where the leader is; its dots sit on the text baseline.
+ * - With enlarged text, where the list is under 13rem wide (15rem at 320 px in
+ *   the default text size), the name takes the whole line without a leader,
+ *   the minutes and price go under it, and a price with no room beside the
+ *   minutes wraps to its own line (J1; the Visit hours use the same limit).
  * - Padding 12 px top and bottom below 768 px, 16 px from 768 px. No hover:
  *   the row is not interactive.
  *
@@ -32,16 +36,18 @@ export function PriceRow({ item }: { item: PriceItem }) {
   const { amount, unit } = formatPriceParts(item.price);
 
   return (
-    <li className="grid grid-cols-[1fr_auto] items-baseline-last gap-x-2 py-3 md:grid-cols-[1fr_4rem_auto] md:py-4">
-      <span className="leader-host text-body">
+    <li className="grid grid-cols-[1fr_auto] items-baseline-last gap-x-2 py-3 md:grid-cols-[1fr_4rem_auto] md:py-4 @max-[13rem]:flex @max-[13rem]:flex-wrap @max-[13rem]:items-baseline">
+      <span className="leader-host text-body wrap-anywhere @max-[13rem]:basis-full @max-[13rem]:pr-0">
         {item.name}
-        <span aria-hidden="true" className="leader" />
+        <span aria-hidden="true" className="leader @max-[13rem]:hidden" />
       </span>{" "}
       <span className="text-meta text-fg-muted uppercase lining-nums tabular-nums max-md:col-span-full max-md:row-start-2 md:text-right">
         {item.time}
       </span>{" "}
-      <span className="flex items-baseline justify-end gap-1 text-price whitespace-nowrap lining-nums tabular-nums max-md:col-start-2 max-md:row-start-1">
-        <span className="min-w-[4ch] text-right">{amount}</span>
+      <span className="flex items-baseline justify-end gap-1 text-price whitespace-nowrap lining-nums tabular-nums max-md:col-start-2 max-md:row-start-1 @max-[13rem]:ml-auto @max-[13rem]:flex-wrap">
+        <span className="min-w-[4ch] text-right @max-[13rem]:min-w-0">
+          {amount}
+        </span>
         {unit === undefined ? null : (
           <>
             {" "}

@@ -1,22 +1,18 @@
 # Session handoff
 
-> Written 25 Dec 2026. One page: overwrite it at the end of every batch. Read it after `AGENTS.md`, then `docs/tasks.md` ("Order of work") and `docs/agents-playbook.md` §3. Details of finished work: `docs/build-notes.md`, only the section you need.
+> Written 28 Dec 2026. One page: overwrite it at the end of every batch. Read it after `AGENTS.md`, then `docs/tasks.md` ("Order of work") and `docs/agents-playbook.md` §3. Details of finished work: `docs/build-notes.md`, only the section you need.
 
 ## State
 
-- `main` has everything up to T2.6b (PR #24).
-- **Batch B (T2.7 to T2.10) is committed** on `feat/t2.7-t2.10-sections`; look approved by Goran (25 Dec). All gates green in the main tree: 1,010 unit tests, 119 built-HTML checks, 333 e2e. Goran pushes and merges.
-- Details: build notes, "Batch B" (before §17).
+- `main` has everything up to batch B (PR #25).
+- **Batch C (T2.11, T2.12, T5.2) is committed** on `feat/t2.11-t5.2-404-nav-metadata`; look approved by Goran (28 Dec, J18). Goran pushes and merges.
+- Details: build notes, "Batch C" (before §17).
 
 ## Next
 
-1. Batch B merged by Goran, then `git fetch origin` and branch batch C from the new `main`.
-2. **Batch C, T2.11, T2.12, T5.2:** plan approved (J16), one branch, one PR, after B is merged:
-   - 404 with the tipped bottle, header, bar, footer note; logo link "Nails Studio, home" (add it to the brief).
-   - Smooth scroll in CSS, off with reduced motion; active nav item and header shadow in at most 0.9 KB of JS; on very short viewports the header scrolls away and the bar stays.
-   - Fix the sideways overflow with enlarged text (Header, Services, Prices, Hero h1; J1) and add the mobile-emulation lightbox test.
-   - Titles and descriptions from `content/`, favicon from `logo-mark.svg`, `NailSalon` JSON-LD, sitemap, robots, `noindex` stays. Share image 1200 × 630 from the hero poster with the headline; Goran sees it before the commit.
-3. Then D to G in `docs/tasks.md`. D (3D bottle) may run next to C.
+1. Batch C merged by Goran, then `git fetch origin` and branch from the new `main`.
+2. **Batch D, T4.4:** the 3D bottle, `motion-3d-engineer`. One short plan with every question first; it needs Goran's ok.
+3. Then E to G in `docs/tasks.md`. T5.4 must set `NEXT_PUBLIC_SITE_URL`.
 
 ## Waiting on Goran
 
@@ -32,4 +28,4 @@
 - Builders use `isolation: worktree`, write only inside it and never run git: they copy the branch's `docs/` in, the orchestrator diffs and copies the code back. Never symlink `node_modules`; use `cp -cR`. More in build notes §17.
 - `export PATH="$HOME/.nvm/versions/node/v26.14.0/bin:$PATH"`. Never two commands at once that write `.next/` or `out/`.
 - CI runs on Linux: e2e tests must not depend on macOS behaviour.
-- Free decision letters: Q, T, U; J continues at J18.
+- Free decision letters: Q, T, U; J continues at J19.

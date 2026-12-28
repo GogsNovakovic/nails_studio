@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest";
 
 import { faqs } from "@/content/faq";
+import { studio } from "@/content/studio";
 
 import { fill } from "./fill";
-import { faqEntries, faqPageSchema, toJsonLd } from "./schema";
+import { faqEntries, faqPageSchema, nailSalonSchema, toJsonLd } from "./schema";
+import { siteUrl } from "./site";
 
 describe("faqEntries (F13.1, F13.2)", () => {
   test("every question of content/faq.ts, in order, with its tokens filled", () => {
@@ -44,6 +46,58 @@ describe("faqPageSchema", () => {
         },
       ],
     });
+  });
+});
+
+describe("nailSalonSchema (N4; brief §5.9)", () => {
+  const schema = nailSalonSchema();
+
+  test("holds these fields and no other: no postcode, geo or rating", () => {
+    expect(Object.keys(schema)).toStrictEqual([
+      "@context",
+      "@type",
+      "name",
+      "url",
+      "image",
+      "telephone",
+      "address",
+      "openingHoursSpecification",
+    ]);
+    expect(Object.keys(schema.address)).toStrictEqual([
+      "@type",
+      "streetAddress",
+      "addressLocality",
+      "addressRegion",
+    ]);
+  });
+
+  test("name, phone, address and links come from content and the site URL", () => {
+    expect(schema).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "NailSalon",
+      name: studio.name,
+      telephone: studio.phoneE164,
+      url: siteUrl("/"),
+      image: siteUrl("/og.jpg"),
+    });
+    const { streetAddress, addressLocality, addressRegion } = schema.address;
+    expect(streetAddress).toBe(studio.addressLines[0]);
+    expect(addressLocality).toBe(studio.town);
+    expect(`${addressLocality}, ${addressRegion}`).toBe(studio.addressLines[1]);
+  });
+
+  test("every open day once, with its hours; closed days are left out", () => {
+    const open = schema.openingHoursSpecification.flatMap((spec) =>
+      spec.dayOfWeek.map((day) => [day, spec.opens, spec.closes]),
+    );
+    expect(open).toStrictEqual([
+      ["Monday", "10:00", "18:00"],
+      ["Tuesday", "10:00", "18:00"],
+      ["Wednesday", "10:00", "18:00"],
+      ["Thursday", "10:00", "19:00"],
+      ["Friday", "10:00", "19:00"],
+      ["Saturday", "10:00", "18:00"],
+    ]);
   });
 });
 

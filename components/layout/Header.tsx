@@ -6,20 +6,28 @@ import { Container } from "@/components/ui/Container";
 import { copy } from "@/content/copy";
 import { sectionHref, telHref } from "@/lib/links";
 
+import { HeaderState } from "./HeaderState";
+
 type HeaderProps = {
   /** False on routes other than home, so the anchors lead to `/#id` (D5, D19). */
   onHome?: boolean;
 };
 
 /**
- * Site header (DS §7.16, brief §4.1; PRD §10, 17 Dec, D3, D6, D11, D21).
+ * Site header (F1.1, F1.2; DS §7.16, brief §4.1; PRD §10, 17 Dec, D11; 24 Dec,
+ * J16).
  *
- * A Server Component until T2.12, which adds the active item and the scroll
- * shadow through the hooks shipped here: `data-scrolled` on the header and
- * `aria-current="true"` on a nav link. The anchors are inert until their
- * sections exist (D6).
+ * A Server Component. The `HeaderState` island sets `data-scrolled` on the
+ * header and `aria-current="true"` on a nav link; the styles are here.
  *
  * Below 768 px only the wordmark shows; the bottom bar carries Call (DS §2).
+ *
+ * With enlarged text (J1) the nav and Call go under the wordmark and the nav
+ * wraps. The header is then taller than `--header-h`, so it scrolls away with
+ * the page: `--header-stick` is 0 and `top` lies far above the viewport. It
+ * does the same in a viewport under 30rem tall (J16).
+ *
+ * Off the home page the logo links to `/` with its own name (J16).
  */
 // next/image's getImageProps renders the same <img> as <Image> without its
 // client component, so the logo adds no client JS (D11; plan item 6). The
@@ -28,33 +36,39 @@ const wordmark = getImageProps({
   src: "/brand/logo-wordmark.svg",
   width: 219,
   height: 46,
-  alt: copy.header.logoLabel,
+  alt: "",
   loading: "eager",
   // React 19 preloads every non-lazy <img> during server rendering unless its
   // fetch priority is low; D11 wants the wordmark eager but not preloaded.
   fetchPriority: "low",
 }).props;
 
+/** The five sections with a nav link, in page order. */
+const NAV_IDS = copy.header.nav.map((item) => item.section);
+
 export function Header({ onHome = true }: HeaderProps) {
   return (
     <header
       data-header=""
-      data-scrolled="false"
-      className="sticky top-0 z-40 h-(--header-h) border-b border-hairline bg-page data-[scrolled=true]:shadow-card"
+      className="sticky top-[calc((var(--header-stick)-var(--header-h))*99)] z-40 border-b border-hairline bg-page data-[scrolled=true]:shadow-card [@media(height<30rem)]:static"
     >
-      <Container className="flex h-full items-center justify-between">
-        <a href="#top" className="flex min-h-11 shrink-0 items-center">
+      {/* 1 px less than the header, which has a 1 px bottom border. */}
+      <Container className="flex min-h-[calc(var(--header-h)-1px)] flex-wrap items-center justify-between">
+        <a
+          href={onHome ? "#top" : "/"}
+          className="flex min-h-11 shrink-0 items-center"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element -- getImageProps output, see above */}
           <img
             {...wordmark}
-            alt={copy.header.logoLabel}
+            alt={onHome ? copy.header.logoLabel : copy.header.logoLabelAway}
             className="h-[27px] w-auto lg:h-[46px]"
           />
         </a>
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden grow items-center justify-end gap-1 md:flex">
           <nav aria-label={copy.header.navLabel}>
-            <ul className="flex items-center gap-2">
+            <ul className="flex flex-wrap items-center gap-x-2">
               {copy.header.nav.map((item) => (
                 <li key={item.section}>
                   <a
@@ -68,6 +82,9 @@ export function Header({ onHome = true }: HeaderProps) {
             </ul>
           </nav>
 
+          {/* 24 px between the nav and Call; it gives way before the row wraps. */}
+          <span className="max-w-4 grow" />
+
           <ButtonLink
             href={telHref()}
             size="compact"
@@ -78,6 +95,7 @@ export function Header({ onHome = true }: HeaderProps) {
           </ButtonLink>
         </div>
       </Container>
+      <HeaderState ids={onHome ? NAV_IDS : []} />
     </header>
   );
 }

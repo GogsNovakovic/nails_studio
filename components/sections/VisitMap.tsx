@@ -16,8 +16,9 @@ import { copy } from "@/content/copy";
  *   units: `tan(atan2(a, b))` is the plain ratio of two lengths, so the lines
  *   stay 1.25 and 1 px at every plate width without `vector-effect`, which
  *   breaks a `pathLength` draw-on (Tech §5).
- * - Plates under 520 px wide leave out six minor streets, take a larger pin
- *   for their size and use the label positions drawn for them.
+ * - Plates under 32.5rem wide (520 px, more with enlarged text) leave out six
+ *   minor streets, take a larger pin for their size and use the label
+ *   positions drawn for them.
  * - Names are HTML in Caption style, so they stay 13 px and grow with the
  *   visitor's text size. The pin is the `Pin` icon, its tip on `PIN_TIP`.
  * - For assistive technology the plate is one image with a label; everything
@@ -145,7 +146,7 @@ export function VisitMap({ className }: { className?: string }) {
         >
           <g className="stroke-[length:var(--unit)] text-map-minor forced-colors:text-[CanvasText]">
             <Lines paths={MINOR_STREETS} />
-            <g className="hidden @min-[520px]:block">
+            <g className="hidden @min-[32.5rem]:block">
               <Lines paths={MINOR_STREETS_WIDE} />
             </g>
           </g>
@@ -162,7 +163,7 @@ export function VisitMap({ className }: { className?: string }) {
         <div
           aria-hidden="true"
           data-map-pin=""
-          className="absolute [--icon:calc(77.2*tan(atan2(100cqw,588px)))] @min-[520px]:[--icon:calc(56*tan(atan2(100cqw,588px)))]"
+          className="absolute [--icon:calc(77.2*tan(atan2(100cqw,588px)))] @min-[32.5rem]:[--icon:calc(56*tan(atan2(100cqw,588px)))]"
           style={{
             left: onPlate(PIN_TIP.x),
             top: onPlate(PIN_TIP.y),
@@ -178,7 +179,7 @@ export function VisitMap({ className }: { className?: string }) {
             key={name}
             aria-hidden="true"
             style={style}
-            className="absolute top-(--small-y) left-(--small-x) -translate-x-1/2 -translate-y-3/4 text-caption [font-size:min(var(--text-caption),4.65cqw)] whitespace-nowrap text-fg-muted @min-[520px]:top-(--y) @min-[520px]:left-(--x)"
+            className="absolute top-(--small-y) left-(--small-x) -translate-x-1/2 -translate-y-3/4 text-caption [font-size:min(var(--text-caption),4.65cqw)] whitespace-nowrap text-fg-muted @min-[32.5rem]:top-(--y) @min-[32.5rem]:left-(--x)"
           >
             {name}
           </span>

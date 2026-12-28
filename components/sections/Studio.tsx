@@ -78,7 +78,7 @@ export function Studio() {
         <div
           data-reveal=""
           className={[
-            "max-w-[62ch] space-y-6 text-body text-pretty max-md:mt-8 max-md:pl-10",
+            "max-w-[62ch] space-y-6 text-body text-pretty max-md:mt-8 max-md:pl-(--hang)",
             "md:col-span-4 md:mt-6 lg:col-span-5",
           ].join(" ")}
         >

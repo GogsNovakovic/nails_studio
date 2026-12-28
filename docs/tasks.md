@@ -52,8 +52,8 @@
 - [x] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
 - [x] **T2.9** [FE] Testimonials
 - [x] **T2.10** [FE] Visit: hours, Open now, SVG map; client JS cap 1.5 KB (PRD §10, 23 Dec, J2) · *F6.1–F6.3*
-- [ ] **T2.11** [FE] 404, with the bottom bar below 768 px (D22) and the footer with the fictional-brand note (AGENTS rule 6); no route ships without the note (PRD §10, 17 Dec, R7), so the built-HTML checks for the note, `noindex` and `tel:` run over every `out/**/*.html` · *F9.1*
-- [ ] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); fix the sideways page overflow with enlarged text on phones (Header, Services, Prices) and add a mobile-emulation lightbox test, QA (PRD §10, 23 Dec, J1); JS scrolling must apply `scroll-padding-top` (`--header-h` + 8 px) plus the 8 px `scroll-margin-top` itself; client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *F1.1, F1.2, F1.4*
+- [x] **T2.11** [FE] 404, with the bottom bar below 768 px (D22) and the footer with the fictional-brand note (AGENTS rule 6); no route ships without the note (PRD §10, 17 Dec, R7), so the built-HTML checks for the note, `noindex` and `tel:` run over every `out/**/*.html` · *F9.1*
+- [x] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); fix the sideways page overflow with enlarged text on phones (Header, Services, Prices) and add a mobile-emulation lightbox test, QA (PRD §10, 23 Dec, J1); JS scrolling must apply `scroll-padding-top` (`--header-h` + 8 px) plus the 8 px `scroll-margin-top` itself; client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *F1.1, F1.2, F1.4*
 
 ## Phase 3: Assets
 
@@ -73,11 +73,12 @@
 ## Phase 5: Styleguide, case study, SEO, verification
 
 - [ ] **T5.1** [FE] `/styleguide` · *F11.1–F11.3*
-- [ ] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex, favicon from `public/brand/logo-mark.svg` (T0.5) replacing the default `app/favicon.ico` · *N4*
+- [x] **T5.2** [FE] Metadata, OG image, JSON-LD, sitemap, robots, noindex, favicon from `public/brand/logo-mark.svg` (T0.5) replacing the default `app/favicon.ico` · *N4*
 - [ ] **T5.3** [QA + auditors] Self-test: screenshots at 375 / 768 / 1440, keyboard only, reduced motion, contrast, Lighthouse, copy sweep, every AC in PRD §7; Safari / iOS check that the hero poster preloads (`imagesrcset`, `media`) work and only one poster downloads (PRD §10, 19 Dec, V1) · *N1–N7*
   Lightbox checks from T2.5 (PRD §10, 23 Dec): VoiceOver and NVDA on open, next and reopen (the counter and caption must not be read twice); a real iPhone (swipe, pinch and pan, notch, scroll lock, a pinch-zoomed dialog that also has to scroll); Android long-press and Back (E13); Firefox (`min()` and `vh` in `sizes`, text-only zoom) and iOS text size; classic scrollbars on Windows; G6 sharpness on a retina screen
   Shade studio checks from T2.6 (PRD §10, 24 Dec): VoiceOver and NVDA announce each pick once and nothing on load (J4); SVG gradients, masks and CSS variables in Safari and Firefox; real Windows High Contrast (swatch fills, selected underlines); at 1024 px with text-only zoom at 200% "Neon pink" and "Peach ombre" overlap by 1.4 px
   Found in the T2.6 audit, older than T2.6: the selected underline of the Prices tabs disappears in forced colours (check the Offers toggles too); sideways page overflow with WCAG 1.4.12 spacing at 1024 px
+  From batch C (28 Dec): Tab pressed during a glide to Visit can leave the focused footer link off-screen (375 × 667, about 300 ms after the click); smooth scroll and the SVG favicon in Safari and Firefox; the browser's own text-size setting
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
 - [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
 - [ ] **T5.4** [FE] Deploy to Cloudflare; the footer links "Design system" and "Case study" ship only when their pages exist (T5.1, T5.5); verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*

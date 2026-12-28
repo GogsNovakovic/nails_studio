@@ -45,7 +45,7 @@ export function Faq() {
             heading={faq.heading}
             intro={faq.intro}
           />
-          <p className="mt-6 text-body max-md:pl-10">
+          <p className="mt-6 text-body max-md:pl-(--hang)">
             {fillParts(faq.more, {}, { keep: ["phone"] }).map((part, index) =>
               part.kind === "token" ? (
                 <a
@@ -62,7 +62,7 @@ export function Faq() {
           </p>
         </div>
 
-        <div className="mt-12 max-md:pl-10 lg:col-span-8 lg:mt-0">
+        <div className="mt-12 max-md:pl-(--hang) lg:col-span-8 lg:mt-0">
           {entries.map(({ id, question, answer }) => (
             <details key={id} className="border-t border-hairline">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4 rounded-xs py-5 text-title hover:text-accent-hover [&::-webkit-details-marker]:hidden">

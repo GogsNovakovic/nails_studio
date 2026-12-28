@@ -106,7 +106,7 @@ All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wr
 - T2.1 ships the desktop "See prices" without its leader arrow; the arrow is added in T2.2, once T3.3b delivers the Arrow icon, with no temporary inline arrow in between (PRD §10, 19 Dec, H1). DS §7.4 is unchanged.
 - T2.2: 8 px between "See prices" and its 24 px Arrow (PRD §10, 20 Dec, G5). The Arrow is on this desktop link only; the menu card (768 to 1023, portrait at 1024 and up, and below 768) keeps its "See prices" link without an arrow.
 - Pause/play icon button on media (DS §7.5), **24 px from the right edge of the viewport and 24 px from the bottom of the hero**.
-- The headline is stored as two lines and each line is `white-space: nowrap`, so its break is the same at every width (measured below, it always fits).
+- The headline is stored as two lines and each line is its own block, so its break is the same at every width at normal text size (measured below, it always fits). Enlarged text may wrap a line further (J1).
 
 **Finding F: the real headline, measured.** Headline: "Pick a *colour*, then ring us", 27 characters with spaces. Bodoni Moda 400 roman with the italic word in Bodoni Moda Italic, `opsz` equal to the size, tracking -0.02em.
 
@@ -120,7 +120,7 @@ All headings Display, H1 and H2 use `text-wrap: balance`, and leads use `text-wr
 | 1366 | 84.8 px | 575 px | 479.3 px | 439.0 px | 2 |
 | 1440 | 88 px | 588 px | 497.3 px | 455.5 px | 2 |
 
-At 375 the break falls after "colour," with 57 px to spare on line 1, so the 15-characters-per-line estimate in DS §4.5 holds for the real words (line 1 is 14 characters, line 2 is 12). The tightest case is 320 px (2.4 px spare) and 1024 (8.1 px spare); the stored line break plus `nowrap` keeps two lines even if a browser renders a pixel or two wider, and any overflow would run into the card padding or the empty column gutter, never into the Lottie lane.
+At 375 the break falls after "colour," with 57 px to spare on line 1, so the 15-characters-per-line estimate in DS §4.5 holds for the real words (line 1 is 14 characters, line 2 is 12). The tightest case is 320 px (2.4 px spare) and 1024 (8.1 px spare); the stored line break keeps two lines even if a browser renders a pixel or two wider, and any overflow would run into the card padding or the empty column gutter, never into the Lottie lane.
 
 **Lead, measured** (Figtree 400, Lead size, width = min(column, 46ch)): "Nails, feet, lashes and waxing in Balbriggan. Every hand treatment gets a hot towel and hand cream."
 2 lines at 1440 (584.6 / 297.0 px in 588), 1366, 1280 and 768; 3 lines at 1024 (370.4 / 367.2 / 104.8 in 404) and at 375 (253.5 / 268.2 / 267.3 in 295). A first draft ending "comes with a hot towel and hand cream." left "cream." alone on a fourth line at 375 and was rejected.
@@ -352,9 +352,9 @@ Below 768 only. Three cells: **Call** (Phone icon, magenta cell, `tel:`, accessi
 
 ### 4.14 404 (F9.1)
 
-Header and footer as on the home page. Content on porcelain:
+Header, footer (with the concept note) and bottom bar as on the home page, except that the logo links to `/` (`header.logoLabelAway`, J16) and section links lead to `/#id`. Content on porcelain:
 - **Desktop:** columns 1 to 4 the PolishBottle icon at 96 px, drawn tipped on its side with one drop (the icon's drip micro-motion runs once on load); columns 5 to 11: Meta "Page not found", H1, Body, then the two buttons in a row: secondary "Back to the home page", primary "Call to book" with icon.
-- **Mobile:** icon 64 px, then text and buttons stacked full width; the primary Call is compact without icon (DS §2, P2).
+- **Mobile:** icon 64 px, then the text and the two buttons, one under the other, left aligned and as wide as their labels (J18); the primary Call is compact without icon (DS §2, P2).
 
 ### 4.15 `/styleguide` (F11.1 to F11.3, structure only)
 
@@ -554,6 +554,7 @@ Captions name what is shown (style, shape); they do not claim a client or a date
 | Key | Text |
 |---|---|
 | `header.logoLabel` | Nails Studio, back to top |
+| `header.logoLabelAway` | Nails Studio, home |
 | `header.navLabel` | Sections |
 | `header.nav` | Services · Prices · Offers · Shade studio · Visit |
 | `header.call` | Call (accessible name "Call Nails Studio": a visually hidden " Nails Studio" follows the word) |
@@ -800,7 +801,7 @@ Sources allowed: Goran's own, Unsplash or Pexels (licence allows commercial use)
 | Marble watermark | one non-repeating mask per surface (`mask-size: cover`), not a tile | ≤ 30 KB AVIF | same file | Greyscale vein mask, veins light, stone black, no alpha; a luminance mask, so every use sets `mask-mode: luminance` (DS §6, Z4) | `docs/ai-prompts.md` §D marble | Pexels 4709531 (T3.1, `image-credits.md`); stock, own or AI allowed | decorative, CSS only, no alt |
 | 3D fallback | 4:5 | 320 × 400 | 136 × 170 | The bottle in the niche, one per shade (DS §3.4) | `hero-desktop-poster.jpg` | Rendered from our own scene in T4.4 | `shadeStudio.bottleAlt` |
 | Visit map | 1:1 | 588 × 588 | 335 × 335 | Inline SVG drawing (§4.11) | none | Drawn by us from OpenStreetMap data (ODbL) | `visit.mapLabel` |
-| OG image (T5.2) | 1200 × 630 | n/a | n/a | Hero poster crop with the headline set in Bodoni | `hero-desktop-poster.jpg` | Built from our own AI poster | `meta.ogAlt` |
+| OG image (T5.2) | 1200 × 630 | n/a | n/a | Hero poster crop with the headline set in Bodoni | `hero-desktop-poster.jpg` | Built from our own AI poster by `pnpm og`, saved as `public/og.jpg` | `meta.ogAlt` |
 | Case-study screenshots (T5.5) | 16:10 and 9:19.5 | 792 wide | 335 wide | Screenshots of the live site | n/a | Goran's own | written in T5.5 |
 
 Art direction for gallery photos: hands only, no faces, no visible brand names on bottles or tools, no salon signage, plain or blush backgrounds; nails sharp, background soft. Each mobile crop is a separate art-directed source when the subject would be cut (G2, G3, G4, G6). AI-generated hands must be checked for finger count, joints and nail alignment before use, and rejected if any look wrong.

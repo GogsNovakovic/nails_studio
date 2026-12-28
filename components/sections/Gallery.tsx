@@ -132,7 +132,7 @@ export function Gallery() {
             heading={text.heading}
             className="lg:col-span-4"
           />
-          <div className="mt-6 max-md:pl-10 lg:col-span-5 lg:mt-0">
+          <div className="mt-6 max-md:pl-(--hang) lg:col-span-5 lg:mt-0">
             <p className="max-w-[46ch] text-lead text-pretty">{text.intro}</p>
           </div>
         </div>

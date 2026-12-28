@@ -566,9 +566,11 @@ Breakpoint-dependent sizes live in `:root` with media queries, not in `@theme` (
 
 | Custom property | Value | Use |
 |---|---|---|
-| `--header-h` | `3.5rem` (56 px) below 1024 px, `4.5rem` (72 px) from 1024 px | Header height; `scroll-padding-top: calc(var(--header-h) + 8px)` on `html`, so a focused element and its 5 px focus ring stop below the sticky header (WCAG 2.4.11, §7.12), and sections add `scroll-margin-top: 8px`, so an anchor lands at `--header-h` + 16 px; top edge of the Lottie layer |
+| `--header-h` | `3.5rem` (56 px) below 1024 px, `4.5rem` (72 px) from 1024 px | Header height; `scroll-padding-top: calc(var(--header-stick) + 8px)` on `html`, so a focused element and its 5 px focus ring stop below the sticky header (WCAG 2.4.11, §7.12), and sections add `scroll-margin-top: 8px`, so an anchor lands at `--header-h` + 16 px; top edge of the Lottie layer |
+| `--header-stick` | `--header-h`, or `0px` where the header scrolls away (§7.16) | The height the sticky header really covers; every sticky offset and scroll padding uses it |
 | `--bottombar-h` | `calc(4rem + env(safe-area-inset-bottom))` below 768 px, `0px` from 768 px | Bottom bar height; `padding-bottom` on `body` (not `main`, so the bar never covers the footer, which sits after `main`); `scroll-padding-bottom: calc(var(--bottombar-h) + 8px)` on `html`, so a focused element and its focus ring never stop behind the bar (WCAG 2.4.11, §7.12); bottom edge of the Lottie layer |
-| `--outer-margin` | `1.25rem` (20 px) below 768 px, `2.5rem` (40 px) from 768 px, `6rem` (96 px) from 1024 px | The §5.2 outer margin, written once |
+| `--outer-margin` | `20px` below 768 px, `40px` from 768 px, `96px` from 1024 px | The §5.2 outer margin, written once. In px, so enlarged text gets the room, not the margins (J1) |
+| `--hang` | `min(2.5rem, 12.5vw)` | The hanging number column below 768 px: 28 px plus the 12 px gap |
 | `--outer-left`, `--outer-right` | `max(var(--outer-margin), env(safe-area-inset-left))` and the same with `-right` | Left and right padding of the content container and the skip link's left offset, so a landscape notch never covers content (§5.2 "Safe areas") |
 
 ### 5.2 Grid
@@ -678,6 +680,8 @@ Two sizes, radius 2 px, Button type, optional 20 px icon left with an 8 px gap:
 | Pressed | magenta-800 | porcelain-50 (10.46:1) | `scale(0.98)`, 120 ms |
 | Disabled (`aria-disabled`, styleguide only; Call is never disabled) | blush-200 | `--color-disabled-fg` (4.63:1) | No hover, `cursor: not-allowed` |
 
+With enlarged text a button's label may wrap; the heights in §7.1 and §7.2 are minimums (J1).
+
 ### 7.2 Button, secondary (light)
 
 Same box. Transparent fill, 1 px ink-900 border, ink-900 label. Ratios below are on porcelain; on blush-200 (the Offers Call at every width, "Call to book this look" below 768 px) the border and label are 11.51:1 at rest, 13.52:1 on hover and 8.99:1 pressed, and the focus ring is 5.07:1.
@@ -752,6 +756,7 @@ Order (Goran, 11 Dec; PRD §6 item 4): **name · dot leader · minutes · price*
 - Row padding 16 px top and bottom on desktop, 12 px on mobile. No rule between rows; the leaders do the work.
 - **Mobile:** name on line one, minutes under it in Meta; leader and price on line one to the right. The leader stays, shortened.
 - **Wrapped names (K10, M1):** when a name wraps, the leader and price sit on the name's **last** line (last-baseline alignment), and the leader starts right after the last word of that line, not at the name column's edge: the menu convention. The 16 px leader minimum still holds. On desktop the minutes share that baseline; on mobile they stay under the name (PRD §10, 21 Dec, M1).
+- **Enlarged text (J1):** where the list is under 13rem wide, the name takes the whole line without a leader, and the minutes and price go under it.
 - Column gap: 8 px between the row's columns (name, leader, minutes, price).
 - Leader minimum: the leader is never narrower than 16 px, at every width.
 - Mobile minutes: no extra space between the name and the minutes line; the minutes line follows the name's last line directly.
@@ -867,6 +872,9 @@ Meta style, ink-900 on blush-200 (11.51:1), padding 4 px 8 px, radius 2 px. Not 
 - Nav links in Nav style: stone-500 default, ink-900 on hover, ink-900 plus a 2 px magenta-600 underline when `aria-current="true"` (F1.2). The underline slides like the tabs. Labels, in page order (PRD §6 item 1): **Services, Prices, Offers, Shade studio, Visit**.
 - Link box: 44 px tall, `padding-inline` 8 px, 8 px between boxes, so the labels sit 24 px apart and the shortest box ("Visit", 31.2 + 16 = 47.2 px) still clears the 44 px target. Same from 768 px up.
 - Call button: primary, compact (§7.1), with the phone icon, at every width where the header shows it.
+- **Very short viewports** (height below 30rem: 400% zoom, landscape phones; J16): the header is not sticky and scrolls away with the page, and `scroll-padding-top` drops to 8 px, so anchors land 16 px below the top. The bottom bar stays.
+- **Enlarged text, from 768 px (J1):** when the nav no longer fits beside the logo, it wraps under it and the header scrolls away, as above.
+- **Scrolling (F1.1, F1.4):** a clicked anchor glides. Opening a shared link, moving with Tab and reduced motion jump at once.
 
 What the header holds at each width (Goran, 11 Dec, PRD §10):
 

@@ -105,7 +105,7 @@ export function Visit() {
             heading={visit.heading}
           />
 
-          <div className="max-md:pl-10">
+          <div className="max-md:pl-(--hang)">
             <div className="mt-6">
               <VisitStatus timeZone={studio.timeZone} week={week} />
             </div>
