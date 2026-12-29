@@ -36,7 +36,7 @@ import { fill } from "@/lib/fill";
  *   G1 and G4 span it, G2 + G3, G5 + G6 and G7 + G8 are pairs (Z2).
  * - Plate to Caption 8 px, Caption to the next plate 24 px.
  *
- * T4.1 hooks: `data-reveal-group` on the grid, `data-reveal` on each figure.
+ * Motion hooks (`OnView`): `data-reveal-group` on the grid, `data-reveal` on each figure.
  */
 
 const SECTION = sections.find((section) => section.id === "gallery")!;

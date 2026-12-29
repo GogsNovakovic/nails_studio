@@ -3,7 +3,7 @@ import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 /**
  * Foot (Services), side view, toes to the right, a soft arch in the sole.
  * Pen order: front of the leg and instep, back of the leg, heel and sole, then the toes.
- * Micro-motion (T4.1): the foot flexes; `toes` pivots on the ball of the foot.
+ * Micro-motion: the foot flexes; `toes` pivots on the ball of the foot.
  */
 export function Foot(props: IconProps) {
   return (

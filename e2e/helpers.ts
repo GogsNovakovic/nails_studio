@@ -167,11 +167,23 @@ export type AxeReport = {
 /**
  * Runs axe with its default rule set (every rule not tagged experimental,
  * best practices included) and applies the R1 waiver node by node.
+ *
+ * axe skips transparent elements without a word, so a block that still waits
+ * for its reveal (J20) would pass unseen. The scan therefore waits for motion to
+ * end and refuses to run while such a block is in its scope: `revealAll` first.
  */
 export async function axeScan(
   page: Page,
   include?: string,
 ): Promise<AxeReport> {
+  await settled(page);
+  const waiting = await page
+    .locator(include ?? "body")
+    .locator('[data-reveal][data-motion="wait"]')
+    .count();
+  if (waiting > 0) {
+    throw new Error(`axeScan: ${waiting} blocks wait for their reveal`);
+  }
   let builder = new AxeBuilder({ page });
   if (include) builder = builder.include(include);
   const results = await builder.analyze();
@@ -230,6 +242,9 @@ export const HEADER_PROBE = "header[data-header][data-scrolled]";
  *   PRD §10, 24 Dec, J3), and the `BottleStage` niche, in the static HTML
  *   empty (T4.4, Tech §6).
  * - Visit: the `VisitStatus` line, in the static HTML empty (T2.10, F6.3).
+ * - Hero: the `HeroVideo` wrapper, in the static HTML empty (T4.2, F12).
+ * - Motion: `OnView` draws nothing; it marks `<body>` once it has decided
+ *   which blocks wait for their reveal (T4.1, PRD §10, 28 Dec, J20).
  */
 export const HYDRATION_PROBES = [
   HEADER_PROBE,
@@ -239,6 +254,8 @@ export const HYDRATION_PROBES = [
   "#shade-studio [data-look-option]",
   "#shade-studio [data-bottle-niche]",
   "#visit [data-visit-status]",
+  "[data-hero-media] [data-hero-video]",
+  "body[data-on-view]",
 ] as const;
 
 /**
@@ -379,6 +396,41 @@ export async function nextFrames(page: Page, count = 2): Promise<void> {
       }),
     count,
   );
+}
+
+/**
+ * Waits until the motion that is under way has ended (J20): reveals, draw-ons,
+ * colour changes, fades and hover moves. For tests that measure the end state;
+ * motion itself is measured in `motion.spec.ts`. The three frames let an
+ * observer that has just seen something come into view start its motion first.
+ * It waits for the browser's own list of animations, never for a fixed time.
+ */
+export async function settled(page: Page): Promise<void> {
+  await nextFrames(page, 3);
+  await page.waitForFunction(
+    () =>
+      !document.querySelector('[data-motion="run"]') &&
+      document
+        .getAnimations()
+        .every(({ playState }) => playState !== "running"),
+  );
+}
+
+/**
+ * Reveals every block and icon, as a visitor who has scrolled to the end and
+ * back up has seen them (J20): below the first screen they wait, transparent,
+ * until they come into view. For tests that look at the whole page at once.
+ */
+export async function revealAll(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  await page.waitForFunction(() => !document.querySelector("[data-motion]"));
+  await toTop(page);
+  await settled(page);
 }
 
 /**

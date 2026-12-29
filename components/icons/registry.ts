@@ -20,7 +20,7 @@ import { Square } from "./Square";
 import { Wax } from "./Wax";
 
 /**
- * Every icon with the hooks T4.1 animates. For the `/styleguide` (T5.1), previews and
+ * Every icon with the hooks that move. For the `/styleguide` (T5.1), previews and
  * tests only: it imports the whole set, so never import it from a client component.
  * Components import an icon by its own file path (Tech §2, no barrel).
  */

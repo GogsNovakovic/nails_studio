@@ -262,6 +262,22 @@
   --opacity-marble: 0.04;
 }
 
+/* §8.2: no durations with reduced motion. The rules below ask for motion anyway. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-press: 0ms;
+    --duration-hover: 0ms;
+    --duration-micro: 0ms;
+    --duration-slide: 0ms;
+    --duration-swatch: 0ms;
+    --duration-brush: 0ms;
+    --duration-reveal: 0ms;
+    --duration-draw: 0ms;
+    --duration-video: 0ms;
+    --stagger: 0ms;
+  }
+}
+
 /*
  * §5.1 Breakpoint-dependent sizes (Tech §3): md = 48rem, lg = 64rem.
  * --outer-margin is the §5.2 outer margin (20, 40, 96 px), the one source for
@@ -429,7 +445,7 @@
  *
  * The image box is min(Wb, Hb * r, cap). The extra 100% (the grid area) only
  * bites where a classic scrollbar makes the dialog narrower than 100vw.
- * A text row is `max-content` and the image box clips without being a scroll
+ * A text row is `max-content` and each slide clips without being a scroll
  * container, so no row is ever shorter than its content: with larger text the
  * dialog scrolls and nothing overlaps.
  * `display` needs [open]: without it a closed dialog would show.
@@ -487,6 +503,13 @@
     place-self: center;
     width: var(--image-w);
     aspect-ratio: var(--ratio);
+  }
+
+  [data-lightbox-slide] {
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+    border-radius: var(--radius-xs);
   }
 
   [data-lightbox-previous] {
@@ -589,16 +612,17 @@
  * cloned with <use>. A selector that starts outside a <use> does not match
  * inside it, but variables inherit into it, so they switch the layers.
  * "polish" is the flat shade under gloss and cat-eye.
+ * The shapes switch by opacity, so they can cross-fade (J20).
  */
 @layer components {
   [data-shape="almond"] {
-    --nail-almond: inline;
+    --nail-almond: 1;
   }
   [data-shape="coffin"] {
-    --nail-coffin: inline;
+    --nail-coffin: 1;
   }
   [data-shape="square"] {
-    --nail-square: inline;
+    --nail-square: 1;
   }
   [data-finish="gloss"] {
     --nail-polish: inline;
@@ -615,14 +639,17 @@
     --nail-french: inline;
   }
 
+  [data-nail-shape] {
+    opacity: var(--shown);
+  }
   [data-nail-shape="almond"] {
-    display: var(--nail-almond, none);
+    --shown: var(--nail-almond, 0);
   }
   [data-nail-shape="coffin"] {
-    display: var(--nail-coffin, none);
+    --shown: var(--nail-coffin, 0);
   }
   [data-nail-shape="square"] {
-    display: var(--nail-square, none);
+    --shown: var(--nail-square, 0);
   }
   [data-nail-layer="polish"] {
     display: var(--nail-polish, none);
@@ -638,6 +665,9 @@
   }
   [data-nail-layer="french"] {
     display: var(--nail-french, none);
+  }
+  [data-nail-layer="brush"] {
+    display: var(--nail-brush, none);
   }
 }
 
@@ -719,5 +749,388 @@
   :focus-visible {
     outline: 2px solid --theme(--color-focus inline);
     outline-offset: 3px;
+  }
+}
+
+/*
+ * Motion (brief §7; DS §3.3, §8.2; Tech §5, §6; PRD §10, 28 Dec, J20).
+ *
+ * All of it but what a press starts asks for `prefers-reduced-motion:
+ * no-preference`, so with reduced motion every element is simply in its final
+ * state, also when the setting changes in the middle of a visit; and for
+ * `screen`, so print shows everything. Only `transform` (with `translate`,
+ * `scale` and `rotate`), `opacity` and `stroke-dashoffset` move, plus the nail
+ * colours.
+ *
+ * Lengths and angles inside an icon are in its 48 viewBox units: 8 units are
+ * 4 px at 24 px.
+ */
+
+/* A line draws itself. The dash pattern and offset leave no dot of its round cap. */
+@keyframes draw {
+  from {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.001;
+  }
+  to {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+/* Two names for one motion: changing the name starts it again. */
+@keyframes brush-1 {
+  from {
+    stroke-dashoffset: 1.001;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes brush-2 {
+  from {
+    stroke-dashoffset: 1.001;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rise-1 {
+  from {
+    opacity: 0;
+    translate: 0 var(--reveal-distance);
+  }
+}
+@keyframes rise-2 {
+  from {
+    opacity: 0;
+    translate: 0 var(--reveal-distance);
+  }
+}
+/* Icon micro-motions that play once: they end where they began. */
+@keyframes blink {
+  50% {
+    transform: scaleY(0.15);
+  }
+}
+@keyframes rock {
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes hop-ground {
+  50% {
+    transform: scaleX(0.7);
+  }
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.1);
+  }
+}
+@keyframes drip {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.4);
+  }
+}
+
+@layer components {
+  /*
+   * What a press starts: the brush in Shade studio, the tick and the result in
+   * Offers (S14; nothing is remounted). They hang on a state that stays, so
+   * inside the media query they would play again, without a press, each time
+   * reduced motion goes off. Here the name stays and the duration is 0 (§8.2).
+   */
+  [data-turn="1"] [data-brush] {
+    animation: brush-1 var(--duration-brush) var(--ease-pen);
+  }
+  [data-turn="2"] [data-brush] {
+    animation: brush-2 var(--duration-brush) var(--ease-pen);
+  }
+  [aria-pressed="true"] > svg > [data-part="tick"] {
+    animation: draw var(--duration-slide) var(--ease-pen);
+  }
+  [data-bundle-result][data-turn="1"] > p {
+    animation: rise-1 var(--duration-reveal) var(--ease-out);
+  }
+  [data-bundle-result][data-turn="2"] > p {
+    animation: rise-2 var(--duration-reveal) var(--ease-out);
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /*
+     * Section reveals and icon draw-on. `OnView` sets data-motion: "wait"
+     * below the viewport, "run" once in view. A block that holds the keyboard
+     * focus is never hidden.
+     */
+    [data-reveal][data-motion="wait"]:not(:focus-within) {
+      opacity: 0;
+      translate: 0 var(--reveal-distance);
+    }
+    [data-reveal][data-motion="run"] {
+      transition:
+        opacity var(--duration-reveal) var(--ease-out),
+        translate var(--duration-reveal) var(--ease-out);
+      transition-delay: calc(var(--i, 0) * var(--stagger));
+    }
+    [data-icon][data-motion="wait"] path {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 1.001;
+    }
+    [data-icon][data-motion="run"] path {
+      animation: draw var(--duration-draw) var(--ease-pen) backwards;
+      animation-delay: calc((var(--i, 0) + var(--n, 0)) * var(--stagger));
+    }
+
+    /*
+     * Shade studio (F10.1): after a pick the layers change colour over 400 ms
+     * and the brush stroke in the new colour runs from cuticle to tip in
+     * 500 ms, both from the frame in which the bottle starts. The shapes
+     * cross-fade. data-turn is "0" until the first pick.
+     */
+    [data-shape]:not([data-turn="0"]) {
+      --nail-brush: inline;
+      --nail-fade: calc(var(--duration-slide) / 2);
+
+      [data-coat="coat"] stop {
+        transition: stop-color var(--duration-swatch) var(--ease-in-out);
+      }
+      [data-look-group="shape"] path {
+        transition: fill var(--duration-swatch) var(--ease-in-out);
+      }
+    }
+    /*
+     * Rules match inside a <use> only if they start there, hence the variable.
+     * The new shape fades in over the old one, which fades out after it, so
+     * the nail is never half transparent.
+     */
+    [data-nail-shape] {
+      transition: opacity var(--nail-fade, 0ms) var(--ease-in-out)
+        calc((1 - var(--shown)) * var(--nail-fade, 0ms));
+    }
+
+    /*
+     * Micro-motions. The link, button or [data-micro] block around an icon
+     * turns them on: --on is 1 for parts that move and stay while it is
+     * hovered, focused or pressed, and the names start those that play once.
+     */
+    :is(a, button, [data-micro]):is(:focus-visible, :active) {
+      --on: 1;
+      --blink: blink;
+      --rock: rock;
+      --hop: hop;
+      --hop-ground: hop-ground;
+      --beat: beat;
+    }
+    [data-micro]:has(:focus-visible) {
+      --rock: rock;
+    }
+    /* A tap is shorter than the motion: the focus it leaves lets it finish. */
+    [data-bottombar] a:focus {
+      --rock: rock;
+    }
+    @media (hover: hover) {
+      :is(a, button, [data-micro]):hover {
+        --on: 1;
+        --blink: blink;
+        --rock: rock;
+        --hop: hop;
+        --hop-ground: hop-ground;
+        --beat: beat;
+      }
+      [data-bundle]:has([data-offers-call]:hover) {
+        --lid: 1;
+      }
+      [data-look-group="shade"] button:hover {
+        --lift: 1;
+      }
+      /* The outline of a shape redraws, tip first. */
+      [data-look-group="shape"]
+        button:hover
+        [data-icon]:not([data-motion])
+        path {
+        animation: draw 360ms var(--ease-pen);
+      }
+    }
+    [data-bundle]:has([data-offers-call]:is(:focus-visible, :active)) {
+      --lid: 1;
+    }
+
+    [data-icon="arrow"] {
+      overflow: visible;
+    }
+    [data-part="arrow"] {
+      transform: translateX(calc(var(--on, 0) * 8px));
+      transition: transform 240ms var(--ease-out);
+    }
+    :is(
+      [data-part="bottle"],
+      [data-part="toes"],
+      [data-part="strip"],
+      [data-part="minute"],
+      [data-part="lid"],
+      [data-part="cross"],
+      [data-part="chevron"]
+    ) {
+      transition: transform var(--duration-micro) var(--ease-out);
+    }
+    [data-part="bottle"] {
+      transform: rotate(calc(var(--on, 0) * 8deg));
+    }
+    /* The upright bottle's drop is hidden at rest; the tipped one's is not. */
+    [data-icon="polish-bottle"]:not([data-variant]) [data-part="drip"] {
+      opacity: var(--on, 0);
+      transform: translateY(calc((var(--on, 0) - 1) * 3px))
+        scale(calc(0.4 + var(--on, 0) * 0.6));
+      transition:
+        opacity var(--duration-micro) var(--ease-out),
+        transform var(--duration-micro) var(--ease-out);
+      transition-delay: calc(var(--on, 0) * var(--stagger));
+    }
+    [data-part="toes"] {
+      transform: rotate(calc(var(--on, 0) * -9deg));
+    }
+    [data-part="strip"] {
+      transform: rotate(calc(var(--on, 0) * -6deg));
+    }
+    /* Not a quarter turn: it would stop on the hour hand. */
+    [data-part="minute"] {
+      transform: rotate(calc(var(--on, 0) * 60deg));
+    }
+    [data-part="lid"] {
+      transform: translateY(calc(var(--lid, 0) * -6px))
+        rotate(calc(var(--lid, 0) * -6deg));
+    }
+    [data-part="cross"] {
+      transform: rotate(calc(var(--on, 0) * 90deg));
+    }
+    [data-part="chevron"] {
+      transform: translateX(calc(var(--on, 0) * 4px));
+    }
+    [data-variant="left"] [data-part="chevron"] {
+      transform: translateX(calc(var(--on, 0) * -4px));
+    }
+    [data-part="eyelid"] {
+      animation: var(--blink, none) var(--duration-micro) var(--ease-in-out);
+    }
+    [data-part="handset"] {
+      animation: var(--rock, none) var(--duration-micro) var(--ease-in-out);
+    }
+    [data-part="pin"] {
+      animation: var(--hop, none) var(--duration-micro) var(--ease-in-out);
+    }
+    [data-part="ground"] {
+      animation: var(--hop-ground, none) var(--duration-micro)
+        var(--ease-in-out);
+    }
+    [data-part="heart"] {
+      animation: var(--beat, none) var(--duration-micro) var(--ease-in-out);
+    }
+    /* The 404's bottle drips once, as the page opens. */
+    [data-not-found-bottle] [data-part="drip"] {
+      animation: drip var(--duration-micro) var(--ease-out) 400ms backwards;
+    }
+
+    /* Header (DS §7.16): the shadow fades in, the current item's line grows. */
+    [data-header]::after {
+      transition: opacity var(--duration-hover) var(--ease-out);
+    }
+    [data-header] nav a::after {
+      transition: scale var(--duration-slide) var(--ease-out);
+    }
+
+    /* Pressed scale and the swatch's hover lift (DS §7.1, §7.8). */
+    :is([data-button], [data-bundle-toggle], [data-look-option]) {
+      transition: scale var(--duration-press) var(--ease-out);
+    }
+    [data-swatch] {
+      translate: 0 calc(var(--lift, 0) * -2px);
+      transition:
+        translate var(--duration-hover) var(--ease-out),
+        scale var(--duration-press) var(--ease-out);
+    }
+
+    /*
+     * A tab's panel fades in. `OnView` marks the body after hydration, so the
+     * panel that is open on load just shows.
+     */
+    [data-tab-panel] {
+      transition: opacity var(--duration-hover) var(--ease-out);
+    }
+    @starting-style {
+      [data-on-view] [data-tab-panel] {
+        opacity: 0;
+      }
+    }
+
+    /* Offers (S14): the tick and the result are above the media query. */
+    [data-bundle-underline] {
+      transition: opacity var(--duration-hover) var(--ease-out);
+    }
+
+    /* Lightbox (DS §7.18): it fades in, and one photo into the next. */
+    [data-lightbox][open] {
+      animation: appear var(--duration-hover) var(--ease-in-out);
+    }
+    [data-lightbox-image] {
+      position: relative;
+    }
+    [data-lightbox-slide] {
+      position: relative;
+      z-index: 1;
+      animation: appear var(--duration-hover) var(--ease-in-out);
+    }
+    /*
+     * The last photo stays under the new one, in the size it had, and fades
+     * out in the second half, when the new one covers it. Below 768 px every
+     * photo is 4:5 (DS §7.18).
+     */
+    [data-lightbox-slide][hidden] {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 0;
+      width: min(
+        var(--box-w),
+        var(--box-h) * var(--own-ratio),
+        var(--slide-max)
+      );
+      height: auto;
+      aspect-ratio: var(--own-ratio);
+      opacity: 0;
+      translate: -50% -50%;
+      transition:
+        opacity calc(var(--duration-hover) / 2) var(--ease-in-out)
+          calc(var(--duration-hover) / 2),
+        display var(--duration-hover) allow-discrete;
+      --own-ratio: 4 / 5;
+
+      @media (width >= 48rem) {
+        --own-ratio: var(--slide-ratio);
+      }
+    }
+
+    /* FAQ (DS §7.13): the plus turns into a cross. */
+    [data-faq-plus] {
+      transition: rotate 240ms var(--ease-out);
+    }
+
+    /* Visit (DS §7.14): the status fades into its reserved line. */
+    [data-visit-status] > * {
+      animation: appear var(--duration-hover) var(--ease-out);
+    }
   }
 }

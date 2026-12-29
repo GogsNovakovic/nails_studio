@@ -77,7 +77,7 @@ function Block({
   children: ReactNode;
 }) {
   return (
-    <div className="mt-8">
+    <div data-micro="" className="mt-8">
       <h3 className="flex items-center gap-2 text-title">
         {icon}
         {label}

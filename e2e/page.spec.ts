@@ -54,9 +54,16 @@ function focusStop(): Stop | null {
   const reach = outline
     ? parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth)
     : 0;
-  // What the user sees 4 px inside the top-left corner is this element.
-  const x = Math.min(Math.max(r.left + 4, 0), innerWidth - 1);
-  const y = Math.min(Math.max(r.top + 4, 0), innerHeight - 1);
+  // What the user sees 4 px inside the top-left corner is this element. A
+  // round corner starts further in, or the point would lie outside it.
+  const radius = Math.min(
+    parseFloat(cs.borderTopLeftRadius) || 0,
+    r.width / 2,
+    r.height / 2,
+  );
+  const inset = 4 + radius * (1 - Math.SQRT1_2);
+  const x = Math.min(Math.max(r.left + inset, 0), innerWidth - 1);
+  const y = Math.min(Math.max(r.top + inset, 0), innerHeight - 1);
   const hit = document.elementFromPoint(x, y);
   const topmost = !!hit && (hit === el || el.contains(hit));
   const inChrome = !!el.closest("header") || (!!bar && bar.contains(el));
@@ -110,8 +117,13 @@ async function walk(page: Page, key: "Tab" | "Shift+Tab"): Promise<Stop[]> {
   return stops;
 }
 
-async function keyboardPass(page: Page, narrow: boolean) {
+async function keyboardPass(page: Page, narrow: boolean, video: boolean) {
   await gotoHydrated(page);
+  // The pause button arrives with the video (F12.2), so it is there for the
+  // whole walk or, with reduced motion, not at all.
+  const pause = page.locator("[data-hero-video] button");
+  if (video) await expect(pause).toBeVisible();
+  else await expect(pause).toHaveCount(0);
   const forward = await walk(page, "Tab");
   expect(forward.length, "the walk ends: focus leaves the page").toBeLessThan(
     MAX_STOPS,
@@ -152,7 +164,7 @@ for (const viewport of VIEWPORTS) {
     test("Tab and Shift+Tab reach every control, visibly, in order", async ({
       page,
     }) => {
-      await keyboardPass(page, viewport.width < 768);
+      await keyboardPass(page, viewport.width < 768, true);
     });
 
     test("the 404: Tab and Shift+Tab reach every control, visibly, in order", async ({
@@ -267,7 +279,7 @@ for (const viewport of VIEWPORTS) {
     });
 
     test("keyboard pass still holds", async ({ page }) => {
-      await keyboardPass(page, viewport.width < 768);
+      await keyboardPass(page, viewport.width < 768, false);
     });
   });
 }

@@ -2,7 +2,7 @@ import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 
 /**
  * Clock (Visit hours, bottom bar). Pen order: face, hour hand, minute hand.
- * Micro-motion (T4.1): the minute hand moves about the centre.
+ * Micro-motion: the minute hand moves about the centre.
  */
 export function Clock(props: IconProps) {
   return (

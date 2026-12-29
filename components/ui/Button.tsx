@@ -18,8 +18,8 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
  *   for example `<Phone className="[--icon:20]" />`.
  *
  * Focus uses the global outline (DS §7.12). Hover applies under
- * `(hover: hover)` only (Tailwind 4 default). No easing or duration yet:
- * motion is T4.1.
+ * `(hover: hover)` only (Tailwind 4 default). The pressed scale takes 120 ms,
+ * set on `data-button` in `app/globals.css`.
  */
 
 type ButtonLinkProps = Omit<ComponentPropsWithoutRef<"a">, "className"> & {

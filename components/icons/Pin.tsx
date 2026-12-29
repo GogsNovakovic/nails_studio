@@ -3,7 +3,7 @@ import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 /**
  * Pin (Visit address, the map pin). Pen order: pin outline, inner ring, ground.
  * The tip stands 4.5 units above the bottom of the ground arc, so it clears it at 24 px.
- * Micro-motion (T4.1): the pin hops; `pin` pivots on its tip and `ground` narrows about
+ * Micro-motion: the pin hops; `pin` pivots on its tip and `ground` narrows about
  * its centre. Transform lengths on these groups are viewBox units (1 unit = --icon/48 px).
  */
 export function Pin(props: IconProps) {

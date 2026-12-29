@@ -3,7 +3,7 @@ import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 /**
  * Waxing (Services): a wax strip peeling off the skin, three hairs where it has lifted.
  * Pen order: skin, the hairs (rooted on the skin line), then the strip.
- * Micro-motion (T4.1): the strip pulls; `strip` pivots on its stuck end.
+ * Micro-motion: the strip pulls; `strip` pivots on its stuck end.
  */
 export function Wax(props: IconProps) {
   return (

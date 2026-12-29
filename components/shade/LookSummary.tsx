@@ -18,7 +18,8 @@ import { useLook } from "./ShadeProvider";
  * - Below 768 px the line reserves two lines, so a longer look never moves the
  *   Call.
  *
- * T4.1 hook: `data-look-summary` (the Sparkle twinkles when it changes).
+ * `data-look-summary` is the hook for the Sparkle's twinkle, which comes after
+ * launch (PRD §10, 28 Dec, J20).
  */
 type LookSummaryProps = {
   /** The order of the parts, from the summary template in `content/copy.ts`. */
@@ -26,7 +27,7 @@ type LookSummaryProps = {
 };
 
 export function LookSummary({ order }: LookSummaryProps) {
-  const { look, options, picked } = useLook();
+  const { look, options, picks } = useLook();
   const labels = order.map(
     (key) => options[key].find(({ id }) => id === look[key])?.label ?? "",
   );
@@ -58,7 +59,7 @@ export function LookSummary({ order }: LookSummaryProps) {
         ))}
       </p>
       <p aria-live="polite" aria-atomic="true" className="sr-only">
-        {picked ? labels.join(", ") : null}
+        {picks ? labels.join(", ") : null}
       </p>
     </>
   );

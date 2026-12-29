@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { NAIL_FRAME, NAIL_SHAPES } from "@/components/icons/nail-shapes";
 import {
   frenchBase,
@@ -17,6 +19,11 @@ import {
  *   the visible layers: `NailHand` sets the look, `app/globals.css` turns
  *   `data-nail-shape` and `data-nail-layer` on. The gradients read the shade's
  *   variables, so this stays inside the `NailHand` wrapper.
+ * - A new colour is painted twice in parallel (DS §3.3; F10.1): the layers
+ *   themselves change over 400 ms (the stops of the "coat" gradients), and
+ *   over them the "brush" layer, already in the new colour, is uncovered from
+ *   cuticle to tip in 500 ms by a mask with one thick stroke (`data-brush`).
+ *   At rest the mask is empty. The motion is in `app/globals.css`.
  * - Finger lines stop just inside the nail walls and the nails paint over
  *   them, so every shape joins without a gap: lines first, then nails.
  * - Two frames `<use>` the drawing. From 768 px it lies across the box, scaled
@@ -27,7 +34,8 @@ import {
  *   Its percentage is the box's width, so it stays on this element, which is
  *   as wide as the hand's columns.
  *
- * T4.1 hooks: `data-hand`, `data-nail`, `data-nail-shape`, `data-nail-layer`.
+ * Hooks: `data-hand`, `data-nail`, `data-nail-shape`, `data-nail-layer`,
+ * `data-coat`, `data-brush`.
  */
 
 const LINES = [
@@ -123,6 +131,20 @@ const CHROME_COLOURS = {
   shadow: "var(--nail-shadow)",
 } as const;
 
+/**
+ * Every colour of the shade is a gradient, also the flat French tip, because
+ * browsers animate a gradient's stops everywhere but not a fill inside a
+ * <use>. Each exists twice: "coat" changes over 400 ms, "brush" at once.
+ */
+const COATS = ["coat", "brush"] as const;
+
+/**
+ * The brush stroke, in the nail's frame: 26 units wide with a round end, along
+ * the nail. It starts with its end on the cuticle and stops when the corners
+ * of the widest tip are covered.
+ */
+const BRUSH = { d: "M24 56V8", width: 26 } as const;
+
 type HandArtProps = {
   /** Prefix of the SVG ids, so they stay unique on the page. */
   idPrefix: string;
@@ -148,39 +170,70 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
       {/* Always rendered: gradients inside display: none do not paint. */}
       <svg width="0" height="0" className="absolute">
         <defs>
-          <linearGradient
-            id={id("polish")}
-            gradientUnits="userSpaceOnUse"
-            x1="0"
-            y1={CUTICLE.y}
-            x2="0"
-            y2={TIP_Y.almond}
+          {COATS.map((coat) => (
+            <Fragment key={coat}>
+              <linearGradient
+                id={id(`${coat}-polish`)}
+                data-coat={coat}
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1={CUTICLE.y}
+                x2="0"
+                y2={TIP_Y.almond}
+              >
+                <stop
+                  style={{ stopColor: "var(--nail-from, var(--nail-color))" }}
+                />
+                <stop offset="1" style={{ stopColor: "var(--nail-color)" }} />
+              </linearGradient>
+              <linearGradient id={id(`${coat}-tip`)} data-coat={coat}>
+                <stop style={{ stopColor: "var(--nail-color)" }} />
+              </linearGradient>
+              <linearGradient
+                id={id(`${coat}-chrome`)}
+                data-coat={coat}
+                gradientUnits="userSpaceOnUse"
+                x1={CUTICLE.x - NAIL_FRAME.width / 2}
+                y1="0"
+                x2={CUTICLE.x + NAIL_FRAME.width / 2}
+                y2="0"
+              >
+                {handFinishes.chrome.stops.map(({ offset, colour }) => (
+                  <stop
+                    key={offset}
+                    offset={offset}
+                    style={{ stopColor: CHROME_COLOURS[colour] }}
+                  />
+                ))}
+              </linearGradient>
+            </Fragment>
+          ))}
+          <mask
+            id={id("brush")}
+            maskUnits="userSpaceOnUse"
+            x="12"
+            y="0"
+            width="24"
+            height="48"
+            style={{ maskType: "alpha" }}
           >
-            <stop
-              style={{ stopColor: "var(--nail-from, var(--nail-color))" }}
+            <path
+              data-brush=""
+              d={BRUSH.d}
+              pathLength={1}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={BRUSH.width}
+              strokeLinecap="round"
+              strokeDasharray="1 2"
+              strokeDashoffset="1.001"
             />
-            <stop offset="1" style={{ stopColor: "var(--nail-color)" }} />
-          </linearGradient>
-          <linearGradient
-            id={id("chrome")}
-            gradientUnits="userSpaceOnUse"
-            x1={CUTICLE.x - NAIL_FRAME.width / 2}
-            y1="0"
-            x2={CUTICLE.x + NAIL_FRAME.width / 2}
-            y2="0"
-          >
-            {handFinishes.chrome.stops.map(({ offset, colour }) => (
-              <stop
-                key={offset}
-                offset={offset}
-                style={{ stopColor: CHROME_COLOURS[colour] }}
-              />
-            ))}
-          </linearGradient>
+          </mask>
           {shapes.map((shape) => (
             <linearGradient
               key={shape.id}
               id={id(`band-${shape.id}`)}
+              data-coat="coat"
               gradientUnits="userSpaceOnUse"
               {...bandLine(shape.id)}
             >
@@ -205,21 +258,47 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
               const d = NAIL_SHAPES[shape.id];
               return (
                 <g key={shape.id} data-nail-shape={shape.id}>
-                  <path data-nail-layer="polish" fill={url("polish")} d={d} />
-                  <path data-nail-layer="chrome" fill={url("chrome")} d={d} />
                   <path
-                    data-nail-layer="cat-eye"
-                    fill={url(`band-${shape.id}`)}
+                    data-nail-layer="polish"
+                    fill={url("coat-polish")}
+                    d={d}
+                  />
+                  <path
+                    data-nail-layer="chrome"
+                    fill={url("coat-chrome")}
                     d={d}
                   />
                   <g data-nail-layer="french">
                     <path fill={frenchBase} d={d} />
                     <path
-                      fill="var(--nail-color)"
+                      fill={url("coat-tip")}
                       clipPath={url(`tip-${shape.id}`)}
                       d={d}
                     />
                   </g>
+                  <g data-nail-layer="brush" mask={url("brush")}>
+                    <path
+                      data-nail-layer="polish"
+                      fill={url("brush-polish")}
+                      d={d}
+                    />
+                    <path
+                      data-nail-layer="chrome"
+                      fill={url("brush-chrome")}
+                      d={d}
+                    />
+                    <path
+                      data-nail-layer="french"
+                      fill={url("brush-tip")}
+                      clipPath={url(`tip-${shape.id}`)}
+                      d={d}
+                    />
+                  </g>
+                  <path
+                    data-nail-layer="cat-eye"
+                    fill={url(`band-${shape.id}`)}
+                    d={d}
+                  />
                   <path
                     data-nail-layer="gloss"
                     fill="none"

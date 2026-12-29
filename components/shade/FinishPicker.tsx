@@ -6,7 +6,8 @@ import { LookButton } from "./LookButton";
  * Finish picker (F10.3, F10.4; DS §7.10): four words in one row, 24 px apart,
  * 16 px below 360 px. Every target is at least 44 × 44 px ("Gloss" is
  * narrower than that at 375 px, J11), the text left-aligned and the 2 px
- * underline the word's width. T4.1 slides it (J8), on `data-look-underline`.
+ * underline the word's width, on `data-look-underline`; it does not slide
+ * (PRD §10, 28 Dec, J20).
  */
 
 /** `idPrefix` makes the label's id, `{idPrefix}-finish`. */

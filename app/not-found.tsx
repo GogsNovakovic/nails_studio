@@ -15,8 +15,8 @@ import { telHref } from "@/lib/links";
  * 404 (F9.1; brief §4.14; DS §2 P2; PRD §10, 17 Dec, D5, D19, D22, R7;
  * 24 Dec, J16). `next build` writes it to `out/404.html`.
  *
- * The bottle lies tipped with its drop drawn at rest; the one drip on load is
- * T4.1 (`data-not-found-bottle`).
+ * The bottle lies tipped with its drop drawn at rest; it drips once on load
+ * (`data-not-found-bottle` in `app/globals.css`).
  *
  * Layout: from 1024 px the bottle (96 px) in columns 1 to 4 and the text in 5
  * to 11; from 768 px in 1 to 2 and 3 to 8, the buttons in a row. Below, the

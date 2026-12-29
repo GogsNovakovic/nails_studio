@@ -1,8 +1,8 @@
 import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 
 /**
- * Sparkle (Shade studio, "Your look"). Micro-motion (T4.1): the main star twinkles once per
- * look change (scale 0.85 to 1 and a 15° turn about its centre).
+ * Sparkle (Shade studio, "Your look"). It draws on. Micro-motion after launch (J20): the
+ * main star twinkles once per look change (scale 0.85 to 1 and a 15° turn about its centre).
  */
 export function Sparkle(props: IconProps) {
   return (

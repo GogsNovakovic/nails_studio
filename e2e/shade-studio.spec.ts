@@ -1,5 +1,4 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import sharp from "sharp";
 
 import { NAIL_SHAPES } from "@/components/icons/nail-shapes";
 import { copy } from "@/content/copy";
@@ -30,6 +29,20 @@ import {
   tokenColour,
   waitForHydration,
 } from "./helpers";
+import {
+  BASE,
+  COLOUR_TOLERANCE,
+  FINGERS,
+  SECTION,
+  TIP,
+  distance,
+  nailPoints,
+  paintedAt,
+  rgb,
+  type NailBoxes,
+  type Point,
+  type Rgb,
+} from "./nails";
 
 /**
  * Shade studio in the browser (T2.6): F10.1 and F10.3 for the hand, F10.2,
@@ -44,7 +57,6 @@ import {
  * result does not depend on the platform's fonts.
  */
 
-const SECTION = "#shade-studio";
 const KEYS = ["shade", "shape", "finish"] as const;
 type Key = (typeof KEYS)[number];
 
@@ -60,7 +72,6 @@ const WIDTHS = [
   { width: 375, height: 667 },
   { width: 320, height: 568 },
 ] as const;
-const FINGERS = 5;
 
 /** WCAG 2.5.5 and DS §7.8 to §7.10 (J11): every target is at least this. */
 const MIN_TARGET_PX = 44;
@@ -70,8 +81,6 @@ const LAYOUT_EPSILON_PX = 0.5;
 const SIZE_TOLERANCE_PX = 1;
 /** F10.1. */
 const PAINT_LIMIT_MS = 500;
-/** Per channel, for a point inside a flat fill. */
-const COLOUR_TOLERANCE = 8;
 /**
  * Per channel, at a gradient's stop (chrome) and in the cat-eye band's solid
  * core, 1.7 px on the phone. The colours told apart are 100 or more away.
@@ -795,104 +804,6 @@ test.describe("regressions found while building T2.6", () => {
 /* The painted hand                                                          */
 /* ------------------------------------------------------------------------ */
 
-type Point = { x: number; y: number };
-type NailBoxes = {
-  box: { left: number; top: number; right: number; bottom: number };
-  /** Per finger, `points` (nail frame) as positions inside the hand's box. */
-  nails: Record<string, Point[]>;
-};
-
-/**
- * Where points of the 48 × 48 nail frame land on screen for all five nails,
- * through the visible frame's matrix and each nail's own transform. With a
- * path instead of points, 120 points along that outline.
- */
-function nailPoints(
-  hand: Element,
-  { points, path }: { points?: Point[]; path?: string },
-): NailBoxes {
-  const frame = [
-    ...hand.querySelectorAll<SVGSVGElement>("svg[viewBox]"),
-  ].filter((svg) => getComputedStyle(svg).display !== "none");
-  if (frame.length !== 1) throw new Error(`${frame.length} visible frames`);
-  const use = frame[0].querySelector("use")!;
-  const toScreen = use.getScreenCTM()!;
-  let source = points ?? [];
-  if (path) {
-    const outline = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "path",
-    );
-    outline.setAttribute("d", path);
-    const length = outline.getTotalLength();
-    source = Array.from({ length: 120 }, (_, i) => {
-      const { x, y } = outline.getPointAtLength((length * i) / 120);
-      return { x, y };
-    });
-  }
-  const r = hand.getBoundingClientRect();
-  const nails: Record<string, Point[]> = {};
-  for (const nail of hand.querySelectorAll<SVGUseElement>("[data-nail]")) {
-    const place = nail.transform.baseVal.consolidate()!.matrix;
-    nails[nail.dataset.nail!] = source.map(({ x, y }) => {
-      const p = new DOMPoint(x, y)
-        .matrixTransform(DOMMatrix.fromMatrix(place))
-        .matrixTransform(toScreen);
-      return { x: p.x - r.left, y: p.y - r.top };
-    });
-  }
-  return {
-    box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
-    nails,
-  };
-}
-
-type Rgb = readonly [number, number, number];
-const rgb = (hex: string): Rgb => [
-  parseInt(hex.slice(1, 3), 16),
-  parseInt(hex.slice(3, 5), 16),
-  parseInt(hex.slice(5, 7), 16),
-];
-const distance = (a: Rgb, b: Rgb) =>
-  Math.max(...a.map((channel, i) => Math.abs(channel - b[i])));
-
-/**
- * The painted colour at `points` (nail frame) on each of the five nails, from
- * a screenshot of the viewport. Returns one list per point, thumb to little.
- */
-async function paintedAt(page: Page, points: Point[]): Promise<Rgb[][]> {
-  const hand = page.locator(`${SECTION} [data-hand]`);
-  await hand.evaluate((el) =>
-    el.scrollIntoView({ block: "center", behavior: "instant" }),
-  );
-  await nextFrames(page);
-  const { box, nails } = await hand.evaluate(nailPoints, { points });
-  // The viewport, not the element: an element screenshot starts on a whole
-  // pixel, up to 1 px off the hand's own fractional position.
-  const png = await page.screenshot({
-    style: "header, [data-bottombar] { visibility: hidden !important; }",
-  });
-  const { data, info } = await sharp(png)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const scale = info.width / page.viewportSize()!.width;
-  const fingers = Object.values(nails);
-  expect(fingers).toHaveLength(FINGERS);
-  return points.map((_, i) =>
-    fingers.map((nail) => {
-      const x = Math.floor((box.left + nail[i].x) * scale);
-      const y = Math.floor((box.top + nail[i].y) * scale);
-      const at = (y * info.width + x) * info.channels;
-      return [data[at], data[at + 1], data[at + 2]] as const;
-    }),
-  );
-}
-
-/** Flat polish near the cuticle, left of the gloss highlight. */
-const BASE: Point = { x: 20, y: 34 };
-/** Inside the French tip on all three shapes (smile centres 15.6 to 18.5). */
-const TIP: Point = { x: 24, y: 12 };
 /** Inside the square outline only: the tapered shapes are narrower here. */
 const SQUARE_CORNER: Point = { x: 17, y: 12 };
 /** Inside coffin; on almond's outline, which is a point here. Coffin only. */
@@ -1066,47 +977,52 @@ for (const viewport of VIEWPORTS) {
       }
     });
 
-    test("F10.1, J8: the new colour is painted at once, well within 500 ms, with nothing animated", async ({
-      page,
-    }) => {
-      await gotoHydrated(page);
-      await option(page, "shade", "cherry").scrollIntoViewIfNeeded();
-      const hex = shades.find((s) => s.id === "neon-pink")!.hex;
-      const result = await page.evaluate(
-        async ([selector, colour]) => {
-          const section = document.querySelector(selector)!;
-          const button = section.querySelector<HTMLElement>(
-            '[data-look-option="neon-pink"]',
-          )!;
-          const nail = section.querySelector(
-            '[data-hand] [data-nail-shape="almond"] [data-nail-layer="polish"]',
-          )!;
-          const start = performance.now();
-          button.click();
-          const shown = () =>
-            getComputedStyle(nail)
-              .getPropertyValue("--nail-color")
-              .trim()
-              .toUpperCase() === colour;
-          let frames = 0;
-          while (!shown() && frames < 120) {
+    // With motion allowed the colour is brushed on: `motion.spec.ts` (J20).
+    test.describe("with reduced motion", () => {
+      test.use({ reducedMotion: "reduce" });
+
+      test("F10.1, J8, J20: the new colour is painted at once, well within 500 ms, with nothing animated", async ({
+        page,
+      }) => {
+        await gotoHydrated(page);
+        await option(page, "shade", "cherry").scrollIntoViewIfNeeded();
+        const hex = shades.find((s) => s.id === "neon-pink")!.hex;
+        const result = await page.evaluate(
+          async ([selector, colour]) => {
+            const section = document.querySelector(selector)!;
+            const button = section.querySelector<HTMLElement>(
+              '[data-look-option="neon-pink"]',
+            )!;
+            const nail = section.querySelector(
+              '[data-hand] [data-nail-shape="almond"] [data-nail-layer="polish"]',
+            )!;
+            const start = performance.now();
+            button.click();
+            const shown = () =>
+              getComputedStyle(nail)
+                .getPropertyValue("--nail-color")
+                .trim()
+                .toUpperCase() === colour;
+            let frames = 0;
+            while (!shown() && frames < 120) {
+              await new Promise((resolve) => requestAnimationFrame(resolve));
+              frames += 1;
+            }
             await new Promise((resolve) => requestAnimationFrame(resolve));
-            frames += 1;
-          }
-          await new Promise((resolve) => requestAnimationFrame(resolve));
-          return {
-            shown: shown(),
-            ms: performance.now() - start,
-            animations: section.getAnimations({ subtree: true }).length,
-          };
-        },
-        [SECTION, hex] as const,
-      );
-      expect(result.shown).toBe(true);
-      expect(result.ms).toBeLessThan(PAINT_LIMIT_MS);
-      expect(result.animations).toBe(0);
-      const [base] = await paintedAt(page, [BASE]);
-      expectAll(base, hex, "right after the pick");
+            return {
+              shown: shown(),
+              ms: performance.now() - start,
+              animations: section.getAnimations({ subtree: true }).length,
+            };
+          },
+          [SECTION, hex] as const,
+        );
+        expect(result.shown).toBe(true);
+        expect(result.ms).toBeLessThan(PAINT_LIMIT_MS);
+        expect(result.animations).toBe(0);
+        const [base] = await paintedAt(page, [BASE]);
+        expectAll(base, hex, "right after the pick");
+      });
     });
   });
 }

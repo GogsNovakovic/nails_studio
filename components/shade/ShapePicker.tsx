@@ -16,7 +16,8 @@ import { LookButton } from "./LookButton";
  * Selected: the outline fills with the current shade. `--nail-fill` is the
  * icons' fill hook, `--nail-color` comes from the `NailHand` wrapper.
  *
- * T4.1 hooks: the icons' `pathLength` paths and `data-look-underline`.
+ * Motion: the outlines draw on in view and again, tip first, on hover
+ * (`app/globals.css`).
  */
 const OUTLINES: Record<ShapeId, ComponentType<IconProps>> = {
   almond: Almond,

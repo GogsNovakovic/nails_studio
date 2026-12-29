@@ -11,7 +11,9 @@ import { useLook } from "./ShadeProvider";
  * (DS §7.9) read them, so it wraps the stage and the pickers. The switches are
  * in `app/globals.css`.
  *
- * T4.1 hooks: `data-shape` and `data-finish`; the variables change in place.
+ * `data-turn` drives the look-change motion in `app/globals.css`: "0" until
+ * the first pick, so a look from the URL never animates, then "1" and "2" in
+ * turn, so every pick starts a new brush stroke.
  */
 type NailHandProps = {
   /** CSS variables per shade id (`--nail-color` and the finish colours). */
@@ -21,11 +23,12 @@ type NailHandProps = {
 };
 
 export function NailHand({ colours, className, children }: NailHandProps) {
-  const { look } = useLook();
+  const { look, picks } = useLook();
   return (
     <div
       data-shape={look.shape}
       data-finish={look.finish}
+      data-turn={picks && 2 - (picks & 1)}
       style={colours[look.shade]}
       className={className}
     >

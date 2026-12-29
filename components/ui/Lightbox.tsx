@@ -54,8 +54,9 @@ import {
  * takes space, and whether the page is pinch-zoomed. Back leaves the page and
  * does not close the viewer, which adds no history entry (E13).
  *
- * T4.1 hooks: `data-lightbox` (with the native `open`), `data-lightbox-slide`
- * on each slide, `data-lightbox-close`, `-previous`, `-next` on the buttons.
+ * Motion hooks (`app/globals.css`): `data-lightbox` (with the native `open`),
+ * `data-lightbox-slide` on each slide. The last photo stays under the new one,
+ * in its own size, for the 200 ms of the cross-fade.
  */
 
 export type LightboxItem = {
@@ -69,6 +70,13 @@ export type LightboxItem = {
   /** Width in px of the largest desktop file: never shown wider. */
   readonly maxWidth: number;
 };
+
+/** What the size formulas in `app/globals.css` need from a photo. */
+const sizeOf = ({ ratio, maxWidth }: LightboxItem) =>
+  ({
+    "--slide-ratio": ratio,
+    "--slide-max": `${maxWidth}px`,
+  }) as CSSProperties;
 
 type LightboxProps = {
   items: readonly LightboxItem[];
@@ -248,13 +256,7 @@ export function Lightbox({
       data-lightbox=""
       data-surface="plum"
       className="bg-page/96 backdrop:bg-transparent"
-      style={
-        item &&
-        ({
-          "--slide-ratio": item.ratio,
-          "--slide-max": `${item.maxWidth}px`,
-        } as CSSProperties)
-      }
+      style={item && sizeOf(item)}
       onClose={(event) => {
         // The event comes a task later: skip it if the viewer is open again.
         if (!event.currentTarget.open) {
@@ -277,19 +279,16 @@ export function Lightbox({
       }}
     >
       {button("close", closeLabel, closeIcon, () => dialogRef.current?.close())}
-      <div
-        data-lightbox-image=""
-        className="overflow-clip rounded-xs select-none"
-      >
+      <div data-lightbox-image="" className="select-none">
         {item &&
-          items.map(({ slide }, i) => (
+          items.map((each, i) => (
             <div
               key={i}
               data-lightbox-slide=""
               hidden={i !== index}
-              className="size-full"
+              style={sizeOf(each)}
             >
-              {slide}
+              {each.slide}
             </div>
           ))}
       </div>

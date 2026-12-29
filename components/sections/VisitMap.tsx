@@ -24,8 +24,8 @@ import { copy } from "@/content/copy";
  * - For assistive technology the plate is one image with a label; everything
  *   inside is hidden.
  *
- * T4.1 hooks: `data-visit-map`, `data-part` on the ink lines, `data-map-pin`;
- * every path has `pathLength="1"`.
+ * Motion hooks: `data-micro` on the plate, whose pin hops on hover. The ink
+ * lines carry `data-part` and `pathLength="1"` but stay still.
  */
 
 const PLATE = 588;
@@ -133,6 +133,7 @@ export function VisitMap({ className }: { className?: string }) {
         role="img"
         aria-label={visit.mapLabel}
         data-visit-map=""
+        data-micro=""
         className="@container relative aspect-square overflow-hidden rounded-xs bg-surface"
       >
         <svg

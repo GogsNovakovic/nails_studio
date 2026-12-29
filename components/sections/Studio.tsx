@@ -20,7 +20,7 @@ import { fill } from "@/lib/fill";
  * - Below 768: heading block and paragraphs beside the hanging number
  *   column; the plate between them at the full content width, cropped 3:2.
  *
- * T4.1 hooks: `data-reveal` on the text and on the plate.
+ * Motion hooks (`OnView`): `data-reveal` on the text and on the plate.
  */
 
 const SECTION = sections.find((section) => section.id === "studio")!;

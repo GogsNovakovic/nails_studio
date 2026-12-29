@@ -3,7 +3,10 @@ import { Fragment } from "react";
 import { preload } from "react-dom";
 
 import { Arrow } from "@/components/icons/Arrow";
+import { Pause } from "@/components/icons/Pause";
 import { Phone } from "@/components/icons/Phone";
+import { Play } from "@/components/icons/Play";
+import { HeroVideo } from "@/components/motion/HeroVideo";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ItalicText } from "@/components/ui/ItalicText";
@@ -11,27 +14,28 @@ import { copy } from "@/content/copy";
 import { sectionHref, telHref } from "@/lib/links";
 
 /**
- * Hero (PRD §6 item 2; F2.2, F12.4; brief §4.2; DS §2, §7.1, §7.4, §9;
- * Tech §7; PRD §10, 19 Dec, H1 to H8).
+ * Hero (PRD §6 item 2; F2.2, F12.1 to F12.4; brief §4.2; DS §2, §7.1, §7.4,
+ * §7.5, §9; Tech §7; PRD §10, 19 Dec, H1 to H8; 28 Dec, J20).
  *
  * A Server Component: the poster `<picture>` is in the prerendered HTML and is the
- * LCP element. T4.2 adds the video and the pause/play button as a client
- * island inside `[data-hero-media]`, next to the `<picture>`; until then
- * there is no video and no button (nothing moves, so nothing to pause).
+ * LCP element. The video and its pause/play button are the client island
+ * `HeroVideo` over it, with the poster's crop. The button is 24 px from the
+ * right and bottom edges on desktop; from 768 px it is 16 px under the top with
+ * its right edge on the content edge, below that 32 px from the right edge.
  *
  * Two layouts, one DOM:
  * - Desktop (1024 px and up, landscape): the poster fills the hero, height at
  *   least max(100svh - header, 640px), more with enlarged text; the text sits on it in columns 7 to 12 with
  *   its top at 16% of the hero height, all ink (safe box, DS §9).
  * - Below 1024 px or in portrait: the poster on top (16:9 from 768 px, the
- *   clamp box below), and a porcelain menu card overlapping it.
+ *   `MEDIA_HEIGHT` below), and a porcelain menu card overlapping it.
  *
  * DOM order is headline, lead, CTA row (H6); below 768 px the CTA row is
  * shown above the lead, so the Call stays above the bottom bar (P6).
  * The desktop "See prices" (1024 px and up, landscape) has its leader Arrow at
  * 24 px, 8 px after the text (H1; PRD §10, 20 Dec, B and G5); the menu-card
  * link used at every other size has none (brief §4.2). `data-hero-see-prices`
- * is the T4.1 hook for the arrow slide.
+ * names it for the tests; the arrow slides with every link or button it is in.
  */
 
 /** Same query on the `<source>`s and their preload; the desktop preload is its exact complement (H2). */
@@ -76,6 +80,22 @@ const desktopPoster = getImageProps({
   height: 1080,
 }).props;
 
+/**
+ * The crop of the poster and of the video over it. On a phone held upright it
+ * starts 9vw down the frame (5%), just above the cap, whatever the box height.
+ */
+const MEDIA =
+  "size-full object-cover max-md:portrait:object-[50%_-9vw] max-md:landscape:object-[50%_14%]";
+
+/**
+ * On a phone held upright 80vw of the frame show above the card, which laps
+ * 32 px over the box: from the cap to under the spot where the drop lands
+ * (43 to 49% of the frame). A short screen shows less at the bottom, so the
+ * card's Call stays above the bottom bar (270 px; P6).
+ */
+const MEDIA_HEIGHT =
+  "h-[clamp(180px,calc(100svh_-_270px),300px)] max-md:portrait:h-[max(180px,min(calc(100svh_-_270px),calc(80vw_+_32px)))]";
+
 // Desktop (1024 px and up, landscape) overrides, kept in one place.
 const ON_VIDEO_FOCUS = "lg:landscape:focus-visible:outline-focus-media";
 
@@ -116,7 +136,10 @@ export function Hero() {
     >
       <div
         data-hero-media=""
-        className="relative h-[clamp(180px,calc(100svh_-_270px),300px)] overflow-hidden md:aspect-video md:h-auto lg:landscape:absolute lg:landscape:inset-0 lg:landscape:aspect-auto lg:landscape:h-full"
+        className={[
+          "relative overflow-hidden md:aspect-video md:h-auto lg:landscape:absolute lg:landscape:inset-0 lg:landscape:aspect-auto lg:landscape:h-full",
+          MEDIA_HEIGHT,
+        ].join(" ")}
       >
         <picture>
           {/* Mobile first (art direction), each format best first. */}
@@ -151,9 +174,23 @@ export function Hero() {
             {...desktopPoster}
             alt={copy.hero.posterAlt}
             data-hero-poster=""
-            className="size-full object-cover max-md:portrait:object-[50%_8%] max-md:landscape:object-[50%_14%]"
+            className={MEDIA}
           />
         </picture>
+        <HeroVideo
+          mobileMedia={MOBILE_MEDIA}
+          videoClassName={MEDIA}
+          buttonClassName={[
+            "group absolute top-4 right-[max(32px,env(safe-area-inset-right))] z-10 grid size-[44px] place-items-center rounded-full",
+            "md:right-[max(var(--outer-right),calc(50%-var(--container-content)/2))]",
+            "lg:landscape:top-auto lg:landscape:right-6 lg:landscape:bottom-6",
+            "focus-visible:outline-focus-media",
+          ].join(" ")}
+          pauseLabel={copy.hero.pause}
+          playLabel={copy.hero.play}
+          pauseIcon={<Pause />}
+          playIcon={<Play />}
+        />
       </div>
 
       <div

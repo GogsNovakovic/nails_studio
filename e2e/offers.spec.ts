@@ -14,6 +14,7 @@ import {
   gotoHydrated,
   gotoNoJsMarkup,
   nextFrames,
+  settled,
   waitForHydration,
 } from "./helpers";
 
@@ -174,6 +175,8 @@ const offersState = (page: Page) => page.evaluate(readOffers);
 /** Checks every visible and announced part of the state for `mask`. */
 async function expectState(page: Page, mask: Mask, context: string) {
   const want = expected(mask);
+  // The tick and the underline fade (J20); the state is read at rest.
+  await settled(page);
   const state = await offersState(page);
   const on = (bit: number) => (mask & (1 << bit)) !== 0;
   expect(state, context).toMatchObject({

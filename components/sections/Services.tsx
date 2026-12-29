@@ -42,10 +42,11 @@ import { sectionHref } from "@/lib/links";
  *   meta and description at the full width. From 768 px, where it is under
  *   38rem (43rem at 768 px): description and meta go under the name.
  *
- * Hover, focus-visible and active fill the row with `bg-surface`, no
- * transition, inside the content box (G4). Hooks for T4.1: the list is
- * `data-reveal-group`, each row `data-reveal`, each link `data-services-row`
- * (the parent of the icon and arrow micro-motions).
+ * Hover, focus-visible and active fill the row with `bg-surface` at once,
+ * inside the content box (G4). Motion hooks (`OnView`): the list is
+ * `data-reveal-group`, each row `data-reveal`. The icon and the arrow move with
+ * the row link as in any link (`app/globals.css`); its `data-services-row` is a
+ * test hook.
  */
 
 const ICONS = {

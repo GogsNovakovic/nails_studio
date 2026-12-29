@@ -13,6 +13,8 @@ import {
   fontsReady,
   gotoHydrated,
   nextFrames,
+  revealAll,
+  settled,
   tokenColour,
 } from "./helpers";
 
@@ -565,6 +567,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await gotoHydrated(page);
+      await revealAll(page);
       for (const i of [G.g1, G.g3]) {
         await openPlate(page, i);
         const report = await axeScan(page);
@@ -678,8 +681,12 @@ async function browserDescription(page: Page): Promise<string> {
   return String(dialogs[0].description?.value ?? "");
 }
 
-/** Scroll position and the page boxes that must not move under the viewer. */
-function positions(page: Page) {
+/**
+ * Scroll position and the page boxes that must not move under the viewer,
+ * once the plates have finished their reveal (J20).
+ */
+async function positions(page: Page) {
+  await settled(page);
   return page.evaluate(() => ({
     y: window.scrollY,
     boxes: [...document.querySelectorAll("header a, #gallery h2, #gallery a")]
@@ -793,6 +800,8 @@ function contrast(a: Rgb, b: Rgb): number {
  * text and the buttons are made invisible, the background is screenshotted.
  */
 async function viewerContrast(page: Page) {
+  // The scrim fades in (J20); contrast counts once it is there.
+  await settled(page);
   const colour = (selector: string, property: "color" | "borderTopColor") =>
     dialog(page)
       .locator(selector)
@@ -1557,6 +1566,7 @@ for (const width of [375, 768, 1024, 1440]) {
   test(`E8, Z2: the gallery grid at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await gotoHydrated(page);
+    await revealAll(page);
     const g = await page.evaluate(readGrid);
     const near = (
       got: number,

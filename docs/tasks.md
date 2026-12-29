@@ -16,7 +16,7 @@
 | **E** | T4.1, T4.2 | Motion and hero video. T4.1 at its essentials: reveals, icon draw-on, Shade studio colour change; the other micro-motions only if they come cheaply |
 | **F** | T5.3, T5.3b, T5.4 | One full audit, security, deploy with `noindex` |
 | **G** | T5.5 | Case study, right after the deploy (needs live numbers) |
-| Later | T3.4, T4.3, T5.1 | Lottie line and `/styleguide`: after launch, Goran decides then whether they are built or dropped. Until then F7.* and F11.* do not block the launch |
+| Later | T3.4, T4.3, T5.1, rest of T4.1 | The motions J20 left out (PRD §10). Lottie line and `/styleguide`: after launch, Goran decides then whether they are built or dropped. Until then F7.* and F11.* do not block the launch |
 
 ## Phase 0: Specification (before any code)
 
@@ -58,15 +58,15 @@
 ## Phase 3: Assets
 
 - [x] **T3.1** [DL] Images (Pexels stock, PRD §10, 22 Dec, Z1; review Z2 to Z9), `pnpm images`, `image-credits.md`; then `content/gallery.ts` (src, size, alt, labels from brief §5.7) written by FE from DL's image list; when the hero posters get AVIF/WebP sources, FE updates the hero preloads to match (`type` on the preload, or preload only the chosen format) so no poster downloads twice (PRD §10, 19 Dec, H3, V1) · *F5.4, N6*
-- [x] **T3.2** Hero video (Dreamina), desktop 16:9 and mobile 9:16, seamless loop, WebM + MP4 in `public/video/` · *N2*
+- [x] **T3.2** Hero video (Dreamina), desktop 16:9 and mobile 9:16, the whole originals (J21), WebM + MP4 in `public/video/` · *N2*
 - [x] **T3.3** [MO] Custom SVG icon set · *AGENTS: SVG icons*
 - [x] **T3.3b** [MO] Icons Arrow (Services rows, "See prices" leader), Close and Chevron (lightbox), same spec as T3.3 · *AGENTS: SVG icons*
 - [ ] **T3.4** [MO] `scripts/build-lottie.mjs` → `public/lottie/polish-trail.json`, previewed in a Lottie viewer · *F7.5*
 
 ## Phase 4: Motion and 3D (only once everything static is done)
 
-- [ ] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions; Shade studio look-change motion: 400 ms fill with the brush mask, shape crossfade, pointer-following cat-eye band, sliding finish underline, swatch lift, Sparkle twinkle (DS §3.3, brief §7.1; PRD §10, 24 Dec, J8), checked against the cap in the plan; client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *N3 (reduced motion)*
-- [ ] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.5%, y 6.7 to 26.5% at the `50% 14%` crop, brief §4.2) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4); client JS cap 1.0 KB (PRD §10, 23 Dec, J2) · *F12.1–F12.3*
+- [x] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions; Shade studio look-change motion: 400 ms fill with the brush mask; other micro-motions where CSS alone does them (DS §3.3, brief §7.1; scope PRD §10, 28 Dec, J20); client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *N3 (reduced motion)*
+- [x] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.5%, y 6.7 to 26.5% at the `50% 14%` crop, brief §4.2) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4); client JS cap 1.0 KB (PRD §10, 23 Dec, J2) · *F12.1–F12.3*
 - [ ] **T4.3** [MO] ScrollLottie; client JS cap 0.9 KB for the loader; propose the lazy Lottie budget once measured (PRD §10, 23 Dec, J2) · *F7.1–F7.4*
 - [x] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback; takes over the T2.6 niche as its loading placeholder and adds the drag hint (PRD §10, 24 Dec, J6); client JS cap 0.8 KB for the loader (PRD §10, 23 Dec, J2) · *F10.1, F10.3, F10.5, F10.6, F10.10*
 

@@ -1,7 +1,7 @@
 import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 
 /**
- * Lashes (Services). Micro-motion (T4.1): the lash blinks. `eyelid` is the upper lid with
+ * Lashes (Services). Micro-motion: the lash blinks. `eyelid` is the upper lid with
  * its five lashes; it pivots on the line through the eye corners (y 28.5), so a scaleY
  * towards -1 folds the lid down onto the lower lid with the lashes pointing down.
  * Pen order: upper lid, the lashes from the inner corner out, then the lower lid.

@@ -12,7 +12,7 @@ import { useLook } from "./ShadeProvider";
  * share it; their styles come from `aria-pressed` alone, through
  * `aria-pressed:` on the button and `group-aria-pressed:` on its content.
  *
- * T4.1 hook: `data-look-option`, the id of the option.
+ * Motion and test hook: `data-look-option`, the id of the option.
  */
 type LookButtonProps = {
   group: LookKey;

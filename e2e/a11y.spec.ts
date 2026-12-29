@@ -11,6 +11,7 @@ import {
   axeScan,
   gotoHydrated,
   gotoNoJsMarkup,
+  revealAll,
 } from "./helpers";
 
 /**
@@ -30,6 +31,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await gotoHydrated(page);
+      await revealAll(page);
       const report = await axeScan(page);
       test.info().annotations.push({
         type: `waived (${AXE_WAIVER.rule})`,
@@ -90,6 +92,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await gotoHydrated(page);
+      await revealAll(page);
       const plates = page.locator("#gallery a[data-lightbox-open]");
       await expect(plates).toHaveCount(gallery.length);
       const section = await axeScan(page, "#gallery");

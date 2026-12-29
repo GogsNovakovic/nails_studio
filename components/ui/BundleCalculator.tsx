@@ -34,10 +34,13 @@ import { useState, type ReactNode } from "react";
  *   `ml-auto`), so a numeral widened by WCAG 1.4.12 text spacing never widens
  *   the track and pushes the lines out of the column.
  *
- * T4.1 hooks (S14): `data-bundle` on the root, `data-bundle-toggle` on each
- * button, the tick `<path data-part="tick" pathLength="1">` always in the DOM
- * and hidden by state, `data-bundle-underline`, and `data-bundle-result` with
- * `data-state` on the live region. Never remount nodes inside the live region.
+ * Motion (S14; J20) is in `app/globals.css`, on `data-bundle` (the root),
+ * `data-bundle-toggle` (each button), the tick `<path data-part="tick"
+ * pathLength="1">`, always in the DOM and hidden by state,
+ * `data-bundle-underline`, and `data-bundle-result` with `data-state` and
+ * `data-turn` (the live region). `data-turn` is "0" until the first toggle, so
+ * nothing moves on load, then "1" and "2" in turn, so each new result rises
+ * again. Never remount nodes inside the live region to restart a motion.
  */
 
 export type BundleOutcome = {
@@ -81,6 +84,7 @@ export function BundleCalculator({
   children,
 }: BundleCalculatorProps) {
   const [mask, setMask] = useState(0);
+  const [turns, setTurns] = useState(0);
   const labelId = `${idPrefix}-group`;
   const current = outcomes[mask];
 
@@ -113,7 +117,10 @@ export function BundleCalculator({
                 type="button"
                 aria-pressed={pressed}
                 data-bundle-toggle=""
-                onClick={() => setMask((m) => m ^ (1 << bit))}
+                onClick={() => {
+                  setMask((m) => m ^ (1 << bit));
+                  setTurns((count) => count + 1);
+                }}
                 className={[
                   "flex h-12 items-center gap-2 rounded-xs",
                   "font-display text-h3 text-fg-muted",
@@ -184,6 +191,7 @@ export function BundleCalculator({
             aria-atomic="true"
             data-bundle-result=""
             data-state={current.numeral === null ? "hint" : "discount"}
+            data-turn={turns && 2 - (turns & 1)}
             className="col-start-1 row-start-1 self-start"
           >
             <p>

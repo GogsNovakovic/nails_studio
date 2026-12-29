@@ -38,8 +38,8 @@ import { telHref } from "@/lib/links";
  *   unchanged), so the Gift is flush with the Call's right edge and the
  *   right-aligned text ends 8 px before it (S9, DS §7.11).
  *
- * T4.1 hooks (S14): `data-offers-note` (Gift) and `data-offers-call`, so the
- * Gift lid can lift on Call hover via `:has()`.
+ * Motion hooks (S14): `data-offers-note` (Gift) and `data-offers-call`, so the
+ * Gift lid lifts on Call hover via `:has()`.
  */
 
 const SECTION = sections.find((section) => section.id === "offers")!;

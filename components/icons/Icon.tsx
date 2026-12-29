@@ -18,8 +18,8 @@ import type { CSSProperties, ReactNode } from "react";
  * exactly half a path, and the per-path stagger follows the pen order (document order).
  *
  * Rest state: every icon is fully drawn, in the static HTML, for no-JS and reduced
- * motion. Contract for T4.1: the hidden draw-on state (dasharray and dashoffset) goes
- * only on a class that DrawOnView adds after hydration, inside
+ * motion. The hidden draw-on state (dasharray and dashoffset) hangs only on the
+ * `data-motion` that `OnView` adds after hydration, inside
  * `@media (prefers-reduced-motion: no-preference)`. Never key it on `data-animated`:
  * that attribute is already in the static HTML, so it would hide icons without JS.
  * Transform lengths on the `data-part` groups are viewBox units (1 unit = --icon/48 px).
@@ -27,7 +27,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 export type IconProps = {
   className?: string;
-  /** Opt in to T4.1 draw-on and the hover micro-motion. Defaults to true. */
+  /** Opt in to the draw-on (`OnView`). Defaults to true. */
   animated?: boolean;
 };
 
@@ -39,7 +39,7 @@ const sizeStyle: CSSProperties = {
 };
 
 type IconBaseProps = IconProps & {
-  /** Lower-case icon name, rendered as `data-icon` for T4.1, the preview and tests. */
+  /** Lower-case icon name, rendered as `data-icon` for motion, the preview and tests. */
   name: string;
   /** Optional pose, rendered as `data-variant` (PolishBottle "tipped"). */
   variant?: string;
@@ -86,11 +86,11 @@ export function IconPath({ d, style }: IconPathProps) {
 }
 
 type IconPartProps = {
-  /** Moving part for T4.1, rendered as `data-part`. */
+  /** Moving part, rendered as `data-part`; `app/globals.css` moves it. */
   name: string;
   /** Pivot in viewBox units (0 to 48), independent of the rendered size. */
   origin: readonly [number, number];
-  /** Hidden at rest (presentation attribute, so any T4.1 CSS rule overrides it). */
+  /** Hidden at rest (presentation attribute, so any CSS rule overrides it). */
   hidden?: boolean;
   children: ReactNode;
 };

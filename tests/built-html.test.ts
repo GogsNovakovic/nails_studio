@@ -896,7 +896,7 @@ describe.skipIf(SKIP)(TITLE, () => {
       }
     });
 
-    test("no <video>, <button>, iframe or id=top in the hero (video is T4.2)", () => {
+    test("no <video>, <button>, iframe or id=top in the hero (the video mounts on the client)", () => {
       const banned = elements(hero).filter(
         (el) =>
           ["video", "button", "iframe", "audio"].includes(el.tag) ||
