@@ -1140,15 +1140,17 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
         ],
       }),
     ).toStrictEqual([]);
-    // Layout percentages in the hero (poster crops, text top 16%) are
-    // allowed by exact line: F8.1 is about content numbers, not layout
-    // (PRD §10, 19 Dec, V3). The Shade studio stage has two more: the ledge
+    // Layout percentages in the hero (the crop of the poster and the video,
+    // text top 16%, the pause button on the content edge) are allowed by
+    // exact line: F8.1 is about content numbers, not layout (PRD §10, 19 Dec,
+    // V3). The Shade studio stage has two more: the ledge
     // is the niche's bottom 18% (DS §3.1) and the forearm fade starts at 58%
     // of the hand's box + 143 px (DS §3.3).
     expect(
       hits(NON_CONTENT_CODE, /\d+ ?%/, {
         allow: [
-          'components/sections/Hero.tsx: className="size-full object-cover max-md:portrait:object-[50%_8%] max-md:landscape:object-[50%_14%]"',
+          'components/sections/Hero.tsx: "size-full object-cover max-md:portrait:object-[50%_-9vw] max-md:landscape:object-[50%_14%]";',
+          'components/sections/Hero.tsx: "md:right-[max(var(--outer-right),calc(50%-var(--container-content)/2))]",',
           'components/sections/Hero.tsx: className="relative lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:top-[16%]"',
           'components/sections/ShadeStudio.tsx: <div className="absolute inset-x-0 bottom-0 h-[18%] bg-ledge" />',
           'components/shade/HandArt.tsx: "md:mask-[linear-gradient(to_right,var(--color-cream-100)_calc(58%+143px),transparent)]",',

@@ -16,7 +16,7 @@ import type { Shade } from "@/content/shades";
  * - Forced colours: the circle keeps its shade, which is the content here; its
  *   contour and selected ring take system colours.
  *
- * T4.1 hook: `data-swatch` on the circle (hover lift).
+ * Motion hook (`app/globals.css`): `data-swatch` on the circle (hover lift).
  */
 type SwatchProps = {
   shade: Shade;

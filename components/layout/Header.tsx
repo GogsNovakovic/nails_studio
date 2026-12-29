@@ -50,7 +50,7 @@ export function Header({ onHome = true }: HeaderProps) {
   return (
     <header
       data-header=""
-      className="sticky top-[calc((var(--header-stick)-var(--header-h))*99)] z-40 border-b border-hairline bg-page data-[scrolled=true]:shadow-card [@media(height<30rem)]:static"
+      className="sticky top-[calc((var(--header-stick)-var(--header-h))*99)] z-40 border-b border-hairline bg-page after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:-bottom-px after:-z-1 after:opacity-0 after:shadow-card data-[scrolled=true]:after:opacity-100 [@media(height<30rem)]:static [@media(height<30rem)]:after:hidden"
     >
       {/* 1 px less than the header, which has a 1 px bottom border. */}
       <Container className="flex min-h-[calc(var(--header-h)-1px)] flex-wrap items-center justify-between">

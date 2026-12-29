@@ -61,7 +61,7 @@ pnpm video        # encode hero video
 - `components/shade/`: Shade studio state and SVG hand.
 - `components/three/`: 3D only.
 - `components/icons/`: custom SVG icons as React components.
-- `components/motion/`: `ScrollLottie`, `Reveal`, `DrawOnView`.
+- `components/motion/`: `HeroVideo` (video and pause/play), `OnView` (section reveals and icon draw-on); later `ScrollLottie`.
 - `lib/`: pure functions (`hours.ts`, `open-hours.ts`, `bundle.ts`, `look.ts`, `look-url.ts`, `schema.ts`, `links.ts`, `fill.ts`, `price.ts`) with unit tests.
 
 ## Hard rules

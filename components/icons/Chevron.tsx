@@ -6,8 +6,8 @@ import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
  * with Close (20) and Pause (22) in the lightbox row. Optically centred: the box runs 19 to
  * 31, halfway between centring the box and centring the triangle the arms enclose.
  * `direction="left"` draws the mirrored path (x → 48 − x) and renders `data-variant="left"`,
- * not a CSS flip, so the T4.1 nudge keeps its sign (PRD §10, 20 Dec, D).
- * Micro-motion (T4.1): a 2 px nudge in the direction it points (4 units at 24 px), 320 ms.
+ * not a CSS flip, so the nudge keeps its sign (PRD §10, 20 Dec, D).
+ * Micro-motion: a 2 px nudge in the direction it points (4 units at 24 px), 320 ms.
  * `chevron` pivots on the point.
  */
 type ChevronProps = IconProps & {

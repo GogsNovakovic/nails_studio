@@ -13,7 +13,7 @@ import { faqEntries, faqPageSchema, toJsonLd } from "@/lib/schema";
  * built from the array the items are rendered from.
  *
  * The plus is two 1.25 px strokes in a 20 px box and turns into a cross while
- * its item is open. T4.1 adds the 240 ms turn on `data-faq-plus`.
+ * its item is open, in 240 ms (`data-faq-plus` in `app/globals.css`).
  *
  * Layout: from 1024 px the heading block and the phone line in columns 1 to
  * 4 and the items in 5 to 12; below, the items follow, across the 8 columns

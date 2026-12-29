@@ -3,7 +3,7 @@ import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 /**
  * Gift (Offers note). Pen order: the lid in one stroke (bow, lid outline, ribbon), then
  * the box, then its ribbon. The box is open at the top, so lifting the lid shows the opening.
- * Micro-motion (T4.1): the lid lifts and tilts 6° on its left hinge corner. Transform
+ * Micro-motion: the lid lifts and tilts 6° on its left hinge corner. Transform
  * lengths on `lid` are viewBox units (1 unit = --icon/48 px), not screen px: the brief's
  * 3 px lift at 24 px is 6 units, so it is `translateY(-6px)` inside the SVG.
  */

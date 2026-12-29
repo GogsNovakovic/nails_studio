@@ -1,7 +1,7 @@
 import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 
 /**
- * Heart (Reviews). Micro-motion (T4.1): one small beat, scaled about its centre.
+ * Heart (Reviews). Micro-motion: one small beat, scaled about its centre.
  */
 export function Heart(props: IconProps) {
   return (

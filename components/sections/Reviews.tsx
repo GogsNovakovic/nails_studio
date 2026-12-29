@@ -26,7 +26,8 @@ import { testimonials, type Testimonial } from "@/content/testimonials";
  * 240 px wide, or 48 px less than the row where that is narrower: the row's
  * content box (`100cqw`) is 8 px narrower than the row, hence the 40 px.
  *
- * T4.1 hooks: `data-reveal-group` on the list, `data-reveal` on each quote.
+ * Motion hooks: `data-reveal-group` on the list, `data-reveal` on each quote
+ * (`OnView`), `data-micro` on the featured quote, whose Heart beats on hover.
  */
 
 const SECTION = sections.find((section) => section.id === "reviews")!;
@@ -67,6 +68,7 @@ export function Reviews() {
 
         <figure
           data-reveal=""
+          data-micro=""
           className="mt-10 lg:col-span-7 lg:col-start-1 lg:mt-16"
         >
           <blockquote className="relative font-display text-h3 text-pretty md:pl-10">

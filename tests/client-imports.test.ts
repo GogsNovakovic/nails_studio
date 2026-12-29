@@ -538,6 +538,53 @@ describe("VisitStatus is the only Visit client island and reaches only lib/open-
   });
 });
 
+describe("the motion islands import only React (T4.1, T4.2; Tech §2, §5, §7; PRD §10, 28 Dec, J20)", () => {
+  const ISLANDS = [
+    "components/motion/HeroVideo.tsx",
+    "components/motion/OnView.tsx",
+  ];
+  const HERO = "components/sections/Hero.tsx";
+  const { clientFiles } = scan(REPO, ["tests/fixtures"]);
+
+  test("they are the only client files in components/motion; Hero and the page stay Server Components", () => {
+    expect(
+      clientFiles.filter((f) => f.startsWith("components/motion/")),
+    ).toStrictEqual(ISLANDS);
+    for (const file of [
+      HERO,
+      "app/page.tsx",
+      "components/icons/Icon.tsx",
+      "components/icons/Pause.tsx",
+      "components/icons/Play.tsx",
+    ]) {
+      expect(existsSync(join(REPO, file)), file).toBe(true);
+      expect(clientFiles).not.toContain(file);
+    }
+  });
+
+  test.each(ISLANDS)(
+    "%s reaches no repo file: labels, icons and the media query come as props",
+    (island) => {
+      expect(reachable(REPO, island)).toStrictEqual([]);
+      expect([
+        ...new Set(parseSource(join(REPO, island)).specifiers),
+      ]).toStrictEqual(["react"]);
+    },
+  );
+
+  test("the reachability walk bites: the server tree does reach both islands, the icons and the copy", () => {
+    expect(reachable(REPO, "app/page.tsx")).toEqual(
+      expect.arrayContaining([
+        ...ISLANDS,
+        HERO,
+        "components/icons/Pause.tsx",
+        "components/icons/Play.tsx",
+        "content/copy.ts",
+      ]),
+    );
+  });
+});
+
 describe("the walker bites (fixture tests/fixtures/client-imports)", () => {
   const result = scan(FIXTURE);
 

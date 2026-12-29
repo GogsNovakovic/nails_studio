@@ -3,7 +3,7 @@ import { IconBase, IconPart, IconPath, type IconProps } from "./Icon";
 /**
  * Phone (every Call). The handset is drawn centred on (24, 24), its bounding-box centre,
  * so the pivot is the handset's real centre.
- * Micro-motion (T4.1): the handset rocks ±8° about its centre.
+ * Micro-motion: the handset rocks ±8° about its centre.
  */
 export function Phone(props: IconProps) {
   return (

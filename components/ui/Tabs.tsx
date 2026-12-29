@@ -37,9 +37,9 @@ import {
  * (8 px padding plus 16 px). Below 768 px the panels sit beside the hanging
  * number column (DS §5.2), the tab row spans the full content width.
  *
- * T4.1 hooks: the root carries `data-tabs`, each panel `data-tab-panel`. The
- * underline is static for now, an `aria-selected:` pseudo-element per tab
- * (K4); T4.1 replaces it with the sliding indicator.
+ * Motion hooks (`app/globals.css`): the root carries `data-tabs`, each panel
+ * `data-tab-panel`, which fades in. The underline is an `aria-selected:`
+ * pseudo-element per tab (K4) and does not slide (PRD §10, 28 Dec, J20).
  */
 
 export type TabItem = {

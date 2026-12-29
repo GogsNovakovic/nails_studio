@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
+import { OnView } from "@/components/motion/OnView";
 import { Faq } from "@/components/sections/Faq";
 import { Gallery } from "@/components/sections/Gallery";
 import { Hero } from "@/components/sections/Hero";
@@ -47,6 +48,7 @@ export default function Home() {
       </main>
       <Footer />
       <MobileActionBar />
+      <OnView />
     </>
   );
 }

@@ -159,15 +159,17 @@ test("DS §7.16: the header has its shadow only once the page has scrolled", asy
   page,
 }) => {
   await gotoHydrated(page);
+  // It fades in on the header's ::after, so only opacity is animated (J20).
   const shadow = () =>
-    page
-      .locator("header")
-      .evaluate((el) => getComputedStyle(el).boxShadow !== "none");
-  expect(await shadow()).toBe(false);
+    page.locator("header").evaluate((el) => {
+      const { boxShadow, opacity } = getComputedStyle(el, "::after");
+      return boxShadow === "none" ? "no shadow" : opacity;
+    });
+  expect(await shadow()).toBe("0");
   await page.evaluate(() => window.scrollTo({ top: 40, behavior: "instant" }));
-  await expect.poll(shadow).toBe(true);
+  await expect.poll(shadow).toBe("1");
   await toTop(page);
-  await expect.poll(shadow).toBe(false);
+  await expect.poll(shadow).toBe("0");
 });
 
 for (const viewport of VIEWPORTS) {

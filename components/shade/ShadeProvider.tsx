@@ -45,8 +45,11 @@ export type LookLabelOptions = {
 type LookContext = {
   look: LookIds;
   options: LookLabelOptions;
-  /** False until the visitor's first pick (the live region stays empty, J4). */
-  picked: boolean;
+  /**
+   * The visitor's picks so far: 0 for the look the page opened with, which is
+   * neither announced (J4) nor animated.
+   */
+  picks: number;
   pick: (key: LookKey, id: string) => void;
 };
 
@@ -99,7 +102,7 @@ export function ShadeProvider({
   sectionId,
   children,
 }: ShadeProviderProps) {
-  const [picked, setPicked] = useState(false);
+  const [picks, setPicks] = useState(0);
   const search = useSyncExternalStore(subscribe, getSearch, () => "");
   const look = readLook<LookIds>(search, options, defaultLook);
 
@@ -118,9 +121,9 @@ export function ShadeProvider({
         unsavedAt = location.search;
       }
     }
-    setPicked(true);
+    setPicks((count) => count + 1);
     listeners.forEach((listener) => listener());
   }
 
-  return <Context value={{ look, options, picked, pick }}>{children}</Context>;
+  return <Context value={{ look, options, picks, pick }}>{children}</Context>;
 }

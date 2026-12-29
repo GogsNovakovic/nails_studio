@@ -15,7 +15,7 @@
 | Animation | CSS + `IntersectionObserver` + a small `useScrollProgress` hook | Minimal JS. Add `motion` only if something cannot be done cleanly in CSS (ask first) |
 | Icons | Custom inline SVG React components | No icon library, full control over animation |
 | Images | `sharp` script → AVIF + WebP at several widths, `<picture>` | `next/image` optimisation does not work with static export |
-| Video | `ffmpeg` → WebM (VP9) + MP4 (H.264), no audio | Hero loop |
+| Video | `scripts/encode-video.sh`: Swift / AVFoundation → MP4 (H.264), Playwright's small `ffmpeg` → WebM (VP9), no audio | Hero loop |
 | Tests | **Vitest** for `lib/`, **Playwright** + `@axe-core/playwright` for end-to-end and accessibility, `lighthouse` CLI for audits | Pure logic unit tests; AC verification in a real browser |
 | Quality | ESLint, Prettier + `prettier-plugin-tailwindcss`, `next typegen && tsc --noEmit` | |
 | Package manager | **pnpm** | |
@@ -51,7 +51,7 @@ nails-studio/
 │  ├─ shade/               # client: ShadeProvider, LookButton, NailHand, LookSummary; server: HandArt, ShadePicker, ShapePicker, FinishPicker (T2.6)
 │  ├─ three/               # BottleStage (small client island in the first JS), PolishBottleScene (lazy), PolishBottleModel, bottle-geometry.ts, bottle-materials.ts (T4.4)
 │  ├─ icons/               # Lash, PolishBottle, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square (T3.3); Arrow, Close, Chevron (T3.3b); Icon.tsx base, nail-shapes.ts, registry.ts (styleguide and tests only); no index barrel
-│  ├─ motion/              # ScrollLottie, Reveal, DrawOnView
+│  ├─ motion/              # HeroVideo, OnView (T4.1, T4.2); ScrollLottie after launch
 │  └─ ui/                  # Button, Container, ItalicText (heading with its one italic word, T2.1), Eyebrow, Tabs, Lightbox, PriceRow, Swatch, Photo (AVIF/WebP <picture>)
 ├─ content/
 │  ├─ studio.ts            # name, address, phone, hours, time zone (Europe/Dublin), portfolio link (no geo: the address is fictional)
@@ -86,7 +86,7 @@ nails-studio/
 │  ├─ optimize-images.mjs
 │  ├─ render-bottle.mjs    # renders public/images/bottle-*-640.avif from the 3D scene
 │  ├─ build-lottie.mjs     # generates public/lottie/polish-trail.json
-│  └─ encode-video.sh      # seamless loop with crossfade + WebM/MP4
+│  └─ encode-video.sh      # the whole original, WebM + MP4 + poster JPG (with encode-video.swift; needs a Mac)
 ├─ docs/
 │  ├─ PRD.md
 │  ├─ Tech.md
@@ -105,7 +105,7 @@ nails-studio/
 Everything is a Server Component by default. `"use client"` only for:
 
 - A small island in `components/layout/` for the header (T2.12): it sets `data-scrolled` and the `aria-current` nav item, imports only React and gets ids as props. `Header` itself stays a Server Component, so no copy enters client JS. `MobileActionBar` stays a Server Component: three plain links that never hide (PRD §10, 17 Dec)
-- `Hero` video controller (source choice, pause/play)
+- `HeroVideo` (`components/motion/`, T4.2): source choice, fade-in, pause/play; `Hero` itself stays a Server Component and passes labels, icons and the media query as props
 - `Tabs` (Prices), `BundleCalculator` (Offers), `Lightbox`. `BundleCalculator` lives in `components/ui/`, imports only React and receives the group label, the three labels and the 8 filled results from the Server Component `Offers`, which calls `getDiscount` and `fill` at build time, so no prices, offers or copy enter client JS (PRD §10, 21 Dec, S1). `Tabs` also selects the tab named by a clicked `a[data-prices-tab]` (the Services rows, T2.2) with one delegated listener, leaving the hash scroll to the browser (PRD §10, 20 Dec, G1). `Tabs` lives in `components/ui/`, imports only React and receives `label`, `idPrefix`, `items` (`id`, `label`, server-rendered `panel`) and `linkAttribute` as props, so prices and copy stay in the HTML and RSC payload, not in client JS; modified clicks and unknown ids are ignored. Without JS, `noscript:` styles (`@media (scripting: none)`) hide the tablist and show every panel with an h3 label (PRD §10, 21 Dec, K1, K8)
 - `Lightbox` (Gallery, T2.5) lives in `components/ui/`, imports only React and receives the 8 server-rendered slides, the captions, the filled counters, the labels and the Close and Chevron icons from the Server Component `Gallery`. It is a native `<dialog>` in the static HTML, opened by one delegated listener on the plate links; modified clicks are ignored, and without JS, or before hydration, the links open the image file (PRD §10, 23 Dec, E1 to E13)
   - The slides mount on the first open: until then the HTML holds no lightbox `<img>` (so none is requested) and the counter and caption are empty. After that the inactive slides stay mounted, `hidden` and lazy
@@ -116,7 +116,7 @@ Everything is a Server Component by default. `"use client"` only for:
 - `VisitStatus` (Open now, T2.10) lives in `components/sections/`, imports only React and `lib/open-hours.ts` and receives both status lines of every day as rendered props
 - `ShadeProvider`, `LookButton` (one `aria-pressed` button, used by all three pickers), `NailHand` (a wrapper that sets `data-shape`, `data-finish` and the shade's CSS variables), `LookSummary`, all in `components/shade/`. They import only React, each other and `lib/look-url.ts`; ids, labels and shade values arrive as props. `HandArt`, `ShadePicker`, `ShapePicker`, `FinishPicker` and `components/ui/Swatch` are Server Components (PRD §10, 24 Dec, J3)
 - `BottleStage` (`components/three/`, T4.4): decides between the 3D bottle and its static image and loads `PolishBottleScene` on demand; imports only React and `ShadeProvider`, copy arrives as props
-- `ScrollLottie`, `Reveal`, `DrawOnView`
+- `OnView` (`components/motion/`, T4.1): one island that draws nothing; it sets `data-motion` on `[data-reveal]` blocks and icons. All motion is CSS in `app/globals.css`. `ScrollLottie` comes after launch
 
 The FAQ accordion uses native `<details>` and stays a Server Component.
 
@@ -191,12 +191,12 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - `--icon` is unitless (`[--icon:32]`); a unit breaks the `calc` and the icon loses its size.
 - Icons are imported by file path (no barrel), so a client component never pulls the whole set into its chunk. `components/icons/registry.ts` lists the set for `/styleguide` and tests only; it is never imported by a client component.
 - One subpath per `<path>`: with `pathLength="1"` the dash pattern restarts at every `M`, so several subpaths in one path would draw at once and the short ones would finish early. The per-path stagger gives the pen order.
-- Motion notes for T4.1: the hidden state is `stroke-dasharray: 1 2; stroke-dashoffset: 1.001` (with `1`/`1` round caps leave dots), applied only by the class `DrawOnView` adds after hydration and only under `prefers-reduced-motion: no-preference`, never keyed on `data-animated` (it is in the static HTML, so no-JS visitors would see empty icons); transforms inside the SVG are in viewBox units (a 3 px lift at 24 px is 6 units); the Lash blink stops at about `scaleY(0.15)`, not 0, so the lid line never vanishes. Lash and Wax are used at 32 px and up only; Sparkle beside "Your look" is 24 px. The PolishBottle tilt is at most 8° (10° ceiling), so the upright drop stays clear of the body at 24 px. `DrawOnView` removes its draw class once the draw-on ends, so the final frame is the rest render.
+- Motion notes for T4.1: the hidden state is `stroke-dasharray: 1 2; stroke-dashoffset: 1.001` (with `1`/`1` round caps leave dots), applied only through `data-motion="wait"`, which `OnView` sets after hydration on what is still below the viewport, and only under `prefers-reduced-motion: no-preference`, never keyed on `data-animated` (it is in the static HTML, so no-JS visitors would see empty icons); transforms inside the SVG are in viewBox units (a 3 px lift at 24 px is 6 units); the Lash blink stops at about `scaleY(0.15)`, not 0, so the lid line never vanishes. Lash and Wax are used at 32 px and up only; Sparkle beside "Your look" is 24 px. The PolishBottle tilt is at most 8° (10° ceiling), so the upright drop stays clear of the body at 24 px. `OnView` removes `data-motion` once the draw-on ends, so the final frame is the rest render.
 - A T1.4 test guards that no `"use client"` file imports `components/icons/registry.ts` (it would add the whole set, about 2.7 KB gzip). It follows imports transitively, and type-only imports, `import()` and `require()` count too.
-- Draw on entry: `pathLength="1"`, `stroke-dashoffset` from the hidden state above to 0 via the class that `DrawOnView` adds and removes when the draw ends.
+- Draw on entry: `pathLength="1"`, `stroke-dashoffset` from the hidden state above to 0 while `OnView` has `data-motion="run"` on the icon.
 - Hover / focus / tap micro-motions in hand-written CSS keyed on `data-icon` / `data-part` and the interactive parent's `:hover` / `:focus-visible` / `:active` (the parent carries Tailwind `group`), max 400 ms, `transform`, `opacity` and `stroke-dashoffset` only. No Tailwind classes inside `components/icons`: Tailwind does not scan it (§3), so they would generate no CSS.
-- T4.1 hooks from T2.2: the Services list carries `data-reveal-group` and each row `data-reveal`; each row link carries `data-services-row` (its hover, focus-visible and active state drives the icon micro-motion and the Arrow slide, since the row link has no Tailwind `group` class: `group` generates no CSS and would fail the built-HTML "every class has CSS" check); the hero link carries `data-hero-see-prices` for its Arrow slide (PRD §10, 20 Dec). T4.1 either uses these or removes them in the same PR.
-- T4.1 hooks from T2.3: `Tabs` carries `data-tabs` and each panel `data-tab-panel` (brief §7.1 panel fade). T2.3 ships a static underline per tab (an `aria-selected:` pseudo-element); T4.1 replaces it with the single sliding indicator of DS §7.6 and keeps it static under reduced motion (PRD §10, 21 Dec, K4). The name `data-prices-tab` belongs to the Services rows only, never to tabs.
+- T4.1 hooks from T2.2: the Services list carries `data-reveal-group` and each row `data-reveal`; each row link carries `data-services-row` (its hover, focus-visible and active state drives the icon micro-motion and the Arrow slide, since the row link has no Tailwind `group` class: `group` generates no CSS and would fail the built-HTML "every class has CSS" check); the hero link carries `data-hero-see-prices` for its Arrow slide (PRD §10, 20 Dec). As built, the motion keys on any `a` or `button` around an icon, so neither hook drives it: `data-hero-see-prices` is a test hook and `data-services-row` is unused.
+- T4.1 hooks from T2.3: `Tabs` carries `data-tabs` and each panel `data-tab-panel` (brief §7.1 panel fade). T2.3 ships a static underline per tab (an `aria-selected:` pseudo-element); the single sliding indicator of DS §7.6 comes after launch (PRD §10, J20). The name `data-prices-tab` belongs to the Services rows only, never to tabs.
 - T4.1 hooks from T2.4: `BundleCalculator` carries `data-bundle`, each toggle `data-bundle-toggle`, the tick `<path data-part="tick" pathLength="1">` (always in the DOM, hidden by state) and `data-bundle-underline`; the live region carries `data-bundle-result` and `data-state="discount|hint"`; the note `data-offers-note` (Gift) and the Call `data-offers-call`, so the Gift lid can lift on Call hover via `:has()`. The result rise and fade must not remount nodes inside the live region, or screen readers announce twice (PRD §10, 21 Dec, S14).
 - Arrow (T3.3b) points right only; its 4 px hover slide (DS §7.4, 240 ms) leaves the 48-unit box at 24 px and below, so T4.1 sets `overflow: visible` on the Arrow `<svg>` or the slide is clipped. Chevron takes `direction` (`"left" | "right"`, default `"right"`) and draws the mirrored path with `data-variant="left"` instead of a CSS flip, so the T4.1 nudge `translate` keeps its sign (PRD §10, 20 Dec).
 - Decorative icons are `aria-hidden`; the adjacent text carries the meaning.
@@ -215,11 +215,11 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 
 ### SVG hand (`NailHand`)
 - Hand-drawn hand in the style of the logo, thin line; one nail, drawn from `components/icons/nail-shapes.ts` with every shape and finish as a layer, is cloned five times with `<use>` in `HandArt`. Selectors from outside do not match inside `<use>`, so inherited CSS variables switch the layers (`app/globals.css`) and carry the colours (`--nail-color` and the finish colours). HandArt uses `vector-effect="non-scaling-stroke"` to keep its 1.25 px line (DS §3.1) at every width: it has no `pathLength` draw-on, so the icon rule against `vector-effect` does not apply there.
-- Nail shape (almond / coffin / square) is three path variants per nail, switched with `display` in T2.6; T4.1 replaces that switch with a short crossfade.
-- Finishes as SVG `<defs>`, exact recipes in `docs/design-system.md` §3.3: gloss = shade fill + cream highlight stroke, chrome = multi-stop gradient from the shade's own highlight and shadow stops, cat-eye = shade fill + a light band that follows the pointer, French = `frenchBase` nail with the tip in the shade colour, cut to the smile curve with a `clipPath`.
-- Colour change (T4.1): the colour animates over 400 ms and, **at the same time**, a "brush stroke" (a mask that grows from cuticle to tip, 500 ms). They run in parallel so the colour lands within 500 ms (F10.1). `transition: fill` alone is not enough: under gloss, chrome and cat-eye the polish is a gradient whose stops read the variables, so the stops' `stop-color` (or registered custom properties) must animate.
+- Nail shape (almond / coffin / square) is three path variants per nail, switched by opacity, so they cross-fade (T4.1).
+- Finishes as SVG `<defs>`, exact recipes in `docs/design-system.md` §3.3: gloss = shade fill + cream highlight stroke, chrome = multi-stop gradient from the shade's own highlight and shadow stops, cat-eye = shade fill + a light band at rest, French = `frenchBase` nail with the tip in the shade colour, cut to the smile curve with a `clipPath`.
+- Colour change (T4.1): the colour animates over 400 ms and, **at the same time**, a "brush stroke" (a mask that grows from cuticle to tip, 500 ms). They run in parallel so the colour lands within 500 ms (F10.1). `transition: fill` alone is not enough: under gloss, chrome and cat-eye the polish is a gradient whose stops read the variables, so the stops' `stop-color` animates (WebKit does not repaint from registered custom properties). `data-turn` on `NailHand` restarts the brush on every pick and is "0" until the first, so a look from the URL never animates.
 - Works without WebGL and renders on the server with the default colour.
-- T2.6 switches colour, shape and finish instantly and leaves hooks; the crossfade, the 400 ms fill, the brush mask, the pointer-following cat-eye band, the sliding underline and the Sparkle twinkle are T4.1 (J8). The cat-eye band rests at its DS §3.3 position.
+- T2.6 switches colour, shape and finish instantly and leaves hooks; the crossfade, the 400 ms fill and the brush mask are T4.1 (J8); the pointer-following cat-eye band, the sliding underline and the Sparkle twinkle come after launch (J20). The cat-eye band rests at its DS §3.3 position.
 - One drawing with five nails: lying across the stage from 768 px, turned fingers-up and cropped at the wrist below (J7).
 
 ### Polish palette
@@ -248,14 +248,14 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 
 | File | Format | Size |
 |---|---|---|
-| `hero-desktop.webm` / `.mp4` | 1920×1080, 30 fps, 5.2 s loop | 0.27 / 0.69 MB |
-| `hero-desktop-poster.jpg` | first frame | 84 KB |
-| `hero-mobile.webm` / `.mp4` | 720×1280, 30 fps, 5.3 s loop | 0.20 / 0.37 MB |
-| `hero-mobile-poster.jpg` | first frame | 49 KB |
-| `hero-desktop-poster.avif` / `.webp` | first frame, from the JPG by `pnpm images` (T3.1) | 23 / 35 KB |
-| `hero-mobile-poster.avif` / `.webp` | same | 14 / 20 KB |
+| `hero-desktop.webm` / `.mp4` | 1920×1080, 24 fps, 6.04 s | 0.43 / 0.75 MB |
+| `hero-desktop-poster.jpg` | first frame | 175 KB |
+| `hero-mobile.webm` / `.mp4` | 720×1280, 24 fps, 6.04 s | 0.32 / 0.62 MB |
+| `hero-mobile-poster.jpg` | first frame | 86 KB |
+| `hero-desktop-poster.avif` / `.webp` | first frame, from the JPG by `pnpm images` (T3.1) | 22 / 34 KB |
+| `hero-mobile-poster.avif` / `.webp` | same | 13 / 19 KB |
 
-- **Markup:** the poster is a `<picture>` in the static HTML, so it is the LCP element with no CLS. Since T3.1 it holds mobile AVIF, WebP and JPG sources with `media="(orientation: portrait) and (width < 48rem)"`, then desktop AVIF and WebP sources, then the JPG `<img>`; both preloads point at the AVIF with `type="image/avif"`, so a browser without AVIF skips the preload and the `<picture>` fetches one WebP (PRD §10, 22 Dec, Z6). React does not preload an `<img>` inside `<picture>`, so the hero calls `ReactDOM.preload` once per poster with `imageSrcSet` (it mirrors the `<source srcSet>`, and a browser without `imagesrcset` support skips the preload rather than fetching a second poster) and complementary `media`: mobile `(orientation: portrait) and (width < 48rem)`, desktop `(orientation: landscape), (width >= 48rem)`, so exactly one poster downloads (PRD §10, 19 Dec). The `Hero` client component then chooses the desktop or mobile video via `matchMedia` and places the `<video autoplay muted loop playsinline preload="none">` over the poster, fading in on `canplay`. `<source media>` on `<video>` is not reliable across browsers, hence the client choice.
+- **Markup:** the poster is a `<picture>` in the static HTML, so it is the LCP element with no CLS. Since T3.1 it holds mobile AVIF, WebP and JPG sources with `media="(orientation: portrait) and (width < 48rem)"`, then desktop AVIF and WebP sources, then the JPG `<img>`; both preloads point at the AVIF with `type="image/avif"`, so a browser without AVIF skips the preload and the `<picture>` fetches one WebP (PRD §10, 22 Dec, Z6). React does not preload an `<img>` inside `<picture>`, so the hero calls `ReactDOM.preload` once per poster with `imageSrcSet` (it mirrors the `<source srcSet>`, and a browser without `imagesrcset` support skips the preload rather than fetching a second poster) and complementary `media`: mobile `(orientation: portrait) and (width < 48rem)`, desktop `(orientation: landscape), (width >= 48rem)`, so exactly one poster downloads (PRD §10, 19 Dec). The client island `HeroVideo` then chooses the desktop or mobile video via `matchMedia` and places a `<video muted loop playsinline preload="none">` over the poster. It calls `play()` itself (no `autoplay` attribute) and fades in on the first `playing`, so a refused start leaves the poster and a truthful Play button. `<source media>` on `<video>` is not reliable across browsers, hence the client choice.
 - **Gallery and studio `sizes`** (T2.5, T2.7; PRD §10, 22 Dec, Z9; derived from DS §5.2 margins 20 / 40 / 96 px, the fluid gutter and the 1200 px cap from 87rem, measured in Chromium by the auditor). Every gallery and studio `<img>` also sets `loading="lazy"`, `decoding="async"`, `width` and `height` from its `ImageSource`, and no `fetchpriority`, so it never competes with the poster.
 
 | Image | `sizes` |
@@ -275,8 +275,8 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 - **Skip video entirely** when `prefers-reduced-motion: reduce` or `navigator.connection?.saveData` is true. No video bytes are downloaded.
 - **Pause/play button:** bottom-right corner of the hero on desktop, top-right corner of the poster on mobile (the falling drop crosses the lower right edge; see `docs/design-system.md` §9), 44×44 px hit area, icon swaps Play/Pause, `aria-label` "Pause background video" / "Play background video". Required because the loop runs for more than 5 seconds (WCAG 2.2.2).
 - **Composition:** desktop has the bottle on the left and empty space on the right for the headline, inside the measured safe box in `docs/design-system.md` §9. Below 1024 px or in portrait there is **no text on the video**: the poster sits on top and a solid porcelain menu card overlaps it with the headline, subline, Call button and a "See prices" link (ink on the mobile reflection measures only 2.85:1).
-- **Hero sizing:** desktop hero height `max(100svh - var(--header-h), 640px)`; the text block's top sits at 16% of the hero height; the headline is stored as two fixed lines (no automatic wrapping). Mobile poster height `clamp(180px, calc(100svh - 270px), 300px)`, and the mobile card order is headline, Call row, lead, so the card's Call stays above the bottom bar on a real phone (svh about 548 px at 375 wide). The arithmetic and the real-phone `svh` case are in `docs/design-brief.md` §4.2.
-- **Loop:** the original ending (a pool of polish) crossfades into the start over the last 0.8 s. The process is in `scripts/encode-video.sh`; originals are in `assets-src/hero/`.
+- **Hero sizing:** desktop hero height `max(100svh - var(--header-h), 640px)`; the text block's top sits at 16% of the hero height; the headline is stored as two fixed lines (no automatic wrapping). Poster height on portrait phones `max(180px, min(100svh - 270px, 80vw + 32px))`, so the drop is seen landing above the card (J21); on landscape phones `clamp(180px, calc(100svh - 270px), 300px)`, and the mobile card order is headline, Call row, lead, so the card's Call stays above the bottom bar on a real phone (svh about 548 px at 375 wide). The arithmetic and the real-phone `svh` case are in `docs/design-brief.md` §4.2.
+- **Loop:** Goran's originals play whole, with no crossfade (J21), so the pool of polish vanishes in one frame when the loop restarts. The process is in `scripts/encode-video.sh`; originals are in `assets-src/hero/`.
 
 ## 8. Quality targets
 

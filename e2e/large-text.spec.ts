@@ -12,6 +12,7 @@ import {
   gotoNotFound,
   nextFrames,
   overflowing,
+  settled,
 } from "./helpers";
 
 /**
@@ -111,6 +112,8 @@ test.describe("phone at 375 × 667, 200% text", () => {
     await dialog
       .getByRole("button", { name: copy.lightbox.previous, exact: true })
       .tap();
+    // Both photos are on show during the 200 ms cross-fade (J20).
+    await settled(page);
     await expect(photo).not.toHaveAttribute("alt", before!);
   });
 });
