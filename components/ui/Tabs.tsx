@@ -35,7 +35,11 @@ import {
  * starts at the content edge; from 1024 px it is also pulled 8 px right, so
  * the hairline reaches the content edge (K6). Hairline to the panel 24 px
  * (8 px padding plus 16 px). Below 768 px the panels sit beside the hanging
- * number column (DS §5.2), the tab row spans the full content width.
+ * number column (DS §5.2), the tab row spans the full content width. There
+ * the words are smaller and closer together, so all four are fully visible
+ * from 320 px and the scroller only moves when the text is enlarged (PRD §10,
+ * J22): the gap starts at 10 px because the scroller's 16 px of padding counts
+ * towards its scroll width. `min-h-11` keeps the smaller tabs 44 px tall.
  *
  * Motion hooks (`app/globals.css`): the root carries `data-tabs`, each panel
  * `data-tab-panel`, which fades in. The underline is an `aria-selected:`
@@ -151,7 +155,7 @@ export function Tabs({ label, idPrefix, items, linkAttribute }: TabsProps) {
         <div
           role="tablist"
           aria-label={label}
-          className="flex w-max min-w-full gap-8 border-b border-hairline"
+          className="flex w-max min-w-full gap-[clamp(10px,25vw-70px,32px)] border-b border-hairline"
         >
           {items.map((item, index) => {
             const isSelected = item.id === selected;
@@ -169,7 +173,7 @@ export function Tabs({ label, idPrefix, items, linkAttribute }: TabsProps) {
                   revealTab(scrollerRef.current, event.currentTarget)
                 }
                 onKeyDown={(event) => onKeyDown(event, index)}
-                className="relative shrink-0 snap-start rounded-xs py-2 font-display text-tab whitespace-nowrap text-fg-muted hover:text-fg aria-selected:text-fg aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:-bottom-px aria-selected:after:h-0.5 aria-selected:after:bg-accent"
+                className="relative min-h-11 shrink-0 snap-start rounded-xs py-2 font-display text-tab whitespace-nowrap text-fg-muted hover:text-fg aria-selected:text-fg aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:-bottom-px aria-selected:after:h-0.5 aria-selected:after:bg-accent"
               >
                 {item.label}
               </button>

@@ -1575,10 +1575,6 @@ const JUDGED: Record<string, { brief: string; content: string }> = {
     brief: "Something else? Ring {phone}. ({phone} is the `tel:` link)",
     content: "Something else? Ring {phone}.",
   },
-  "reviews.rowLabel": {
-    brief: "More reviews (label of the mobile swipe row)",
-    content: "More reviews",
-  },
   "visit.status.open": {
     brief:
       'Open now · until {closeTime} (F6.1, for example "Open now · until 19:00" on a Thursday). The "·" is `aria-hidden` with a visually hidden comma (§2 item 5)',

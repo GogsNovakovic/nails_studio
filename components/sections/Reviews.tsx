@@ -5,9 +5,9 @@ import { copy, sections } from "@/content/copy";
 import { testimonials, type Testimonial } from "@/content/testimonials";
 
 /**
- * Reviews, 08 (PRD §6 item 10; brief §4.10, §5.6, §5.8; DS §7.6 scroller
- * rules). A Server Component: fictional sample reviews, disclosed under the
- * heading. No cards, no stars.
+ * Reviews, 08 (PRD §6 item 10; PRD §10, J22; brief §4.10, §5.6, §5.8). A
+ * Server Component: fictional sample reviews, disclosed under the heading. No
+ * cards, no stars.
  *
  * Layout:
  * - 1024 and up: the featured quote in columns 1 to 7, the three short ones
@@ -15,16 +15,7 @@ import { testimonials, type Testimonial } from "@/content/testimonials";
  * - 768 to 1023: the featured quote at full width, the short ones in a row of
  *   three.
  * - Below 768: the featured quote at the full content width; the short ones
- *   in a sideways swipe row beside the hanging number column, no hairlines.
- *
- * The swipe row is a focusable, named region, so the arrow keys scroll it.
- * From 768 px nothing scrolls, so the region is `visibility: hidden` there
- * and its list `visible` again: the quotes look and read the same, but the
- * region is no tab stop and no landmark, without client JS.
- * Its padding is 8 px on all sides, pulled 8 px left, so the first quote
- * lines up with the heading and the row ends at the content edge. A quote is
- * 240 px wide, or 48 px less than the row where that is narrower: the row's
- * content box (`100cqw`) is 8 px narrower than the row, hence the 40 px.
+ *   stacked beside the hanging number column, 32 px apart, no hairlines.
  *
  * Motion hooks: `data-reveal-group` on the list, `data-reveal` on each quote
  * (`OnView`), `data-micro` on the featured quote, whose Heart beats on hover.
@@ -89,34 +80,26 @@ export function Reviews() {
         </figure>
 
         <div className="mt-10 max-md:pl-(--hang) lg:col-span-4 lg:col-start-9 lg:mt-16">
-          <div
-            role="region"
-            aria-label={reviews.rowLabel}
-            tabIndex={0}
-            data-reviews-row=""
-            className="@container -ml-2 snap-x snap-proximity scroll-px-2 [scrollbar-width:none] overflow-x-auto rounded-xs p-2 md:invisible md:m-0 md:overflow-visible md:p-0 [&::-webkit-scrollbar]:hidden"
+          <ul
+            role="list"
+            data-reveal-group=""
+            className="grid gap-x-gutter gap-y-8 md:grid-cols-3 lg:grid-cols-1"
           >
-            <ul
-              role="list"
-              data-reveal-group=""
-              className="flex w-max gap-4 md:visible md:grid md:w-auto md:grid-cols-3 md:gap-x-gutter lg:grid-cols-1 lg:gap-y-8"
-            >
-              {others.map((review) => (
-                <li
-                  key={review.id}
-                  data-reveal=""
-                  className="w-[min(240px,100cqw-40px)] shrink-0 snap-start md:w-auto md:border-t md:border-hairline md:pt-6"
-                >
-                  <blockquote>
-                    <p className="text-body text-pretty">{review.quote}</p>
-                  </blockquote>
-                  <p className="mt-4">
-                    <Attribution {...review} />
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
+            {others.map((review) => (
+              <li
+                key={review.id}
+                data-reveal=""
+                className="md:border-t md:border-hairline md:pt-6"
+              >
+                <blockquote>
+                  <p className="text-body text-pretty">{review.quote}</p>
+                </blockquote>
+                <p className="mt-4">
+                  <Attribution {...review} />
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </Container>
     </section>

@@ -9,7 +9,6 @@ import {
   MOBILE,
   enlargeText,
   fontsReady,
-  nextFrames,
   systemColour,
 } from "./helpers";
 
@@ -90,7 +89,6 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await page.goto("/");
     await enlargeText(page, 200);
     await fontsReady(page);
-    // The swipe row scrolls by itself, so its quotes may stand outside.
     const outside = await page.evaluate(() => {
       const { clientWidth } = document.documentElement;
       const found: string[] = [];
@@ -98,7 +96,6 @@ for (const width of [320, 375, 768, 1024, 1440]) {
         const section = document.getElementById(id)!;
         const texts = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
         for (let text = texts.nextNode(); text; text = texts.nextNode()) {
-          if (text.parentElement!.closest("[data-reviews-row]")) continue;
           const range = document.createRange();
           range.selectNodeContents(text);
           for (const { left, right } of range.getClientRects()) {
@@ -152,21 +149,20 @@ async function stopsInReviews(page: Page): Promise<string[]> {
 }
 
 const quotes = testimonials.map(({ quote }) => quote);
-const { rowLabel } = copy.reviews;
 
-for (const width of [375, 767, 768, 1440]) {
-  const swipes = width < 768;
-  test(`Reviews at ${width}: ${swipes ? "one tab stop, a named region the arrow keys scroll" : "no tab stop and no region"}; every quote is in the accessibility tree`, async ({
+for (const width of [320, 375, 767, 768, 1440]) {
+  test(`J22: Reviews at ${width}: no tab stop and no region but the section; every quote is in the accessibility tree`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     await fontsReady(page);
 
+    // The section itself is the only region (it is named by its heading).
     const tree = await reviewsTree(page);
     expect(
-      tree.filter(({ role, name }) => role === "region" && name === rowLabel),
-    ).toHaveLength(swipes ? 1 : 0);
+      tree.filter(({ role }) => role === "region").map(({ name }) => name),
+    ).toEqual([copy.reviews.heading.text]);
     expect(tree.filter(({ role }) => role === "listitem")).toHaveLength(
       quotes.length - 1,
     );
@@ -175,24 +171,51 @@ for (const width of [375, 767, 768, 1440]) {
       .map(({ name }) => name);
     for (const quote of quotes) expect(texts).toContain(quote);
 
-    expect(await stopsInReviews(page)).toEqual(swipes ? [rowLabel] : []);
-    if (!swipes) return;
+    expect(await stopsInReviews(page)).toEqual([]);
+  });
+}
 
-    // The focused region scrolls to its end and back with the arrow keys.
-    const row = page.locator("[data-reviews-row]");
-    await row.focus();
-    const left = () => row.evaluate((el) => el.scrollLeft);
-    const end = await row.evaluate((el) => el.scrollWidth - el.clientWidth);
-    expect(end).toBeGreaterThan(0);
-    for (const [key, target] of [
-      ["ArrowRight", end],
-      ["ArrowLeft", 0],
-    ] as const) {
-      await expect(async () => {
-        await page.keyboard.press(key);
-        await nextFrames(page);
-        expect(Math.abs((await left()) - target)).toBeLessThanOrEqual(1);
-      }).toPass({ timeout: 15_000, intervals: [100] });
+for (const width of [320, 375]) {
+  test(`J22, brief §4.10 at ${width}: the short quotes stand one under the other, 32 px apart, each fully inside the content width`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await fontsReady(page);
+
+    const { content, column, items } = await page.evaluate(() => {
+      const section = document.getElementById("reviews")!;
+      const edges = (el: Element) => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return { left, right, top, bottom };
+      };
+      return {
+        // The featured quote takes the full content width.
+        content: edges(section.querySelector("figure")!),
+        // The heading starts beside the number column.
+        column: edges(section.querySelector("h2")!).left,
+        items: [...section.querySelectorAll("li")].map((li) => {
+          const range = document.createRange();
+          range.selectNodeContents(li);
+          const lines = [...range.getClientRects()];
+          return {
+            ...edges(li),
+            textLeft: Math.min(...lines.map((line) => line.left)),
+            textRight: Math.max(...lines.map((line) => line.right)),
+          };
+        }),
+      };
+    });
+    expect(items).toHaveLength(quotes.length - 1);
+    for (const [i, item] of items.entries()) {
+      expect(Math.abs(item.left - column)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(item.right - content.right)).toBeLessThanOrEqual(0.5);
+      expect(item.textLeft).toBeGreaterThanOrEqual(content.left - 0.5);
+      expect(item.textRight).toBeLessThanOrEqual(content.right + 0.5);
+      if (i > 0) {
+        const gap = item.top - items[i - 1].bottom;
+        expect(Math.abs(gap - 32)).toBeLessThanOrEqual(0.5);
+      }
     }
   });
 }

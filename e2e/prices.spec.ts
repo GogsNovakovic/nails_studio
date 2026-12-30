@@ -481,6 +481,42 @@ test.describe(`at ${MOBILE.width}: the selected tab is revealed inside its row`,
   });
 });
 
+/** Phone widths, the narrowest the site supports first, up to the last one below 768. */
+const TAB_ROW_WIDTHS = [320, 360, 375, 390, 430, 767] as const;
+
+for (const width of TAB_ROW_WIDTHS) {
+  test(`J22, DS §7.6 at ${width}: all four tabs are fully visible, 44 px tall, and the row does not scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await gotoHydrated(page);
+    const { scroller, tabs } = await page.evaluate(() => {
+      const list = document.querySelector('#prices [role="tablist"]')!;
+      const row = list.parentElement!;
+      const box = row.getBoundingClientRect();
+      return {
+        scroller: {
+          left: box.left,
+          right: box.right,
+          scrollWidth: row.scrollWidth,
+          clientWidth: row.clientWidth,
+        },
+        tabs: [...list.querySelectorAll('[role="tab"]')].map((tab) => {
+          const { left, right, height } = tab.getBoundingClientRect();
+          return { left, right, height };
+        }),
+      };
+    });
+    expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
+    expect(tabs).toHaveLength(TAB_IDS.length);
+    for (const tab of tabs) {
+      expect(tab.left).toBeGreaterThanOrEqual(scroller.left);
+      expect(tab.right).toBeLessThanOrEqual(scroller.right);
+      expect(tab.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+}
+
 for (const viewport of VIEWPORTS) {
   test.describe(`without JavaScript at ${viewport.width} (K1, L2)`, () => {
     test.use({ viewport, javaScriptEnabled: false });
