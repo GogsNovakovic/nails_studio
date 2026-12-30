@@ -2877,7 +2877,7 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(textOf(links[0].parent!)).toBe(fill(copy.faq.more));
     });
 
-    test("Reviews: the disclosure, the featured quote, then the others in a named, focusable region that is hidden from 768 px while its list is not", () => {
+    test("Reviews: the disclosure, the featured quote, then the others in a list; no region and nothing focusable (J22)", () => {
       const section = byId("reviews");
       expect(textOf(section)).toContain(copy.reviews.disclosure);
       const [featured, ...others] = testimonials;
@@ -2888,17 +2888,15 @@ describe.skipIf(SKIP)(TITLE, () => {
         `${featured.name}${featured.service}`,
       );
 
-      expect(elements(section).filter(isFocusable)).toHaveLength(1);
-      const region = elements(section).find(isFocusable)!;
-      expect(region.attrs).toMatchObject({
-        role: "region",
-        "aria-label": copy.reviews.rowLabel,
-        tabindex: "0",
-      });
-      expect(classes(region)).toContain("md:invisible");
-      const [list] = kidEls(region);
-      expect(list.tag).toBe("ul");
-      expect(classes(list)).toContain("md:visible");
+      expect(elements(section).filter(isFocusable)).toStrictEqual([]);
+      expect(
+        elements(section).filter((el) => el.attrs.role === "region"),
+      ).toStrictEqual([]);
+      const lists = byTag(section, "ul");
+      expect(lists).toHaveLength(1);
+      const [list] = lists;
+      // Safari drops the list semantics of a `list-style: none` list.
+      expect(list.attrs.role).toBe("list");
       const items = kidEls(list);
       expect(items.map((li) => li.tag)).toStrictEqual(["li", "li", "li"]);
       for (const [i, li] of items.entries()) {

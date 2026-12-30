@@ -17,8 +17,8 @@ import { useEffect } from "react";
  *   pixel of a block taller than the viewport, which may never show 20%.
  *   The observer's root reaches up past the top of the page, so what a jump
  *   down went past runs too, and nothing is hidden on the way back up.
- *   Everything that starts higher up runs as well: the rest of a sideways
- *   swipe row.
+ *   Everything that starts level or higher up runs as well, so a row of
+ *   blocks of different heights starts together.
  * - The attribute goes when the motion has ended or was cancelled, so the last
  *   frame is the plain render (Tech §5).
  *

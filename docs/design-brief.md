@@ -68,19 +68,19 @@ PRD §6 order. Section numbers and ids are fixed here; the nav uses Services, Pr
 | | Header | Solid bar: signature wordmark, five anchors, compact Call | Signature wordmark only (DS §7.16) |
 | | Hero (no id; `#top` is on `body`) | **Full-bleed video, text block in columns 7 to 12** | **Poster on top, porcelain menu card overlapping it** |
 | 01 | Services (`#services`) | **Contents index:** heading row, then four full-width ruled rows (number, icon, serif name, line, meta, arrow) | Hanging-number index rows, icon + name + meta + arrow |
-| 02 | Prices (`#prices`) | **Sticky menu margin:** heading pinned in columns 1 to 4, tabbed price list in 5 to 12 | Scrolling serif tab row over stacked leader rows |
+| 02 | Prices (`#prices`) | **Sticky menu margin:** heading pinned in columns 1 to 4, tabbed price list in 5 to 12 | Serif tab row over stacked leader rows |
 | 03 | Offers (`#offers`) | **Full-bleed blush band, three panes:** heading, toggles, giant numeral | Band; toggles as a vertical list; numeral under them |
 | 04 | Gallery (`#gallery`) | **Heading above, captioned masonry** of 8 plates in three stacks | Plate rhythm: one large, then a pair, inside the margins |
 | 05 | Shade studio (`#shade-studio`) | **Blush room with one dark niche, stacked tool:** heading row, stage band (hand + bottle niche), control console, summary bar | Stage row, then shade card, shape, finish, summary |
 | 06 | The studio (`#studio`) | **Editorial split:** text in columns 1 to 5, tall 4:5 plate in 7 to 12, marble watermark | Header, wide 3:2 plate, paragraphs |
 | 07 | FAQ (`#faq`) | **Menu margin + accordion:** heading in columns 1 to 4, eight `<details>` in 5 to 12 | Accordion beside the number column |
-| 08 | Reviews (`#reviews`) | **Asymmetric quotes:** one large serif quote in columns 1 to 7, three short quotes stacked in 9 to 12 | Large serif quote, then a **sideways swipe row** of three short quotes |
+| 08 | Reviews (`#reviews`) | **Asymmetric quotes:** one large serif quote in columns 1 to 7, three short quotes stacked in 9 to 12 | Large serif quote, then three short quotes stacked beside the number column |
 | 09 | Visit (`#visit`) | **Information column + square map plate:** status, hours menu, address, phone, Call in 1 to 5; map in 7 to 12 | Status, hours, address, phone link; map plate last |
 | | Footer | Marble watermark, three columns, concept note | Single column |
 
 Neighbour check (desktop): video split → ruled index → sticky margin list → coloured band → masonry → stacked tool with a dark niche → editorial image split → margin accordion → asymmetric quotes → info column + map. Each pair differs in structure, not only in content. The two "heading in columns 1 to 4" sections (Prices, FAQ) are four sections apart; the two image-plus-text splits (The studio, Visit) are three apart.
 
-Neighbour check (mobile): card over poster → icon index → tab row + leader rows → coloured band with stacked toggles → plate rhythm → stacked tool with a dark niche → plate + paragraphs → vertical accordion with hairlines → large quote + horizontal swipe row (no hairlines) → info + map. FAQ and Reviews no longer share a heading-plus-hairline stack. Services and Prices are both lists, so they are told apart by form: Services rows are large serif names with an icon and an arrow and no leaders; Prices sits under a scrolling tab row and uses dot leaders and right-aligned figures.
+Neighbour check (mobile): card over poster → icon index → tab row + leader rows → coloured band with stacked toggles → plate rhythm → stacked tool with a dark niche → plate + paragraphs → vertical accordion with hairlines → large quote + stacked short quotes (no hairlines) → info + map. FAQ and Reviews do not share a heading-plus-hairline stack: Reviews opens with the large quote and has no hairlines. Services and Prices are both lists, so they are told apart by form: Services rows are large serif names with an icon and an arrow and no leaders; Prices sits under a tab row and uses dot leaders and right-aligned figures.
 
 ---
 
@@ -209,7 +209,7 @@ Icons: Nails → PolishBottle, Feet → Foot, Lashes → Lash, Waxing → Wax.
 
 **Desktop.** Columns 1 to 4: heading block, `position: sticky; top: calc(var(--header-h) + 32px)` while the list scrolls. Columns 5 to 12: tab row (Nails, Feet, Lashes, Waxing) over its hairline, then the panel: the category note (Nails only, with the 24 px eyebrow rule), then rows name · leader · minutes · price. No rules between rows.
 **768 to 1023.** Heading block full width on top (not sticky), tabs and rows below across 8 columns.
-**Mobile.** Heading block beside the number column. The tab row spans the full 335 px and scrolls (401 px measured, DS §4.5), with the 8 px padding and pull from DS §7.6. Rows beside the number column: name on line one, minutes under it, leader and price right (DS §7.7).
+**Mobile.** Heading block beside the number column. The tab row spans the full content width with all four words visible (DS §4.5), with the 8 px padding and pull from DS §7.6. Rows beside the number column: name on line one, minutes under it, leader and price right (DS §7.7).
 **Spacing (PRD §10, 21 Dec, K5).** Distances are to visible edges, so the tab scroller's 8 px padding (DS §7.6) counts inside them. Below 1024 px, 48 px from the intro to the top edge of the tab buttons (40 px margin plus the scroller's 8 px top padding), as in Services. From 1024 px the tab row aligns with the eyebrow line: the top edge of the tab buttons is level with the top of the eyebrow line in columns 1 to 4 (the scroller's 8 px top padding is pulled up into the section padding). Hairline to the panel's first content 24 px (DS §7.6). The Nails note: the 24 px rule, 12 px, then the text, and 8 px from the note to the first row's box. The 1024 px alignment is L1 (PRD §10, 21 Dec).
 **Without JS (PRD §10, 21 Dec, K1, L2).** The tablist is hidden and all four panels show, each under an h3 of its category label in Tab style, 24 px from the h3 to its panel's content and 48 px between panels (DS §7.6).
 **Wrapped names (K10, M1).** A name that wraps keeps its leader and price on its last line, and the leader starts right after its last word, the menu convention; the leader is never narrower than 16 px (DS §7.7, PRD §10, 21 Dec, M1). At 375 this happens on the long names, for example "Deluxe Hot Towel Spa Pedicure with Shellac"; the minutes stay under the name.
@@ -326,12 +326,7 @@ No icon in this section (PRD §10, 25 Dec, J17).
 No cards, no stars, no photos of people.
 **768 to 1023.** Featured quote full width, the three short quotes in a row of three below.
 **Mobile.** Heading block beside the number column, then the featured quote (H3 at 28 px) at the **full 335 px content width**, with its quote mark above the text, so the text keeps its full width. This is a deliberate exception to DS §5.2, which puts testimonials beside the number column: measured (Bodoni Moda 500, 28 px), the featured quote takes 6 lines at 295 px with "photo." alone on the last, and 5 lines at 335 px, so the full width keeps it a compact pull quote; `text-wrap: pretty` keeps the last word from standing alone.
-Then the three short quotes in a **horizontal swipe row** beside the number column, no hairlines:
-- markup: a `<ul>` of three `<li>`, each holding a `<blockquote>` and its attribution, so screen readers announce "list, 3 items";
-- each quote `width: min(240px, 100% − 48px)`, 16 px apart, so the next quote peeks in at every width (at 320 px the row is 240 px wide and each quote 192 px);
-- `scroll-snap-type: x proximity` and no visible scrollbar, as DS §7.6;
-- the DS §7.6 scroller rules: **8 px padding on all four sides** for focus rings, the container **pulled 8 px left** (`margin-inline-start: -8px`, into the 12 px gap after the number column) so the first quote lines up with the heading, `scroll-padding-inline: 8px`, and its right outer edge is the content edge (no bleed into the Lottie margin);
-- the scroll container is a focusable `role="region"` labelled `reviews.rowLabel`, so keyboard users can scroll it with the arrow keys. This makes Reviews a different skeleton from the FAQ accordion just above it (§3).
+Then the three short quotes **one under the other** beside the number column, 32 px apart, no hairlines, each at the full width of that column, so every word is visible (PRD §10, J22). The markup is a `<ul>` of three `<li>`, each holding a `<blockquote>` and its attribution, so screen readers announce "list, 3 items". Nothing scrolls sideways, so the list is no tab stop and no region.
 
 ### 4.11 Visit, 09 (F6.1 to F6.3)
 
@@ -673,7 +668,6 @@ Captions name what is shown (style, shape); they do not claim a client or a date
 | `reviews.eyebrow` | Reviews |
 | `reviews.heading` | Heard at the front *desk* |
 | `reviews.disclosure` | Sample reviews written for this concept site. |
-| `reviews.rowLabel` | More reviews (label of the mobile swipe row) |
 | quotes | §5.6 |
 
 **Visit, 09 (F6)**
@@ -903,7 +897,7 @@ Result: **0** hits for all 14 phrases, in each file.
 
 **Invented facts.** Only what the PRD allows: name, address and phone (decided, PRD §2), durations (quoted from PRD §2.1, none new) and four sample reviews, disclosed in the section itself and in the footer. No awards, certificates, years in business, client counts, staff names or polish brands. Aftercare answers are general care guidance written with "usually" and "about". The case study says the times are typical estimates, not real. Place names (Balbriggan, Skerries, Irish Sea, the harbour, the railway) are real public places with no claim about them. "Shellac" and "BIAB" appear only as PRD service names (§8). "Stokon" is Goran's own choice for the copyright line.
 
-**Adjacent skeletons.** §3: every neighbouring pair differs on desktop and on mobile. v1.1 changed Reviews on mobile to a large quote plus a horizontal swipe row, so it no longer shares the FAQ's heading-plus-hairline stack.
+**Adjacent skeletons.** §3: every neighbouring pair differs on desktop and on mobile. Reviews on mobile is a large quote plus short quotes without hairlines, so it does not share the FAQ's heading-plus-hairline stack.
 
 **Prices and durations against PRD §2.1.** A script parsed every `| Service | Price | Time |` row from PRD §2.1 and every row of the four tables in §5.2 and compared them in order: **38 of 38 identical** (17 Nails, 8 Feet, 5 Lashes, 8 Waxing); bundle values 10 / 10 / 15 identical. Every other price or time in copy is a token. The worked "From" values in §4.3 and §5.8 were checked by hand against the same rows (Nails €15 Gel / Acrylic Removal, Feet €15, Lashes €50, Waxing €10; spans 20 to 90, 20 to 75, 90 to 150, 10 to 45 min).
 

@@ -228,8 +228,6 @@ export const copy = {
     eyebrow: "Reviews",
     heading: em("Heard at the front desk", "desk"),
     disclosure: "Sample reviews written for this concept site.",
-    /** Label of the mobile swipe row. */
-    rowLabel: "More reviews",
   },
 
   visit: {

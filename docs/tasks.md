@@ -14,9 +14,11 @@
 | **C** | T2.11, T2.12, T5.2 | 404, navigation, metadata |
 | **D** | T4.4 | 3D bottle. May run next to B or C, in its own worktree and PR |
 | **E** | T4.1, T4.2 | Motion and hero video. T4.1 at its essentials: reveals, icon draw-on, Shade studio colour change; the other micro-motions only if they come cheaply |
+| **E2** | T2.3c, T2.9b | Two phone fixes (PRD §10, J22), before F |
+| **E3** | T2.6c | Realistic hand in six skin tones in the Shade studio. Mock-up approved 30 Dec: `assets-src/sketches/hand-photo/README.md`. Before F |
 | **F** | T5.3, T5.3b, T5.4 | One full audit, security, deploy with `noindex` |
 | **G** | T5.5 | Case study, right after the deploy (needs live numbers) |
-| Later | T3.4, T4.3, T5.1, rest of T4.1 | The motions J20 left out (PRD §10). Lottie line and `/styleguide`: after launch, Goran decides then whether they are built or dropped. Until then F7.* and F11.* do not block the launch |
+| Later | T3.4, T4.3, T5.1, rest of T4.1 | The motions J20 left out (PRD §10). The Lottie line is built after the launch (J23). `/styleguide`: Goran decides after the launch whether it is built or dropped. Until then F7.* and F11.* do not block the launch |
 
 ## Phase 0: Specification (before any code)
 
@@ -44,6 +46,7 @@
 - [x] **T2.2** [FE] Services with icons (static); also adds the leader Arrow to the hero's desktop "See prices" link, which T2.1 shipped without (PRD §10, 19 Dec, H1); needs T3.3b · *F3.3 (markup half; T2.3 verifies the scroll and tab change, PRD §10, 20 Dec, G2)*
 - [x] **T2.3** [FE] Prices with ARIA tabs and durations; DS v1.7 secondary hover and pressed roles land first (PRD §10, 17 Dec, R5); plan K1 to K11 (PRD §10, 21 Dec); verifies the F3.3 scroll and tab change with scratch Playwright scripts (K9) · *F3.1–F3.4*
 - [x] **T2.3b** [QA] Chore: `e2e/` suite with `@playwright/test` and `@axe-core/playwright` (both pre-approved), ports T2.3's F3.2 and F3.3 checks; axe excludes only `label-content-name-mismatch` on `a[data-prices-tab]` (PRD §10, 20 Dec, R1; 21 Dec, K9)
+- [x] **T2.3c** [FE] Prices: all four tabs visible from 320 px (J22, DS §7.6)
 - [x] **T2.4** [FE] Offers / Build your bundle: Server Component `Offers` passes the 8 filled results to the React-only client `BundleCalculator`; plan S1 to S14, review Y1 to Y3 (PRD §10, 21 Dec); `e2e/offers.spec.ts` · *F4.1–F4.5*
 - [x] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images); decisions E1 to E13 (PRD §10, 23 Dec); `e2e/gallery.spec.ts` · *F5.1–F5.4*
 - [x] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet, no motion yet); plan J3 to J10 (PRD §10, 24 Dec), hand sketch approved by Goran before the build; F10.1 and F10.3 for the hand only; client JS cap 3.7 KB (PRD §10, 23 Dec, J2) · *F10.1–F10.4, F10.7–F10.9*
@@ -51,6 +54,7 @@
 - [x] **T2.7** [FE] The studio
 - [x] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
 - [x] **T2.9** [FE] Testimonials
+- [x] **T2.9b** [FE] Reviews: the short quotes stacked below 768 px, no swipe row (J22, brief §4.10)
 - [x] **T2.10** [FE] Visit: hours, Open now, SVG map; client JS cap 1.5 KB (PRD §10, 23 Dec, J2) · *F6.1–F6.3*
 - [x] **T2.11** [FE] 404, with the bottom bar below 768 px (D22) and the footer with the fictional-brand note (AGENTS rule 6); no route ships without the note (PRD §10, 17 Dec, R7), so the built-HTML checks for the note, `noindex` and `tel:` run over every `out/**/*.html` · *F9.1*
 - [x] **T2.12** [FE] Navigation: scroll-spy and smooth scroll; decide the 400% zoom case (PRD §10, 17 Dec, R8); fix the sideways page overflow with enlarged text on phones (Header, Services, Prices) and add a mobile-emulation lightbox test, QA (PRD §10, 23 Dec, J1); JS scrolling must apply `scroll-padding-top` (`--header-h` + 8 px) plus the 8 px `scroll-margin-top` itself; client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *F1.1, F1.2, F1.4*
