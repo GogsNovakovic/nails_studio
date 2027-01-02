@@ -289,7 +289,7 @@ export const copy = {
     /** PRD §6 item 12, verbatim. Stays in the footer (AGENTS hard rule 6). */
     note: "Nails Studio is a fictional brand. Concept site designed and built by Goran as a portfolio project. Names, address, phone numbers and reviews are illustrative.",
     /** `{year}` is filled in at build time. */
-    copyright: "© {year} Stokon",
+    copyright: "© {year} Tokuzen",
   },
 
   bottomBar: {

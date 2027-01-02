@@ -24,7 +24,7 @@
 ## Waiting on Goran
 
 - No portfolio site yet (J16): the footer link stays hidden. Blocks nothing.
-- The agency name is open; the footer says "© {year} Stokon" (his decision of 11 Dec). If it changes, change `footer.copyright`.
+- The agency is called Tokuzen (Goran, 1 Jan 2027); the footer says "© {year} Tokuzen" (`footer.copyright`).
 
 ## Working rules that save time
 
