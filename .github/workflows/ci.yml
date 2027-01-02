@@ -63,7 +63,40 @@ jobs:
         env:
           BUILT_HTML: required
 
-      # End-to-end suite against the out/ built above (PRD §10, X2; Tech §10).
+  # Four machines share the e2e suite, next to the checks above. Each builds the
+  # site itself, which takes seconds.
+  e2e:
+    name: End-to-end tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Version comes from "packageManager" in package.json.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      # End-to-end suite against the out/ built in this job (PRD §10, X2; Tech §10).
       # The browser cache is keyed on the exact @playwright/test version, which
       # fixes the Chromium headless shell revision.
       - name: Read Playwright version
@@ -81,4 +114,4 @@ jobs:
         run: pnpm exec playwright install --with-deps --only-shell chromium
 
       - name: End-to-end tests
-        run: pnpm e2e
+        run: pnpm e2e --shard=${{ matrix.shard }}/4
