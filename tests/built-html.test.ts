@@ -51,7 +51,14 @@ import {
 } from "@/content/gallery";
 import { offerCopy, offers } from "@/content/offers";
 import { priceCategories, type CategoryId } from "@/content/prices";
-import { defaultLook, finishes, shades, shapes } from "@/content/shades";
+import {
+  defaultLook,
+  defaultTone,
+  finishes,
+  shades,
+  shapes,
+  tones,
+} from "@/content/shades";
 import { studio } from "@/content/studio";
 import { testimonials } from "@/content/testimonials";
 import { getDiscount } from "@/lib/bundle";
@@ -613,11 +620,17 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(preloads.map((el) => el.attrs.href)).toStrictEqual([]);
     });
 
-    test("every img has width, height and a non-empty alt", () => {
+    test("every img has width, height and a non-empty alt; only the hand, in an aria-hidden box, has an empty one", () => {
       for (const img of byTag(body, "img")) {
         expect(img.attrs.width).toMatch(/^\d+$/);
         expect(img.attrs.height).toMatch(/^\d+$/);
-        expect((img.attrs.alt ?? "").trim()).not.toBe("");
+        const isHand = (img.attrs.src ?? "").startsWith("/images/hand-");
+        if (isHand) {
+          expect(img.attrs.alt).toBe("");
+          expect(
+            ancestors(img).some((a) => a.attrs["aria-hidden"] === "true"),
+          ).toBe(true);
+        } else expect((img.attrs.alt ?? "").trim()).not.toBe("");
       }
     });
   });
@@ -2522,6 +2535,12 @@ describe.skipIf(SKIP)(TITLE, () => {
       return read(el).replace(/\s+/g, " ").trim();
     };
 
+    /** Attributes by lower-case name: SVG's are camelCase in the HTML. */
+    const lower = (el: El) =>
+      Object.fromEntries(
+        Object.entries(el.attrs).map(([k, v]) => [k.toLowerCase(), v]),
+      );
+
     beforeAll(() => {
       const found = all.filter((el) => el.attrs.id === "shade-studio");
       expect(found).toHaveLength(1);
@@ -2546,8 +2565,14 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(classes(section)).toContain("scroll-mt-2");
     });
 
-    test("F10.4: three named groups of <button type=button aria-pressed>, each named by its label alone, the default look pressed", () => {
+    test("F10.4, F10.11: four named groups of <button type=button aria-pressed>, each named by its label alone, the default look pressed", () => {
       const GROUPS = [
+        {
+          key: "tone",
+          label: text.groupTone,
+          options: tones.map((t) => [t.id, t.name]),
+          pressed: defaultTone as string,
+        },
         {
           key: "shade",
           label: text.groupShade,
@@ -2591,7 +2616,52 @@ describe.skipIf(SKIP)(TITLE, () => {
         }
       }
       expect(elements(section).filter(isFocusable)).toHaveLength(
-        shades.length + shapes.length + finishes.length + 1,
+        tones.length + shades.length + shapes.length + finishes.length + 1,
+      );
+      // The selected tone is named beside the row; the button already says it.
+      const name = one("data-tone-name");
+      expect(name.attrs["aria-hidden"]).toBe("true");
+      expect(textOf(name)).toBe(
+        tones.find(({ id }) => id === defaultTone)!.name,
+      );
+    });
+
+    test("F10.11, J24: the photo is in the HTML once, for a page without JS: Medium, lazy, one file per frame; nothing preloads it", () => {
+      const hand = one("data-hand");
+      const photos = byTag(hand, "img");
+      expect(photos).toHaveLength(1);
+      const [img] = photos;
+      expect(ancestors(img).some((a) => a.tag === "noscript")).toBe(true);
+      expect(img.attrs).toMatchObject({
+        src: `/images/hand-${defaultTone}-desktop.avif`,
+        alt: "",
+        width: "1380",
+        height: "800",
+        loading: "lazy",
+        decoding: "async",
+      });
+      const sources = byTag(hand, "source");
+      expect(sources).toHaveLength(1);
+      expect(sources[0].attrs.media).toBe("(width < 48rem)");
+      expect(Object.values(sources[0].attrs)).toContain(
+        `/images/hand-${defaultTone}-mobile.avif`,
+      );
+      expect(
+        all.filter(
+          (el) => el.tag === "link" && /\/hand-/.test(JSON.stringify(el.attrs)),
+        ),
+      ).toStrictEqual([]);
+      // Both nail drawings wait for the photo; without JS they show at once.
+      const frames = elements(hand).filter((el) => "viewbox" in lower(el));
+      expect(frames).toHaveLength(2);
+      for (const frame of frames) {
+        expect(classes(frame)).toEqual(
+          expect.arrayContaining(["invisible", "noscript:visible"]),
+        );
+      }
+      // Safari: no filter anywhere in the drawing (Tech §6).
+      expect(elements(hand).filter((el) => /filter|^fe/i.test(el.tag))).toEqual(
+        [],
       );
     });
 
@@ -2681,21 +2751,27 @@ describe.skipIf(SKIP)(TITLE, () => {
       expect(at).toStrictEqual([...at].sort((a, b) => a - b));
     });
 
-    test("J9: one noscript:hidden box holds the three pickers and nothing else that stays", () => {
+    test("J9, J24: two noscript:hidden boxes, the skin tone row and the console, hold the four pickers and nothing else that stays", () => {
       const hidden = elements(section).filter((el) =>
         classes(el).includes("noscript:hidden"),
       );
-      expect(hidden).toHaveLength(1);
+      expect(hidden).toHaveLength(2);
+      const [row, console] = hidden;
       for (const group of within("data-look-group")) {
-        expect(inside(group, hidden[0])).toBe(true);
+        const isTone = group.attrs["data-look-group"] === "tone";
+        expect(inside(group, isTone ? row : console)).toBe(true);
       }
+      expect(inside(one("data-tone-name"), row)).toBe(true);
       for (const attr of [
         "data-hand",
         "data-bottle-niche",
         "data-look-summary",
         "data-look-call",
       ]) {
-        expect(inside(one(attr), hidden[0]), attr).toBe(false);
+        expect(
+          hidden.some((box) => inside(one(attr), box)),
+          attr,
+        ).toBe(false);
       }
     });
 
@@ -2729,6 +2805,7 @@ describe.skipIf(SKIP)(TITLE, () => {
       const needles = [
         ...shades.flatMap((s) => [s.id, s.hex, s.catEyeBand]),
         ...shades.map((s) => s.name),
+        ...tones.map((t) => t.hex),
         ...shapes.map((s) => s.label),
         text.intro,
         text.call,

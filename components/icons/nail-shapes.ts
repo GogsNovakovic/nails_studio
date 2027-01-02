@@ -11,11 +11,10 @@
  *   round the cuticle and back up the right side, so a `stroke-dashoffset` redraw
  *   starts at the tip ("redraws tip first", DS §7.9).
  *
- * Placing a nail on a finger: `translate(fingertip) rotate(angle) scale(k)
- * translate(-24, -43)` puts the cuticle on the fingertip anchor. A scaled copy also
- * scales its stroke, so HandArt sets `vector-effect="non-scaling-stroke"` on its nail
- * paths. That is safe there because HandArt has no `pathLength` draw-on; the icons
- * themselves never use `vector-effect` (Tech §5).
+ * Placing a nail on a finger: `translate(x y) rotate(angle) scale(k)
+ * translate(-24, -43)` puts the cuticle on the point (x, y) of the photo. The
+ * nails on the hand have no outline (DS §3.4); the icons never use
+ * `vector-effect` (Tech §5).
  *
  * Ids are `ShapeId` from `content/shades.ts`, so the shape buttons, the URL values and
  * the outlines share one list (PRD §10, 14 Dec, point 8; 16 Dec, point 4). Type-only
@@ -45,8 +44,8 @@ export const NAIL_FILL_STYLE = { fill: "var(--nail-fill, none)" } as const;
 export const NAIL_CUTICLE = "C15 41 19.1 43 24 43C28.9 43 33 41 33 37.5";
 
 export const NAIL_SHAPES = {
-  /** Tapered oval rising to a soft point. */
-  almond: `M24 5C19 10.8 15 21 15 32V37.5${NAIL_CUTICLE}V32C33 21 29 10.8 24 5Z`,
+  /** Tapered oval rising to a rounded tip (PRD §10, 30 Dec, J24). */
+  almond: `M24 6C20.6 6 15 19 15 32V37.5${NAIL_CUTICLE}V32C33 19 27.4 6 24 6Z`,
   /** Sides taper to a flat, narrower tip with sharp corners. */
   coffin: `M24 7H19.6C18.2 16.4 15 27 15 37.5${NAIL_CUTICLE}C33 27 29.8 16.4 28.4 7Z`,
   /** Straight sides, flat tip, 1.5 unit corner softening. */

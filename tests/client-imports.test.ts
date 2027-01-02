@@ -398,6 +398,7 @@ describe("the four Shade studio islands import only React, each other and lib/lo
     for (const file of [
       SECTION,
       "components/shade/HandArt.tsx",
+      "components/shade/TonePicker.tsx",
       "components/shade/ShadePicker.tsx",
       "components/shade/ShapePicker.tsx",
       "components/shade/FinishPicker.tsx",

@@ -193,6 +193,52 @@ Decision J20. New: `components/motion/HeroVideo.tsx` and `OnView.tsx`, `e2e/hero
 - Not built: a nav underline that slides between items (needs JS; it shrinks and grows instead), the draw-on of the 404 bottle, a fade when the lightbox closes, fades of hover fills.
 - For T5.3: Firefox, Safari and real phones, a real autoplay refusal (iOS Low Power Mode), the MP4 on an iPhone before iOS 17.4.
 
+### Batch E3 as delivered (T2.6c, 2 Jan)
+
+Decision J24. New: `components/shade/TonePicker.tsx`, `HandPhoto` in `NailHand.tsx`, twelve `public/images/hand-*.avif` (mobile 16 to 19 KB, desktop 35 to 44 KB; one loads per tone and frame). Values in DS §3.3, §3.4, §7.10a.
+
+- **Client JS 143,716 B** (+499 B, cap 500). Lighthouse mobile 100/100/100, LCP 1,280 ms, CLS 0.0008 (before the fix round).
+- **Skin on both sides of each nail,** left / right in photo px: thumb 14.9 / 14.0, index 10.7 / 10.6, middle 13.0 / 11.1, ring 14.1 / 13.9, little 13.3 / 13.4. The positions are `NAILS` in `HandArt.tsx`.
+- **Quick tone picks:** `loaded` is kept in drawing order, and the chosen tone's own fade end settles the list. React handles a click before an `animationend` that came just ahead of it.
+- **A 0 ms animation may end without an event** (Chromium), so with reduced motion a neutral 50 ms one removes the old hand.
+- **WebKit:** no SVG filters. Steep gradients at a small angle show steps, so chrome's metal is a `<pattern>`, painted upright and turned as a picture. Shapes cross-fade with `plus-lighter`, isolated per nail, so shadow and French base are not doubled halfway.
+- **Cat-eye band for E4:** do not animate the gradient. A trial with a large rectangle inside the outline clip, moved by CSS `translate` from an inherited variable, had no frame over 34 ms in WebKit and matched the band at rest.
+- Known and left: picking a tone and going straight back within the fade makes the abandoned tone flash; a second colour pick within about 250 ms shows the mixed colour for a moment.
+- For T5.3: real Safari, iPhone, Firefox, screen readers on the tone picker.
+
+### For batch F: early security review (T5.3b, 1 Jan)
+
+Run on 7560063, before E3 and E4. No blocker; `pnpm audit --prod` clean; no secrets, cookies, storage or third-party requests.
+
+- **`public/_headers`, tested** in the local Cloudflare runtime and in Chromium and WebKit, no violations:
+
+```
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: noindex
+
+/_next/static/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/video/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
+```
+
+- `'unsafe-inline'` is needed: Next writes 85 inline scripts on the home page, nonces need a server and hashes pass Cloudflare's 2,000 characters per line. `X-Robots-Tag` goes when the site may be indexed. Add a test that `out/_headers` exists with the CSP and no line over 2,000 characters.
+- Small fixes: credit rows for Bodoni Moda and Figtree (OFL 1.1) and `app/favicon.ico`; dev-only advisories in `minimatch` and `@isaacs/nonrecursive-glob-match`.
+- After E3 and E4: `pnpm audit --prod`, the CSP check and e2e with the headers again. Live: headers by `curl -I`, Range requests for the video on an iPhone, Rocket Loader off.
+- `e2e/gallery.spec.ts` "a plate has no hover state" is flaky under load, also before E3 (6 of 80 on the old build).
+
 ## 17. Tools, worktrees and checks
 
 **Harness quirks:** agents with `isolation: worktree` get their own worktree from `origin/main` and **can write only inside it**. For work on a branch, tell the builder to `cp` the branch's files from the main tree first, edit there, never run git; then diff, copy the files back, run the gates and commit. Its copies of `docs/` go stale: never copy them back. **`pnpm exec` or any `pnpm <script>` in a worktree without `node_modules` silently installs one.** **Never symlink `node_modules`** (Turbopack `next build` fails and pnpm re-links the main tree); use `cp -cR /Users/gogs/Developer/nails_studio/node_modules <worktree>/node_modules`. A plan-only run leaves the worktree unchanged, so the harness deletes it when the agent stops. Checkers that build use their own scratch copy; only QA works in the main tree and writes only `e2e/` and `tests/`. Everyone stops only the servers they started, by PID. Agent definitions are cached per session: after editing `.claude/agents/*.md` reload the window and check the model ID a subagent reports (`claude-opus-5-6`). The 5-hour usage limit can stop agents mid-run; resume them with SendMessage.

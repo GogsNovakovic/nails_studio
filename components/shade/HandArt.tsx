@@ -2,17 +2,20 @@ import { Fragment } from "react";
 
 import { NAIL_FRAME, NAIL_SHAPES } from "@/components/icons/nail-shapes";
 import {
-  frenchBase,
   handFinishes,
+  nailLight,
   shapes,
+  type LightStop,
   type ShapeId,
 } from "@/content/shades";
 
+import { HandPhoto } from "./NailHand";
+
 /**
- * The hand (F10.1 to F10.3; DS §3.3; brief §4.7; Tech §6; PRD §10, 24 Dec, J3,
- * J7, J8): one drawing, ten open strokes and five nails, from the approved
- * sketch, unchanged. Server-rendered and `aria-hidden`: the pickers and the
- * summary carry the meaning.
+ * The hand (F10.1 to F10.3, F10.11; DS §3.3; brief §4.7; Tech §6; PRD §10,
+ * 30 Dec, J24): a photo in the chosen skin tone (`HandPhoto`) with five drawn
+ * nails over it. Server-rendered and `aria-hidden`: the pickers and the summary
+ * carry the meaning.
  *
  * - One nail holds every shape and finish. Selectors such as
  *   `[data-shape] .x` do not match inside `<use>`, so inherited variables pick
@@ -24,77 +27,44 @@ import {
  *   over them the "brush" layer, already in the new colour, is uncovered from
  *   cuticle to tip in 500 ms by a mask with one thick stroke (`data-brush`).
  *   At rest the mask is empty. The motion is in `app/globals.css`.
- * - Finger lines stop just inside the nail walls and the nails paint over
- *   them, so every shape joins without a gap: lines first, then nails.
- * - Two frames `<use>` the drawing. From 768 px it lies across the box, scaled
- *   to the box's height and left aligned: a narrower box shows less forearm,
- *   never a smaller hand. Below 768 px it is turned fingers-up in a 140 × 220
- *   frame and cropped at the wrist by the box's bottom edge.
- * - From 768 px a mask on the box fades the forearm out before its right edge.
- *   Its percentage is the box's width, so it stays on this element, which is
- *   as wide as the hand's columns.
+ * - Light and shade (`nailLight`) lie over the polish and the brush, the shadow
+ *   under them. Soft edges are stacks of a few see-through shapes, never an SVG
+ *   filter: filters inside `<use>` are fragile and slow in WebKit.
+ * - Two frames, each as large as the box allows: 607 × 400 from 768 px, left
+ *   aligned, where the photo runs on to the box's right edge; below 768 px
+ *   140 × 220, fingers up, widened to 172 so that the thumb and the little
+ *   finger are inside it and a 320 px phone shrinks the hand instead of cutting
+ *   a nail. The photo's files are cropped to these frames, so photo and nails
+ *   share one box (`scripts/optimize-images.mjs`).
+ * - From 768 px a mask on the box fades the wrist out before its right edge.
+ *   Below 1024 px the box stops at 552 px, the photo's width at that height.
  *
  * Hooks: `data-hand`, `data-nail`, `data-nail-shape`, `data-nail-layer`,
- * `data-coat`, `data-brush`.
+ * `data-coat`, `data-brush`, and `data-photo` on the photo.
  */
 
-const LINES = [
-  // Thumb, outer side, into the wrist and forearm.
-  "M218.9 44.5C233.9 42.1 248.6 37.8 263.7 36.8C277.6 36 291.5 38 305.2 40.1C329 43.8 352.9 48 374.9 58C403.2 70.8 427.2 92.9 457.6 99.9C479.8 105 502.7 101.4 525.3 98.4C656.1 80.9 788.7 83.3 918.7 105.4",
-  // Thumb, inner side, ends on the index line.
-  "M221.2 71.3C235.2 71.1 249.2 70.7 263.1 71.3C274.7 71.9 286.4 73.3 297.3 77.4C308.6 81.7 318.6 88.7 327.5 97",
-  // Index, upper side, runs on into the hand.
-  "M64.3 137C79.5 131.8 94.7 126.5 110.3 122.7C129.9 117.9 150.1 115.5 170.3 115.3C198.7 115.1 227.2 119.2 255.5 116.2C288.6 112.7 319.7 99.7 351 88.4",
-  // Index, lower side, runs on into the hand.
-  "M72.3 167C87.1 164.1 101.5 159.6 116.4 157.2C134.5 154.2 152.9 154.2 171.3 154.5C202.1 154.9 233 156 263.4 161.3",
-  // Middle, upper side, ends on the index line.
-  "M41.4 213.5C56.4 206.2 71.3 198.7 86.9 192.7C108.2 184.5 130.4 179 152.7 173.9C178.8 167.9 205 162.3 231.4 157.1",
-  // Middle, lower side, runs on into the hand.
-  "M53 242.2C68.1 237.3 82.7 231.2 97.8 226.5C118.1 220.2 139 216.3 160 213.4C194.7 208.6 229.7 206.4 264.7 204",
-  // Ring, upper side, ends on the middle line.
-  "M75.7 270C89.7 261.6 103.8 253.4 118.5 246.3C137.8 237 157.9 229.8 178.3 223.3C198 216.9 217.9 211.1 237.9 205.8",
-  // Ring, lower side, runs on into the hand.
-  "M89.8 297.6C104.1 291.6 117.7 284.1 132 278.1C150.3 270.3 169.6 265 189.1 260.9C230 252.2 271.9 248.5 312.6 238.4",
-  // Little finger, upper side, ends on the ring line.
-  "M159 319.4C170 310.5 181 301.4 192.7 293.2C205.2 284.5 218.3 276.7 231.8 269.5C248.6 260.4 265.8 252.2 283.4 244.7",
-  // Little finger, lower side, into the wrist and forearm.
-  "M174.2 341.2C186 334.2 197.3 326.4 209 319.4C221.4 312.2 234.2 305.7 247.4 300.2C274.5 289 303 281.7 331.5 274.8C355.1 269.1 378.8 263.6 401.1 254.2C426.1 243.6 448.8 228.2 474.5 219.3C496.9 211.5 520.8 208.9 544.4 206.9C676.2 195.9 808.8 201 939.3 222",
-];
-
-/** Cuticle position, finger angle and size; the outline's cuticle is the origin. */
+/**
+ * Cuticle position (in the 1024 × 1536 photo), finger angle and size. Index,
+ * ring and little are moved 2 to 3 px across the finger from the mock-up, so the
+ * skin on both sides is even (DS §3.3).
+ */
 const NAILS = [
-  {
-    finger: "thumb",
-    place:
-      "translate(239.8 56.2) rotate(-95) scale(1.566 1.802) translate(-24 -43)",
-  },
-  {
-    finger: "index",
-    place: "translate(87.5 146.9) rotate(-105) scale(1.802) translate(-24 -43)",
-  },
-  {
-    finger: "middle",
-    place: "translate(65.6 220.4) rotate(-112) scale(1.802) translate(-24 -43)",
-  },
-  {
-    finger: "ring",
-    place:
-      "translate(100.5 274.8) rotate(-117) scale(1.802) translate(-24 -43)",
-  },
-  {
-    finger: "little",
-    place:
-      "translate(181.5 319.9) rotate(-125) scale(1.545 1.648) translate(-24 -43)",
-  },
+  { finger: "thumb", x: 832, y: 675.4, angle: 15.5, scale: "3.85 3.5" },
+  { finger: "index", x: 661.1, y: 241.4, angle: 3, scale: "3.5 3.35" },
+  { finger: "middle", x: 500.5, y: 170.5, angle: 0, scale: "3.62 3.4" },
+  { finger: "ring", x: 351.8, y: 242, angle: -1, scale: "3.16 3.1" },
+  { finger: "little", x: 188, y: 427.4, angle: -3, scale: "2.62 2.65" },
 ] as const;
 
-/** Turns the lying hand fingers-up in the 140 × 220 frame. */
-const UPRIGHT =
-  "translate(64.4 220) rotate(100) scale(0.4466) translate(-479 -162)";
+/**
+ * From the photo's pixels to each frame. They mirror the crops in
+ * `scripts/optimize-images.mjs`: 820 px across the fingers fill the 400 units,
+ * 978 px along them the 220.
+ */
+const LYING = `scale(${400 / 820}) translate(-12 941) rotate(-90)`;
+const UPRIGHT = `scale(${220 / 978}) translate(-146 9)`;
 
-const HIGHLIGHT = "M29.4 35.5C29.8 29 28.7 21.5 26.3 15.5";
-
-/** The y of each outline's tip in the nail's frame (`nail-shapes.ts`). */
+/** The y of each outline's tip that the recipes measure from (DS §3.3). */
 const TIP_Y: Record<ShapeId, number> = { almond: 5, coffin: 7, square: 9 };
 const CUTICLE = NAIL_FRAME.cuticle;
 
@@ -131,6 +101,123 @@ const CHROME_COLOURS = {
   shadow: "var(--nail-shadow)",
 } as const;
 
+const INK = "var(--color-ink-900)";
+const LIGHT = nailLight.light;
+
+/** Share of a blurred edge's colour left `distance` past the edge. */
+const fade = (distance: number, softness: number) =>
+  1 / (1 + Math.exp((1.7 * distance) / softness));
+
+/**
+ * A soft edge without a filter: shapes that reach `at` units past the edge (a
+ * negative `at` stops short of it), widest first, and the opacity that makes
+ * them add up to the shape blurred by `softness`. `half` is half the shape's
+ * width, `paint` the usual opacity of its own paint.
+ */
+function softLayers(
+  { opacity = 1, softness }: { opacity?: number; softness: number },
+  half: number,
+  reach: readonly number[],
+  paint = 1,
+) {
+  let below = 0;
+  return reach.map((at, i) => {
+    const next = reach[i + 1] ?? 2 * at - reach[i - 1];
+    const middle = (at + Math.max(next, -half)) / 2;
+    const sum =
+      paint *
+      opacity *
+      (fade(middle, softness) - fade(middle + 2 * half, softness));
+    const own = (1 - (1 - sum) / (1 - below)) / paint;
+    below = sum;
+    return { at: round(at, 2), opacity: round(own, 3) };
+  });
+}
+
+/** Under the nail: the outline, moved and grown by scaling it. */
+const SHADOW = softLayers(
+  nailLight.shadow,
+  NAIL_FRAME.width / 2,
+  [1.9, 1.3, 0.7, 0.1, -0.5],
+);
+function shadowPlace(shape: ShapeId, at: number) {
+  const { x } = CUTICLE;
+  const length = CUTICLE.y - TIP_Y[shape];
+  const y = CUTICLE.y - length / 2;
+  const across = round(1 + (2 * at) / NAIL_FRAME.width, 3);
+  const along = round(1 + (2 * at) / length, 3);
+  const { shadow } = nailLight;
+  return `translate(${x + shadow.x} ${y + shadow.y}) scale(${across} ${along}) translate(-${x} -${y})`;
+}
+
+/** The reflection (DS §3.3), `at` units wider on every side, its ends rounded. */
+const REFLECTION = softLayers(
+  nailLight.reflection,
+  1,
+  [0.9, 0.5, 0.1, -0.3, -0.75],
+  0.65,
+);
+function reflection(at: number) {
+  const left = (x: number) => round(x - at, 2);
+  const right = (x: number) => round(x + at, 2);
+  const top = round(12.85 - 2 * at, 2);
+  const foot = round(36.9 + 2 * at, 2);
+  return `M${left(18.6)} 35.5C${left(18)} 29 ${left(18.4)} 21 ${left(21.4)} 14Q22.5 ${top} ${right(23)} 14.7C${right(20.9)} 21.5 ${right(20.6)} 29 ${right(21)} 35.9Q19.8 ${foot} ${left(18.6)} 35.5Z`;
+}
+
+/** Soft lines: one path, stroked at each width. */
+const GLOW = {
+  d: "M29.6 35C30 29 29.4 22 27.6 16",
+  half: nailLight.glow.width / 2,
+  layers: softLayers(
+    nailLight.glow,
+    nailLight.glow.width / 2,
+    [2.2, 1.3, 0.5, -0.2],
+  ),
+};
+const CUTICLE_LIGHT = {
+  d: "M15.6 37.8C16 40.7 19.4 42.4 24 42.4C28.6 42.4 32 40.7 32.4 37.8",
+  half: nailLight.cuticle.width / 2,
+  layers: softLayers(
+    nailLight.cuticle,
+    nailLight.cuticle.width / 2,
+    [0.9, 0.5, 0.15],
+  ),
+};
+const softLine = ({ d, half, layers }: typeof GLOW) =>
+  layers.map(({ at, opacity }) => (
+    <path
+      key={at}
+      d={d}
+      fill="none"
+      stroke={LIGHT}
+      strokeWidth={round(2 * (half + at), 2)}
+      strokeOpacity={opacity}
+      strokeLinecap="round"
+    />
+  ));
+
+const inkStops = (stops: readonly LightStop[]) =>
+  stops.map(({ offset, opacity }) => (
+    <stop
+      key={offset}
+      offset={offset}
+      stopOpacity={opacity}
+      style={{ stopColor: INK }}
+    />
+  ));
+
+/** A gradient's ends on the nail: wall to wall, or cuticle to `y2`. */
+const ACROSS = {
+  gradientUnits: "userSpaceOnUse",
+  x1: CUTICLE.x - NAIL_FRAME.width / 2,
+  y1: 0,
+  x2: CUTICLE.x + NAIL_FRAME.width / 2,
+  y2: 0,
+} as const;
+const along = (y1: number, y2: number) =>
+  ({ gradientUnits: "userSpaceOnUse", x1: 0, y1, x2: 0, y2 }) as const;
+
 /**
  * Every colour of the shade is a gradient, also the flat French tip, because
  * browsers animate a gradient's stops everywhere but not a fill inside a
@@ -161,7 +248,8 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
       data-hand=""
       className={[
         "relative overflow-hidden",
-        "md:mask-[linear-gradient(to_right,var(--color-cream-100)_calc(58%+143px),transparent)]",
+        "[container-type:size] md:max-lg:max-w-[552px]",
+        "md:mask-[linear-gradient(to_right,var(--color-cream-100)_89.5%,transparent)]",
         className,
       ]
         .filter(Boolean)
@@ -175,11 +263,7 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
               <linearGradient
                 id={id(`${coat}-polish`)}
                 data-coat={coat}
-                gradientUnits="userSpaceOnUse"
-                x1="0"
-                y1={CUTICLE.y}
-                x2="0"
-                y2={TIP_Y.almond}
+                {...along(CUTICLE.y, TIP_Y.almond)}
               >
                 <stop
                   style={{ stopColor: "var(--nail-from, var(--nail-color))" }}
@@ -192,11 +276,7 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
               <linearGradient
                 id={id(`${coat}-chrome`)}
                 data-coat={coat}
-                gradientUnits="userSpaceOnUse"
-                x1={CUTICLE.x - NAIL_FRAME.width / 2}
-                y1="0"
-                x2={CUTICLE.x + NAIL_FRAME.width / 2}
-                y2="0"
+                {...ACROSS}
               >
                 {handFinishes.chrome.stops.map(({ offset, colour }) => (
                   <stop
@@ -248,16 +328,80 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
             </linearGradient>
           ))}
           {shapes.map((shape) => (
-            <clipPath key={shape.id} id={id(`tip-${shape.id}`)}>
-              <path d={smileClip(shape.id)} />
-            </clipPath>
+            <Fragment key={shape.id}>
+              <clipPath id={id(`tip-${shape.id}`)}>
+                <path d={smileClip(shape.id)} />
+              </clipPath>
+              <clipPath id={id(`outline-${shape.id}`)}>
+                <path d={NAIL_SHAPES[shape.id]} />
+              </clipPath>
+            </Fragment>
           ))}
+          <linearGradient id={id("across")} {...ACROSS}>
+            {inkStops(nailLight.shading.across)}
+          </linearGradient>
+          <linearGradient id={id("along")} {...along(CUTICLE.y, 6)}>
+            {inkStops(nailLight.shading.along)}
+          </linearGradient>
+          <linearGradient id={id("reflection")} {...along(38, 9)}>
+            {nailLight.reflection.stops.map(({ offset, opacity }) => (
+              <stop
+                key={offset}
+                offset={offset}
+                stopColor={LIGHT}
+                stopOpacity={opacity}
+              />
+            ))}
+          </linearGradient>
+          <linearGradient id={id("metal-across")} {...ACROSS}>
+            {nailLight.metal.map(({ offset, colour, opacity }) => (
+              <stop
+                key={offset}
+                offset={offset}
+                stopOpacity={opacity}
+                style={{ stopColor: colour === "ink" ? INK : LIGHT }}
+              />
+            ))}
+          </linearGradient>
+          {/*
+           * Safari draws a steep gradient at a small angle in steps, seen as
+           * streaks across the metal. A pattern is painted upright first and
+           * turned with the finger as a picture, so it stays smooth.
+           */}
+          <pattern
+            id={id("metal")}
+            patternUnits="userSpaceOnUse"
+            width="48"
+            height="48"
+          >
+            <rect width="48" height="48" fill={url("metal-across")} />
+          </pattern>
+          <linearGradient id={id("base")} {...along(CUTICLE.y, 22)}>
+            {nailLight.frenchBase.map(({ offset, colour, opacity }) => (
+              <stop
+                key={offset}
+                offset={offset}
+                stopColor={colour}
+                stopOpacity={opacity}
+              />
+            ))}
+          </linearGradient>
 
           <g id={id("nail")}>
             {shapes.map((shape) => {
               const d = NAIL_SHAPES[shape.id];
               return (
                 <g key={shape.id} data-nail-shape={shape.id}>
+                  <g data-nail-layer="drop" style={{ fill: INK }}>
+                    {SHADOW.map(({ at, opacity }) => (
+                      <path
+                        key={at}
+                        fillOpacity={opacity}
+                        transform={shadowPlace(shape.id, at)}
+                        d={d}
+                      />
+                    ))}
+                  </g>
                   <path
                     data-nail-layer="polish"
                     fill={url("coat-polish")}
@@ -269,7 +413,7 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
                     d={d}
                   />
                   <g data-nail-layer="french">
-                    <path fill={frenchBase} d={d} />
+                    <path fill={url("base")} d={d} />
                     <path
                       fill={url("coat-tip")}
                       clipPath={url(`tip-${shape.id}`)}
@@ -299,66 +443,63 @@ export function HandArt({ idPrefix, className }: HandArtProps) {
                     fill={url(`band-${shape.id}`)}
                     d={d}
                   />
-                  <path
-                    data-nail-layer="gloss"
-                    fill="none"
-                    strokeWidth="1.75"
-                    strokeOpacity={handFinishes.gloss.highlightOpacity}
-                    vectorEffect="non-scaling-stroke"
-                    style={{ stroke: "var(--color-cream-100)" }}
-                    d={HIGHLIGHT}
-                  />
-                  <path
-                    fill="none"
-                    stroke="currentColor"
-                    vectorEffect="non-scaling-stroke"
-                    d={d}
-                  />
+                  <g data-nail-layer="shading">
+                    <path fill={url("across")} d={d} />
+                    <path fill={url("along")} d={d} />
+                  </g>
+                  <path data-nail-layer="chrome" fill={url("metal")} d={d} />
+                  <g clipPath={url(`outline-${shape.id}`)}>
+                    <g data-nail-layer="shine" fill={url("reflection")}>
+                      {REFLECTION.map(({ at, opacity }) => (
+                        <path
+                          key={at}
+                          fillOpacity={opacity}
+                          d={reflection(at)}
+                        />
+                      ))}
+                    </g>
+                    <g data-nail-layer="gloss">{softLine(GLOW)}</g>
+                    {softLine(CUTICLE_LIGHT)}
+                  </g>
                 </g>
               );
             })}
           </g>
 
-          <g
-            id={id("hand")}
-            strokeWidth="1.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {LINES.map((d) => (
-              <path
-                key={d}
-                fill="none"
-                stroke="currentColor"
-                vectorEffect="non-scaling-stroke"
-                d={d}
-              />
-            ))}
-            {NAILS.map(({ finger, place }) => (
+          <g id={id("hand")}>
+            {NAILS.map(({ finger, x, y, angle, scale }) => (
               <use
                 key={finger}
                 data-nail={finger}
                 href={`#${id("nail")}`}
-                transform={place}
+                transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale}) translate(-${CUTICLE.x} -${CUTICLE.y})`}
               />
             ))}
           </g>
         </defs>
       </svg>
 
-      <svg
-        viewBox="0 0 690 400"
-        className="absolute inset-y-0 left-0 h-full w-auto overflow-visible max-md:hidden"
+      <div
+        className={[
+          "pointer-events-none absolute",
+          "max-md:inset-x-0 max-md:bottom-0 max-md:mx-auto max-md:aspect-172/220 max-md:w-[min(100cqw,calc(100cqh*172/220))]",
+          "md:inset-y-0 md:left-0 md:my-auto md:aspect-607/400 md:w-[min(100cqw,calc(100cqh*607/400))]",
+        ].join(" ")}
       >
-        <use href={`#${id("hand")}`} />
-      </svg>
-      <svg
-        viewBox="0 0 140 220"
-        preserveAspectRatio="xMidYMax meet"
-        className="absolute inset-0 size-full md:hidden"
-      >
-        <use href={`#${id("hand")}`} transform={UPRIGHT} />
-      </svg>
+        <HandPhoto />
+        <svg
+          viewBox="0 0 607 400"
+          className="invisible absolute inset-0 size-full overflow-visible peer-data-[photo=wide]:visible max-md:hidden noscript:visible"
+        >
+          <use href={`#${id("hand")}`} transform={LYING} />
+        </svg>
+        <svg
+          viewBox="0 0 172 220"
+          className="invisible absolute inset-0 size-full overflow-visible peer-data-[photo=tall]:visible md:hidden noscript:visible"
+        >
+          <use href={`#${id("hand")}`} transform={UPRIGHT} />
+        </svg>
+      </div>
     </div>
   );
 }

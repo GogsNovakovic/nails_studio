@@ -48,7 +48,7 @@ nails-studio/
 ├─ components/
 │  ├─ layout/              # Header, MobileActionBar, Footer (T1.5; each page composes them, the root layout keeps only html, body, fonts, metadata and the skip link)
 │  ├─ sections/            # Hero, Services, Prices, Offers, Gallery, ShadeStudio, Studio, Faq, Reviews, Visit (with VisitStatus and VisitMap)
-│  ├─ shade/               # client: ShadeProvider, LookButton, NailHand, LookSummary; server: HandArt, ShadePicker, ShapePicker, FinishPicker (T2.6)
+│  ├─ shade/               # client: ShadeProvider, LookButton, NailHand, LookSummary; server: HandArt, TonePicker, ShadePicker, ShapePicker, FinishPicker (T2.6, T2.6c)
 │  ├─ three/               # BottleStage (small client island in the first JS), PolishBottleScene (lazy), PolishBottleModel, bottle-geometry.ts, bottle-materials.ts (T4.4)
 │  ├─ icons/               # Lash, PolishBottle, Foot, Wax, Clock, Pin, Phone, Gift, Sparkle, Heart, Play, Pause, Almond, Coffin, Square (T3.3); Arrow, Close, Chevron (T3.3b); Icon.tsx base, nail-shapes.ts, registry.ts (styleguide and tests only); no index barrel
 │  ├─ motion/              # HeroVideo, OnView (T4.1, T4.2); ScrollLottie after launch
@@ -114,7 +114,7 @@ Everything is a Server Component by default. `"use client"` only for:
   - `touch-action` is `pan-y pinch-zoom`, so a sideways swipe changes the photo; while `visualViewport.scale` is above 1.01 it is `auto`, so a zoomed photo pans in every direction and never swipes
   - It adds no history entry: Back does not close it (E13)
 - `VisitStatus` (Open now, T2.10) lives in `components/sections/`, imports only React and `lib/open-hours.ts` and receives both status lines of every day as rendered props
-- `ShadeProvider`, `LookButton` (one `aria-pressed` button, used by all three pickers), `NailHand` (a wrapper that sets `data-shape`, `data-finish` and the shade's CSS variables), `LookSummary`, all in `components/shade/`. They import only React, each other and `lib/look-url.ts`; ids, labels and shade values arrive as props. `HandArt`, `ShadePicker`, `ShapePicker`, `FinishPicker` and `components/ui/Swatch` are Server Components (PRD §10, 24 Dec, J3)
+- `ShadeProvider`, `LookButton` (one `aria-pressed` button, used by all four pickers), `NailHand` (a wrapper that sets `data-shape`, `data-finish` and the shade's CSS variables), `LookSummary`, all in `components/shade/`. They import only React, each other and `lib/look-url.ts`; ids, labels and shade values arrive as props. `HandPhoto` (the photo and its loading, in `NailHand.tsx`) and `SelectedLabel` (in `LookButton.tsx`) are client code too. `HandArt`, `TonePicker`, `ShadePicker`, `ShapePicker`, `FinishPicker` and `components/ui/Swatch` are Server Components (PRD §10, 24 Dec, J3)
 - `BottleStage` (`components/three/`, T4.4): decides between the 3D bottle and its static image and loads `PolishBottleScene` on demand; imports only React and `ShadeProvider`, copy arrives as props
 - `OnView` (`components/motion/`, T4.1): one island that draws nothing; it sets `data-motion` on `[data-reveal]` blocks and icons. All motion is CSS in `app/globals.css`. `ScrollLottie` comes after launch
 
@@ -204,23 +204,27 @@ Tailwind scans only the folders that hold class names: `@import "tailwindcss" so
 ## 6. Shade studio
 
 ### State
-`ShadeProvider` (React context) holds `{ shade, shape, finish }`. `NailHand`, `PolishBottleScene` and `LookSummary` read it, so one click updates all of them. No external state library.
+`ShadeProvider` (React context) holds `{ shade, shape, finish }` and the skin `tone` (J24), which only the hand and its picker read. `NailHand`, `PolishBottleScene` and `LookSummary` read it, so one click updates all of them. No external state library.
 
 ### URL sync ("Book this look")
 - `lib/look.ts`: `parseLook(params)` validates against `content/shades.ts` and the allowed shapes and finishes, falling back to defaults; `serializeLook(look)` builds the query string. Both are unit tested. They delegate to the data-free `lib/look-url.ts`, which is what the client imports (J3).
 - The static HTML always holds the default look. `ShadeProvider` reads `window.location.search` through `useSyncExternalStore` with an empty server snapshot (not `useSearchParams`, which would force a Suspense boundary and a client render of the section in a static export), so hydration matches and the look then follows the URL, Back and Forward included. A visitor landing on the section may briefly see the default look (PRD §10, 24 Dec, J4).
 - On change, it calls `history.replaceState` (no new history entries, no scroll jump) with all three params, `#shade-studio` and any other query parameters kept (J5).
 - `LookSummary` shows "Teal cat-eye · Almond · Gloss"; a separate visually hidden `aria-live="polite"` region stays empty until the first pick and then announces each new summary (J4). "Call to book this look" (`tel:`) is server-rendered under it.
-- Without JS the three pickers are hidden (`noscript:`); the default hand, the niche, the summary, the Call and the note stay (J9).
+- `tone` is optional: absent or invalid means Medium, and it is written only after a tone pick, then kept. A tone pick does not count as a look pick: it starts no brush stroke and announces no summary (the pressed button says it).
+- Without JS the four pickers are hidden (`noscript:`); the default hand, the niche, the summary, the Call and the note stay (J9).
 
-### SVG hand (`NailHand`)
-- Hand-drawn hand in the style of the logo, thin line; one nail, drawn from `components/icons/nail-shapes.ts` with every shape and finish as a layer, is cloned five times with `<use>` in `HandArt`. Selectors from outside do not match inside `<use>`, so inherited CSS variables switch the layers (`app/globals.css`) and carry the colours (`--nail-color` and the finish colours). HandArt uses `vector-effect="non-scaling-stroke"` to keep its 1.25 px line (DS §3.1) at every width: it has no `pathLength` draw-on, so the icon rule against `vector-effect` does not apply there.
+### The hand (`NailHand`, `HandArt`)
+- **Photo:** `public/images/hand-{tone}-{desktop,mobile}.avif`, 12 files with alpha, made by `pnpm images` from `assets-src/sketches/hand-photo/tones/`. The desktop file lies on its side and the mobile one stands upright and ends at the wrist, each cropped and sized for its frame (at most 2x and 3x). One `<picture>` switches them at 768 px, lazily, so one tone downloads one file. AVIF only, like the bottle images.
+- **Nails:** one nail, drawn from `components/icons/nail-shapes.ts` with every shape and finish as a layer, is cloned five times with `<use>` in `HandArt`. Selectors from outside do not match inside `<use>`, so inherited CSS variables switch the layers (`app/globals.css`) and carry the colours (`--nail-color` and the finish colours). The nails lie over the photo in the same frame, placed by `NAILS` (position, angle and size per finger).
 - Nail shape (almond / coffin / square) is three path variants per nail, switched by opacity, so they cross-fade (T4.1).
-- Finishes as SVG `<defs>`, exact recipes in `docs/design-system.md` §3.3: gloss = shade fill + cream highlight stroke, chrome = multi-stop gradient from the shade's own highlight and shadow stops, cat-eye = shade fill + a light band at rest, French = `frenchBase` nail with the tip in the shade colour, cut to the smile curve with a `clipPath`.
+- Finishes as SVG `<defs>`, exact recipes in `docs/design-system.md` §3.3: gloss = shade fill + a soft light reflection, chrome = multi-stop gradient from the shade's own highlight and shadow stops, cat-eye = shade fill + a light band at rest, French = a translucent nail base with the tip in the shade colour, cut to the smile curve with a `clipPath`.
 - Colour change (T4.1): the colour animates over 400 ms and, **at the same time**, a "brush stroke" (a mask that grows from cuticle to tip, 500 ms). They run in parallel so the colour lands within 500 ms (F10.1). `transition: fill` alone is not enough: under gloss, chrome and cat-eye the polish is a gradient whose stops read the variables, so the stops' `stop-color` animates (WebKit does not repaint from registered custom properties). `data-turn` on `NailHand` restarts the brush on every pick and is "0" until the first, so a look from the URL never animates.
+- **Loading:** the nails stay hidden until the photo of the hand has loaded and is decoded. The photo is requested only after the URL has been read, so a shared link loads its own tone and never Medium first; without JS a `<noscript>` photo of Medium and the nails show at once. On a tone pick the old hand stays until the new photo is decoded, then the two cross-fade; with reduced motion it changes at once.
+- **Safari:** whatever draws the shine and the shadow must look the same in WebKit, checked by screenshot next to Chromium. So there are no SVG filters: soft edges are stacks of translucent shapes.
 - Works without WebGL and renders on the server with the default colour.
 - T2.6 switches colour, shape and finish instantly and leaves hooks; the crossfade, the 400 ms fill and the brush mask are T4.1 (J8); the pointer-following cat-eye band, the sliding underline and the Sparkle twinkle come after launch (J20). The cat-eye band rests at its DS §3.3 position.
-- One drawing with five nails: lying across the stage from 768 px, turned fingers-up and cropped at the wrist below (J7).
+- One hand with five nails: lying across the stage from 768 px, fingers-up and cropped at the wrist below.
 
 ### Polish palette
 10 shades inspired by the references: Blush nude, Magenta (brand), Cherry, Teal cat-eye, Midnight black, Chrome silver, Neon pink, Peach ombre, Lilac French, Sky French (sentence case, as in DS §3.2 and brief §5.4). Exact hex values in `docs/design-system.md` and `content/shades.ts`. The `Swatch` component is shared by Shade studio and `/styleguide`.

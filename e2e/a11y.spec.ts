@@ -118,8 +118,8 @@ for (const viewport of VIEWPORTS) {
       await gotoHydrated(page);
       // axe calls contrast "undecided" for text under the sticky header or the
       // fixed bar, and below 768 px for the first swatches too: the hand's
-      // wrist lines reach into the card, although their box clips them. So all
-      // three are hidden here; the page scan above has them on show.
+      // photo reaches past its box, although the box clips it. So all three
+      // are hidden here; the page scan above has them on show.
       await page.addStyleTag({
         content: `header, [data-bottombar] { visibility: hidden !important; }
           [data-hand] { display: none !important; }`,

@@ -40,13 +40,16 @@ import {
 } from "@/content/prices";
 import {
   defaultLook,
+  defaultTone,
   finishes,
   finishMaterials,
   frenchBase,
   handFinishes,
+  nailLight,
   shadeNumber,
   shades,
   shapes,
+  tones,
   type FinishId,
   type Look,
   type ShadeId,
@@ -618,6 +621,81 @@ describe("shades equal DS §3.2 (Tech §6)", () => {
     expect(finishes.map((f) => f.label)).toStrictEqual(finishLabels);
   });
 
+  test("the six skin tones, in order, with their circles' colours and the default (DS §7.10a; F10.11, J24)", () => {
+    const line = /^- Circle colours, in `content\/shades\.ts`: (.*)$/m.exec(
+      between(DS, "### 7.10a Skin tone picker", "### 7.11"),
+    )![1];
+    expect(tones.map(({ name, hex }) => [name, hex])).toStrictEqual(
+      [...line.matchAll(/([A-Z][a-z]+) `(#[0-9A-F]{6})`/g)].map((m) => [
+        m[1],
+        m[2],
+      ]),
+    );
+    expect(tones).toHaveLength(6);
+    for (const { id, name } of tones) expect(id).toBe(name.toLowerCase());
+    expect(defaultTone).toBe(
+      /(\w+) \(default\)/
+        .exec(between(PRD, "(J24, Goran", "neutral names"))![1]
+        .toLowerCase(),
+    );
+  });
+
+  test("the light and shade on the hand's nails (DS §3.3, J24)", () => {
+    const s33 = between(DS, "### 3.3 Finish presets", "### 3.4");
+    const row = (start: string) =>
+      s33.split("\n").find((text) => text.startsWith(start))!;
+    const numbers = (text: string) =>
+      (text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+    const { light, shading, reflection, glow, metal, cuticle, shadow } =
+      nailLight;
+    expect(s33).toContain(`the light is \`${light}\``);
+
+    const [across, along] = row("- **Shading").split("ink along the nail");
+    for (const [text, stops] of [
+      [across, shading.across],
+      [along, shading.along],
+    ] as const) {
+      for (const { opacity } of stops) {
+        expect(numbers(text)).toContain(opacity);
+      }
+      for (const { offset } of stops.slice(1, -1)) {
+        expect(numbers(text)).toContain(Math.round(offset * 100));
+      }
+    }
+    const strip = row("- **Reflection");
+    expect(strip).toContain(
+      `light at ${reflection.stops.map((s) => s.opacity).join(", ")} (at ${reflection.stops.map((s) => Math.round(s.offset * 100)).join(", ")}%`,
+    );
+    expect(strip).toContain(`softened by ${reflection.softness} units`);
+    expect(strip).toContain(
+      `${glow.width} units wide, ${Math.round(glow.opacity * 100)}%, softened by ${glow.softness}`,
+    );
+    const pairs = [
+      ...row("- **Chrome overlay").matchAll(/(0(?:\.\d+)?) at (\d+)%/g),
+    ].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(
+      metal.map((s) => [s.opacity, Math.round(s.offset * 100)]),
+    ).toStrictEqual(pairs);
+    expect(row("- **Cuticle edge")).toContain(
+      `${cuticle.width} units, ${Math.round(cuticle.opacity * 100)}%`,
+    );
+    expect(row("- **Shadow under")).toContain(
+      `moved by ${shadow.x} and ${shadow.y} units and softened by ${shadow.softness}, at ${Math.round(shadow.opacity * 100)}%`,
+    );
+    for (const { colour, opacity } of nailLight.frenchBase) {
+      expect(row("- **French base")).toContain(colour);
+      expect(numbers(row("- **French base"))).toContain(opacity);
+    }
+    // The cat-eye band, 36% thick, solid from 42% to 58%.
+    const band = handFinishes["cat-eye"];
+    expect(s33).toContain(
+      `${band.bandLength * 100}% of the nail length in all`,
+    );
+    expect(s33).toContain(
+      `\`catEyeBand\` ${band.bandStops.map((s) => `${s.opacity} at ${Math.round(s.offset * 100)}%`).join(", ")}`,
+    );
+  });
+
   test("frenchBase", () => {
     expect(frenchBase).toBe(
       /\*\*`frenchBase: (#[0-9A-F]{6})`\*\*/.exec(s32)![1],
@@ -1144,8 +1222,8 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
     // text top 16%, the pause button on the content edge) are allowed by
     // exact line: F8.1 is about content numbers, not layout (PRD §10, 19 Dec,
     // V3). The Shade studio stage has two more: the ledge
-    // is the niche's bottom 18% (DS §3.1) and the forearm fade starts at 58%
-    // of the hand's box + 143 px (DS §3.3).
+    // is the niche's bottom 18% (DS §3.1) and the wrist fade starts at 89.5%
+    // of the hand's box (DS §3.3, J24).
     expect(
       hits(NON_CONTENT_CODE, /\d+ ?%/, {
         allow: [
@@ -1153,7 +1231,7 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
           'components/sections/Hero.tsx: "md:right-[max(var(--outer-right),calc(50%-var(--container-content)/2))]",',
           'components/sections/Hero.tsx: className="relative lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:top-[16%]"',
           'components/sections/ShadeStudio.tsx: <div className="absolute inset-x-0 bottom-0 h-[18%] bg-ledge" />',
-          'components/shade/HandArt.tsx: "md:mask-[linear-gradient(to_right,var(--color-cream-100)_calc(58%+143px),transparent)]",',
+          'components/shade/HandArt.tsx: "md:mask-[linear-gradient(to_right,var(--color-cream-100)_89.5%,transparent)]",',
         ],
       }),
     ).toStrictEqual([]);
@@ -1295,21 +1373,22 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
     expect(islandCode).not.toMatch(/\bgetDiscount\b|\bfill\(|offerCopy/);
   });
 
-  test("the Shade studio files type no €, minutes, shade, shape or finish label or section copy (T2.6, J3)", () => {
+  test("the Shade studio files type no €, minutes, skin tone, shade, shape or finish label or section copy (T2.6, J3)", () => {
     const files = SITE.filter(
       (f) =>
         f.startsWith("components/shade/") ||
         f === "components/sections/ShadeStudio.tsx" ||
         f === "components/ui/Swatch.tsx",
     );
-    // The eight shade modules, the section and the swatch: none missed.
-    expect(files).toHaveLength(10);
+    // The nine shade modules, the section and the swatch: none missed.
+    expect(files).toHaveLength(11);
     // Code only (comments stripped); "min" followed by "-" (min-w-*, …)
-    // and `minmax(` are CSS. The two "%" are covered by exact line above.
+    // or "(" and `minmax(` are CSS. The two "%" are covered by exact line above.
     expect(
-      hits(files, /€|\bmins?\b(?!-)|\bminutes?\b|\d+ ?min\b/, { allow: [] }),
+      hits(files, /€|\bmins?\b(?![-(])|\bminutes?\b|\d+ ?min\b/, { allow: [] }),
     ).toStrictEqual([]);
     const values = [
+      ...tones.map((t) => t.name),
       ...shades.map((s) => s.name),
       ...shapes.map((s) => s.label),
       ...finishes.map((f) => f.label),
@@ -1317,6 +1396,7 @@ describe("F8.1: no prices, phone or copy outside content/", () => {
       copy.shadeStudio.eyebrow,
       copy.shadeStudio.heading.text,
       copy.shadeStudio.intro,
+      copy.shadeStudio.groupTone,
       copy.shadeStudio.groupShade,
       copy.shadeStudio.groupShape,
       copy.shadeStudio.groupFinish,
@@ -1568,7 +1648,7 @@ const JUDGED: Record<string, { brief: string; content: string }> = {
   },
   "shadeStudio.bottleAlt": {
     brief:
-      "Nail polish bottle filled with {shade} (static fallback image only; the canvas and the SVG hand are `aria-hidden`)",
+      "Nail polish bottle filled with {shade} (static fallback image only; the canvas and the hand are `aria-hidden`)",
     content: "Nail polish bottle filled with {shade}",
   },
   "faq.more": {
@@ -1689,6 +1769,7 @@ describe("brief §5 → content: every keyed row is in content, verbatim", () =>
       const map: Record<string, string> = {
         "shade names, No. 01 to 10": shades.map((x) => x.name).join(" · "),
         "shades.number": shadeNumber,
+        "skin tone labels": tones.map((x) => x.name).join(" · "),
         "shape labels": shapes.map((x) => x.label).join(" · "),
         "finish labels": finishes.map((x) => x.label).join(" · "),
         "shades.default": Object.values(defaultLook).join(" · "),

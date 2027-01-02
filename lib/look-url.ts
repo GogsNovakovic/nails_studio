@@ -11,6 +11,9 @@ export const LOOK_KEYS = ["shade", "shape", "finish"] as const;
 
 export type LookKey = (typeof LOOK_KEYS)[number];
 
+/** What a picker sets: the look, or the skin tone of the hand (J24). */
+export type PickKey = LookKey | "tone";
+
 /** A look as ids: one value per param. */
 export type LookIds = Readonly<Record<LookKey, string>>;
 
@@ -43,11 +46,29 @@ export function readLook<L extends LookIds>(
 }
 
 /**
- * The query string (no "?") for a look: always all three params (D8b). Other
+ * The skin tone in a query string, or `undefined` when it is absent or not in
+ * `tones` (F10.8; J24). It is no part of the look: only the hand shows it.
+ */
+export function readTone<T extends string>(
+  search: string | URLSearchParams,
+  tones: readonly { readonly id: T }[],
+): T | undefined {
+  const value = new URLSearchParams(search).get("tone");
+  return tones.find(({ id }) => id === value)?.id;
+}
+
+/**
+ * The query string (no "?") for a look: always all three params (D8b), then
+ * the tone if there is one (J24); without one no `tone` is left in it. Other
  * params in `search` are kept, in place; a repeated look param is written once.
  */
-export function writeLook(look: LookIds, search = ""): string {
+export function writeLook(
+  look: LookIds & { readonly tone?: string },
+  search = "",
+): string {
   const params = new URLSearchParams(search);
   for (const key of LOOK_KEYS) params.set(key, look[key]);
+  if (look.tone) params.set("tone", look.tone);
+  else params.delete("tone");
   return params.toString();
 }
