@@ -1687,8 +1687,8 @@ const JUDGED: Record<string, { brief: string; content: string }> = {
   },
   "footer.copyright": {
     brief:
-      "© {year} Stokon (decided by Goran, PRD §10; `{year}` filled in at build time)",
-    content: "© {year} Stokon",
+      "© {year} Tokuzen (decided by Goran, PRD §10; `{year}` filled in at build time)",
+    content: "© {year} Tokuzen",
   },
   "bottomBar.call": {
     brief:

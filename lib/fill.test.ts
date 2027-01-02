@@ -81,7 +81,7 @@ describe("fill: content tokens (brief §2 item 3)", () => {
 describe("fill: runtime tokens", () => {
   test("strings and numbers from the map", () => {
     expect(fill(copy.lightbox.counter, { n: 3, total: 8 })).toBe("3 of 8");
-    expect(fill(copy.footer.copyright, { year: 2026 })).toBe("© 2026 Stokon");
+    expect(fill(copy.footer.copyright, { year: 2026 })).toBe("© 2026 Tokuzen");
     expect(fill(offerCopy.numeral, { value: 10 })).toBe("10%");
   });
 

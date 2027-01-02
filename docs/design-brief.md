@@ -46,7 +46,7 @@
 | `{shade}` `{shape}` `{finish}` | runtime map: display labels of the current look from `content/shades.ts` (DS §3.2) | Teal cat-eye · Almond · Gloss |
 | `{day}` `{openTime}` `{closeTime}` | runtime map: output of `lib/hours.ts` | Closed · opens Monday 10:00 |
 | `{n}` `{total}` | runtime map: lightbox position | 3 of 8 |
-| `{year}` | runtime map, passed during the static build (so it is fixed at build time, not computed in the browser) | © 2026 Stokon |
+| `{year}` | runtime map, passed during the static build (so it is fixed at build time, not computed in the browser) | © 2026 Tokuzen |
 | `{value}` | runtime map: the bundle percentage behind the Offers numeral `{value}%` | 10 |
 | `{nn}` | runtime map: the shade's two-digit number, or the Services row's two-digit position, 01 to 04 (`services.number`) | No. 04 |
 | `{ratio}` `{background}` | runtime map: a measured contrast pair on `/styleguide` | 15.01:1 on porcelain-50 |
@@ -710,7 +710,7 @@ Status rules for `lib/hours.ts` (F6, Europe/Dublin): open from the opening time 
 | `footer.portfolio` | Goran's portfolio (`TODO(link)`) |
 | `footer.backToTop` | Back to top |
 | `footer.note` | Nails Studio is a fictional brand. Concept site designed and built by Goran as a portfolio project. Names, address, phone numbers and reviews are illustrative. (PRD §6 item 12, verbatim) |
-| `footer.copyright` | © {year} Stokon (decided by Goran, PRD §10; `{year}` filled in at build time) |
+| `footer.copyright` | © {year} Tokuzen (decided by Goran, PRD §10; `{year}` filled in at build time) |
 
 **Mobile bottom bar**
 
@@ -853,7 +853,7 @@ Motion is built last (Phase 4). Tokens from DS §8.2. Only `transform`, `opacity
 |---|---|---|
 | Phone | **089 011 0418**, E.164 `+353890110418`, inside the ComReg drama range. **Primary source, verified by the orchestrator:** ComReg 15/136R4, *Numbering Conditions of Use and Application Process*, fifth version, 03/04/2024, page 65: "Please note: number range 089 011 0000 to 089 011 0999 is reserved for drama use"; page 63 lists code 020 as "Reserved for Drama purposes". Supporting secondary sources: [Wikipedia, Fictitious telephone number](https://en.wikipedia.org/wiki/Fictitious_telephone_number) (Ireland section, citing ComReg 15/136R3 for the mobile range and ComReg 08/04 for 020 91x), [Wikipedia, List of dialling codes in the Republic of Ireland](https://en.wikipedia.org/wiki/List_of_dialling_codes_in_the_Republic_of_Ireland) (020 91 drama row), and [spaw.co, fictional and test phone numbers](https://spaw.co/guides/fictional-and-test-phone-numbers) (quotes ComReg 15/136R4, Table 3). | PRD §2; `studio.phoneDisplay`, `studio.phoneE164` (§5.1) |
 | Address | **Unit 5, Hosiery Yard, Balbriggan, Co. Dublin.** No Eircode, ever. Chosen over the PRD's first example, which sat close to real harbour-side commercial units | PRD §2; `studio.addressLines` (§5.1) |
-| Copyright | **© {year} Stokon**, year filled in at build time | `footer.copyright` (§5.8) |
+| Copyright | **© {year} Tokuzen**, year filled in at build time | `footer.copyright` (§5.8) |
 | Bundles | No same-visit condition; copy unchanged | §5.3, `faq.bundle` |
 | Lanotte | May be named in the case study | `cs.research.body` (§5.10) |
 | Shellac and BIAB | PRD service names kept | §5.2 |
@@ -899,7 +899,7 @@ Result: **0** hits for all 14 phrases, in each file.
 
 **US spellings.** `grep -n -i -E '\b(color|colors|center|centered|favorite|gray|behavior|organize|personalize|realize|jewelry|catalog)\b' docs/design-brief.md`: two kinds of hit only, the `--color-band` token name in §4.5 and the words inside this command itself. None in copy, which uses colour, centre and grey.
 
-**Invented facts.** Only what the PRD allows: name, address and phone (decided, PRD §2), durations (quoted from PRD §2.1, none new) and four sample reviews, disclosed in the section itself and in the footer. No awards, certificates, years in business, client counts, staff names or polish brands. Aftercare answers are general care guidance written with "usually" and "about". The case study says the times are typical estimates, not real. Place names (Balbriggan, Skerries, Irish Sea, the harbour, the railway) are real public places with no claim about them. "Shellac" and "BIAB" appear only as PRD service names (§8). "Stokon" is Goran's own choice for the copyright line.
+**Invented facts.** Only what the PRD allows: name, address and phone (decided, PRD §2), durations (quoted from PRD §2.1, none new) and four sample reviews, disclosed in the section itself and in the footer. No awards, certificates, years in business, client counts, staff names or polish brands. Aftercare answers are general care guidance written with "usually" and "about". The case study says the times are typical estimates, not real. Place names (Balbriggan, Skerries, Irish Sea, the harbour, the railway) are real public places with no claim about them. "Shellac" and "BIAB" appear only as PRD service names (§8). "Tokuzen" is Goran's own choice for the copyright line.
 
 **Adjacent skeletons.** §3: every neighbouring pair differs on desktop and on mobile. Reviews on mobile is a large quote plus short quotes without hairlines, so it does not share the FAQ's heading-plus-hairline stack.
 
