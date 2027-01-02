@@ -16,9 +16,10 @@
 | **E** | T4.1, T4.2 | Motion and hero video. T4.1 at its essentials: reveals, icon draw-on, Shade studio colour change; the other micro-motions only if they come cheaply |
 | **E2** | T2.3c, T2.9b | Two phone fixes (PRD §10, J22), before F |
 | **E3** | T2.6c | Realistic hand in six skin tones in the Shade studio. Mock-up approved 30 Dec: `assets-src/sketches/hand-photo/README.md`. Before F |
+| **E4** | T4.1b | The three motions J20 left out, now before the launch (PRD §10, J25). Before F, so the audit covers them |
 | **F** | T5.3, T5.3b, T5.4 | One full audit, security, deploy with `noindex` |
 | **G** | T5.5 | Case study, right after the deploy (needs live numbers) |
-| Later | T3.4, T4.3, T5.1, rest of T4.1 | The motions J20 left out (PRD §10). The Lottie line is built after the launch (J23). `/styleguide`: Goran decides after the launch whether it is built or dropped. Until then F7.* and F11.* do not block the launch |
+| Later | T3.4, T4.3, T5.1 | The Lottie line is built after the launch (J23). `/styleguide`: Goran decides after the launch whether it is built or dropped. Until then F7.* and F11.* do not block the launch |
 
 ## Phase 0: Specification (before any code)
 
@@ -51,6 +52,7 @@
 - [x] **T2.5** [FE] Gallery + lightbox, after T3.1 (needs `content/gallery.ts` and the real images); decisions E1 to E13 (PRD §10, 23 Dec); `e2e/gallery.spec.ts` · *F5.1–F5.4*
 - [x] **T2.6** [FE] Shade studio on dark plum: `ShadeProvider`, SVG hand, pickers, `LookSummary` with "Call to book this look", URL sync (no 3D yet, no motion yet); plan J3 to J10 (PRD §10, 24 Dec), hand sketch approved by Goran before the build; F10.1 and F10.3 for the hand only; client JS cap 3.7 KB (PRD §10, 23 Dec, J2) · *F10.1–F10.4, F10.7–F10.9*
 - [x] **T2.6b** [DL → FE] Shade studio on light blush, the bottle's niche and ledge stay dark plum (PRD §10, 24 Dec, J12). DL first: roles for the section, gloss highlight and ring on light, the Call's colour within the magenta budget, contrast of every pair, the H2; DS and brief §4.7. The lightbox stays plum · *F10.* unchanged, N1*
+- [x] **T2.6c** [FE → MO] Realistic hand in six skin tones instead of the line-drawn one, skin tone picker, rounder almond (PRD §10, J24; DS §3.3, §3.4, §7.10a); mock-up in `assets-src/sketches/hand-photo/` (not in git); client JS cap 0.5 KB · *F10.1–F10.9, F10.11*
 - [x] **T2.7** [FE] The studio
 - [x] **T2.8** [FE] FAQ with `<details>` + `FAQPage` JSON-LD · *F13.1, F13.2*
 - [x] **T2.9** [FE] Testimonials
@@ -72,6 +74,7 @@
 - [x] **T4.1** [MO] Reveal and icon draw-on, hover micro-motions; Shade studio look-change motion: 400 ms fill with the brush mask; other micro-motions where CSS alone does them (DS §3.3, brief §7.1; scope PRD §10, 28 Dec, J20); client JS cap 0.9 KB (PRD §10, 23 Dec, J2) · *N3 (reduced motion)*
 - [x] **T4.2** [MO] Hero video: desktop/mobile choice, fade-in over poster, pause/play button, reduced-motion and save-data skip; measure the ink focus ring (3:1) over the 12 desktop frames in the landscape-phone pause/play zone (frame x 85.7 to 96.5%, y 6.7 to 26.5% at the `50% 14%` crop, brief §4.2) and re-check the hero text zones over the frames (PRD §10, 19 Dec, V4); client JS cap 1.0 KB (PRD §10, 23 Dec, J2) · *F12.1–F12.3*
 - [ ] **T4.3** [MO] ScrollLottie; client JS cap 0.9 KB for the loader; propose the lazy Lottie budget once measured (PRD §10, 23 Dec, J2) · *F7.1–F7.4*
+- [ ] **T4.1b** [MO] Sliding underlines (price tabs, finishes), cat-eye band that follows the pointer and crosses once on touch, Sparkle twinkle (PRD §10, J25); spec first: every "after launch (J20)" in Tech §6, DS §3.3, §7.6, §7.10 and brief §7.1 · *F10.3, N3*
 - [x] **T4.4** [MO] 3D bottle (R3F) matching the hero bottle, wired to `ShadeProvider`, lazy mount, fallback; takes over the T2.6 niche as its loading placeholder and adds the drag hint (PRD §10, 24 Dec, J6); client JS cap 0.8 KB for the loader (PRD §10, 23 Dec, J2) · *F10.1, F10.3, F10.5, F10.6, F10.10*
 
 ## Phase 5: Styleguide, case study, SEO, verification
@@ -86,4 +89,4 @@
   Done when: an AC → pass/fail table is attached to the PR and everything passes.
 - [ ] **T5.3b** [SEC → FE] Security review, `public/_headers`, `pnpm audit` · *N8*
 - [ ] **T5.4** [FE] Deploy to Cloudflare; the footer links "Design system" and "Case study" ship only when their pages exist (T5.1, T5.5); verify the live URL, enable Cloudflare Web Analytics in production · *F15.1*
-- [ ] **T5.5** [DL + FE] `/case-study` with real Lighthouse numbers from T5.4, README with screenshots · *F14.1–F14.3*
+- [ ] **T5.5** [DL + FE] `/case-study` with real Lighthouse numbers from T5.4, README with screenshots; `cs.decisions.shadeStudio` still says every nail has a dark outline, untrue since J24: new sentence from Goran first · *F14.1–F14.3*

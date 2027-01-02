@@ -16,16 +16,19 @@
  *   PRD §10, 22 Dec, Z8);
  * - the hero posters: one AVIF and one WebP next to each JPG, same size
  *   (PRD §10, 19 Dec, H3, V1);
+ * - the hand of Shade studio in six skin tones, one AVIF with alpha per tone and
+ *   frame, from `assets-src/sketches/hand-photo/tones/` (PRD §10, 30 Dec, J24);
  * - the marble watermark: one greyscale mask, veins light and stone black,
  *   at most 30 KB (DS §6).
  *
  * sharp writes no metadata unless asked (no EXIF, GPS, XMP or ICC); the
  * output is checked for it. Same inputs, same bytes: fixed settings, no
- * dates, files written in table order. Plate files in `public/images/` that
- * this run did not write (a width or crop the table no longer produces) are
- * deleted, so the folder holds exactly the current output.
+ * dates, files written in table order. Plate and hand files in
+ * `public/images/` that this run did not write (a width, crop or tone the
+ * tables no longer produce) are deleted; all others are left alone.
  *
- * Usage: pnpm images [--src <dir with the originals>]
+ * Usage: pnpm images [--src <dir with the originals>] [--only hand]
+ * The tones are read from `../sketches/hand-photo/tones` next to that folder.
  */
 
 import {
@@ -40,6 +43,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
+
+import { tones } from "../content/shades.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -176,6 +181,32 @@ const MARBLE = {
   avif: { quality: 30, effort: 9, chromaSubsampling: "4:2:0" },
 };
 
+/**
+ * The hand in Shade studio: `rect` in the pixels of the 1024 x 1536 cut-outs,
+ * then `size`. The crops are the two frames of `components/shade/HandArt.tsx`,
+ * which holds the same numbers for the nails.
+ * - desktop: lying down, fingers left (`turn` in degrees clockwise). 820 px
+ *   across the fingers fill the frame's 400 px height, so 800 px is 2x; the
+ *   1415 px along it reach the right edge of the widest box, 690 px.
+ * - mobile: upright, cropped at the back of the hand, 172 x 220 at 3x. `above`
+ *   is the empty strip over the photo's top edge.
+ */
+const HANDS = [
+  {
+    frame: "desktop",
+    rect: { left: 121, top: 12, width: 820, height: 1415 },
+    turn: 270,
+    size: [1380, 800],
+  },
+  {
+    frame: "mobile",
+    rect: { left: 146, top: 0, width: 765, height: 969 },
+    above: 9,
+    turn: 0,
+    size: [516, 660],
+  },
+];
+
 /* ------------------------------------------------------------------------ */
 /* Crop maths                                                                */
 /* ------------------------------------------------------------------------ */
@@ -264,17 +295,41 @@ async function plates(srcDir) {
   }
 }
 
+async function hands(tonesDir) {
+  for (const { id } of tones) {
+    const input = await readFile(join(tonesDir, `tone-${id}.png`));
+    for (const { frame, rect, above = 0, turn, size } of HANDS) {
+      // Two passes: sharp would resize before it extends.
+      const cut = await sharp(input)
+        .extract(rect)
+        .extend({ top: above, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .rotate(turn)
+        .png()
+        .toBuffer();
+      const [width, height] = size;
+      const buffer = await sharp(cut)
+        .resize(width, height, { fit: "fill" })
+        .avif(AVIF)
+        .toBuffer();
+      await write(`images/hand-${id}-${frame}.avif`, buffer);
+    }
+  }
+}
+
+const PLATE_FILE = new RegExp(
+  `^(?:${PLATES.map((p) => p.id).join("|")})(?:-[a-z]+)?-\\d+\\.(?:avif|webp)$`,
+);
+const HAND_FILE = /^hand-[a-z]+-(?:desktop|mobile)\.avif$/;
+
 /**
- * Deletes plate files (`{id}[-{suffix}]-{width}.{avif,webp}`) in
- * `public/images/` that this run did not write. Other files are left alone.
+ * Deletes the files in `public/images/` that `pattern` names and this run did
+ * not write. Other files are left alone.
  */
-async function removeStale() {
+async function removeStale(pattern) {
   const dir = join(ROOT, "public", "images");
-  const ids = PLATES.map((p) => p.id).join("|");
-  const plateFile = new RegExp(`^(?:${ids})(?:-[a-z]+)?-\\d+\\.(?:avif|webp)$`);
   const kept = new Set(written.map((f) => f.path));
   const stale = (await readdir(dir))
-    .filter((n) => plateFile.test(n) && !kept.has(`public/images/${n}`))
+    .filter((n) => pattern.test(n) && !kept.has(`public/images/${n}`))
     .sort();
   for (const n of stale) {
     await rm(join(dir, n));
@@ -328,10 +383,21 @@ if (/reference-only/.test(srcDir)) {
 }
 await stat(srcDir);
 
-await plates(srcDir);
-await removeStale();
-await posters();
-await marble(srcDir);
+const only = process.argv.includes("--only")
+  ? process.argv[process.argv.indexOf("--only") + 1]
+  : null;
+if (only !== null && only !== "hand") throw new Error("--only takes: hand");
+
+if (only === null) {
+  await plates(srcDir);
+  await removeStale(PLATE_FILE);
+}
+await hands(resolve(srcDir, "..", "sketches", "hand-photo", "tones"));
+await removeStale(HAND_FILE);
+if (only === null) {
+  await posters();
+  await marble(srcDir);
+}
 
 const pad = Math.max(...written.map((f) => f.path.length));
 for (const f of written) {

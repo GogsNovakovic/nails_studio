@@ -6,7 +6,7 @@ Concept landing page for **Nails Studio**, a fictional nail and lash salon in Ba
 
 ## Highlights
 - Scroll-driven Lottie that follows the visitor through the page
-- Shade studio: try polish colours, nail shapes and finishes on an SVG hand and a real-time 3D bottle, then share the look by URL or call to book it
+- Shade studio: try polish colours, nail shapes and finishes on a realistic hand in six skin tones and a real-time 3D bottle, then share the look by URL or call to book it
 - Tabbed price list and an interactive bundle discount calculator
 - Custom hand-drawn SVG icon set with draw-on and hover micro-interactions
 - Public design system at `/styleguide` and a project write-up at `/case-study`

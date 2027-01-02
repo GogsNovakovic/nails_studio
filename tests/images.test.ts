@@ -23,7 +23,7 @@ import { describe, expect, test } from "vitest";
 
 import { copy } from "@/content/copy";
 import { gallery } from "@/content/gallery";
-import { shades } from "@/content/shades";
+import { defaultTone, shades, tones } from "@/content/shades";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(REPO, "public");
@@ -441,7 +441,7 @@ describe("content/gallery.ts files (F5.4; Tech §7; brief §6)", () => {
     expect(got).toStrictEqual(want);
   });
 
-  test("every file in public/images/ is a gallery file, a studio plate file, a bottle image or the marble mask (no orphans)", () => {
+  test("every file in public/images/ is a gallery file, a studio plate file, a bottle image, a hand photo or the marble mask (no orphans)", () => {
     const referenced = new Set(
       gallery.flatMap((g) =>
         sourcesOf(g).flatMap(([, s]) =>
@@ -457,11 +457,17 @@ describe("content/gallery.ts files (F5.4; Tech §7; brief §6)", () => {
     // One per shade (`pnpm bottle`, F10.5).
     const bottles = shades.map(({ id }) => `bottle-${id}-640.avif`);
     expect(imageFiles).toEqual(expect.arrayContaining(bottles));
+    // Two per skin tone, one for each frame (F10.11).
+    const hands = tones.flatMap(({ id }) =>
+      ["desktop", "mobile"].map((frame) => `hand-${id}-${frame}.avif`),
+    );
+    expect(imageFiles).toEqual(expect.arrayContaining(hands));
     const orphans = imageFiles.filter(
       (name) =>
         !referenced.has(name) &&
         !studio.test(name) &&
         !bottles.includes(name) &&
+        !hands.includes(name) &&
         name !== "marble-mask.avif",
     );
     expect(orphans).toStrictEqual([]);
@@ -911,14 +917,97 @@ describe("credits: docs/image-credits.md (F5.4, N6; PRD §10, Z1, W3)", () => {
     expect(got).toStrictEqual(want);
   });
 
-  test("no AI or reference-only image ships (Z1 replaces W1, W4, W5; N6)", () => {
+  test("no AI or reference-only image ships but Goran's own hand photo (Z1 replaces W1, W4, W5; J24; N6)", () => {
     const rows = CREDIT_ROWS.filter((row) =>
       row.patterns.some((p) => p.startsWith("public/images/")),
     );
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      expect(row.cells[1]).not.toMatch(/AI generated/i);
+      const isHand = row.patterns.every((p) =>
+        p.startsWith("public/images/hand-"),
+      );
+      expect(/AI generated/i.test(row.cells[1]), row.cells[0]).toBe(isHand);
       expect(row.cells[1]).not.toMatch(/reference-only/);
     }
+  });
+});
+
+describe("the hand in six skin tones (F10.11; Tech §7; DS §3.3; PRD §10, 30 Dec, J24)", () => {
+  /** HandArt's frames: 690 × 400 at most, twice; 172 × 220, three times. */
+  const SIZE = { desktop: [1380, 800], mobile: [516, 660] } as const;
+  const frames = ["desktop", "mobile"] as const;
+  const alphaOf = async (name: string) => {
+    const { data, info } = await sharp(join(IMAGES, name))
+      .extractChannel("alpha")
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return { data, width: info.width, height: info.height };
+  };
+
+  test.each(frames)(
+    "every %s file is an AVIF with alpha at the frame's size, no metadata, at most 50 KB",
+    async (frame) => {
+      for (const { id } of tones) {
+        const name = `hand-${id}-${frame}.avif`;
+        const file = readFileSync(join(IMAGES, name));
+        const m = await sharp(file).metadata();
+        expect([m.width, m.height], name).toStrictEqual([...SIZE[frame]]);
+        expect(m.hasAlpha, name).toBe(true);
+        expect([m.exif, m.icc, m.xmp, m.iptc], name).toStrictEqual(
+          Array(4).fill(undefined),
+        );
+        expect(file.length, name).toBeLessThanOrEqual(50_000);
+      }
+    },
+  );
+
+  test.each(frames)(
+    "all %s files are cut out alike, so a cross-fade never moves, and no finger touches the edge",
+    async (frame) => {
+      const want = await alphaOf(`hand-${defaultTone}-${frame}.avif`);
+      const { width, height } = want;
+      // The wrist leaves through one edge: the right one, or the bottom.
+      const edges = {
+        top: Array.from({ length: width }, (_, x) => x),
+        left: Array.from({ length: height }, (_, y) => y * width),
+        ...(frame === "desktop"
+          ? {
+              bottom: Array.from(
+                { length: width },
+                (_, x) => (height - 1) * width + x,
+              ),
+            }
+          : {
+              right: Array.from(
+                { length: height },
+                (_, y) => y * width + width - 1,
+              ),
+            }),
+      };
+      for (const [edge, at] of Object.entries(edges)) {
+        expect(Math.max(...at.map((i) => want.data[i])), edge).toBeLessThan(8);
+      }
+      for (const { id } of tones) {
+        const { data } = await alphaOf(`hand-${id}-${frame}.avif`);
+        let apart = 0;
+        for (let i = 0; i < data.length; i += 1) {
+          if (data[i] > 128 !== want.data[i] > 128) apart += 1;
+        }
+        expect(apart / data.length, id).toBeLessThan(0.001);
+      }
+    },
+  );
+
+  test("the tones run from light to dark, as in the picker", async () => {
+    const light: number[] = [];
+    for (const { id } of tones) {
+      // The back of the hand: skin only.
+      const { channels } = await sharp(join(IMAGES, `hand-${id}-desktop.avif`))
+        .extract({ left: 760, top: 400, width: 200, height: 120 })
+        .removeAlpha()
+        .stats();
+      light.push(channels[0].mean + channels[1].mean + channels[2].mean);
+    }
+    expect(light).toStrictEqual([...light].sort((a, b) => b - a));
   });
 });

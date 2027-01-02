@@ -4,7 +4,9 @@
  * - `parseLook` validates each param on its own against `content/shades.ts`
  *   (exact, case-sensitive) and falls back to `defaultLook` for that field
  *   only, silently (D8a). A repeated param uses its first value.
- * - `serializeLook` always writes all three params, without "?" (D8b).
+ * - `serializeLook` always writes all three params, without "?" (D8b), and the
+ *   skin tone only when it gets one (J24).
+ * - `parseTone` reads the optional `tone`; absent or invalid is `defaultTone`.
  *
  * The parsing and writing live in the data-free `lib/look-url.ts`, which is
  * what client code imports (PRD §10, 24 Dec, J3). This module adds the content.
@@ -12,13 +14,16 @@
 
 import {
   defaultLook,
+  defaultTone,
   finishes,
   shades,
   shapes,
+  tones,
   type Look,
+  type ToneId,
 } from "@/content/shades";
 
-import { readLook, writeLook } from "./look-url";
+import { readLook, readTone, writeLook } from "./look-url";
 
 /** Display labels of a look, the runtime map for `shadeStudio.summary`. */
 export type LookLabels = {
@@ -36,9 +41,14 @@ export function parseLook(search: string | URLSearchParams): Look {
   );
 }
 
-/** "shade=…&shape=…&finish=…", always all three, in that order. */
-export function serializeLook(look: Look): string {
-  return writeLook(look);
+/** The skin tone a query string shows (F10.8, F10.11). */
+export function parseTone(search: string | URLSearchParams): ToneId {
+  return readTone(search, tones) ?? defaultTone;
+}
+
+/** "shade=…&shape=…&finish=…", always all three, in that order, then a given tone. */
+export function serializeLook(look: Look, tone?: ToneId): string {
+  return writeLook({ ...look, tone });
 }
 
 function labelOf<T extends { readonly id: string }>(

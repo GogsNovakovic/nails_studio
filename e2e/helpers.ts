@@ -239,7 +239,8 @@ export const HEADER_PROBE = "header[data-header][data-scrolled]";
  *   (T2.4, PRD §10, 21 Dec, S14).
  * - Gallery: the `Lightbox` `<dialog>`, in the static HTML (T2.5, Tech §2).
  * - Shade studio: the `LookButton`s, their `data-look-option` hook (T2.6,
- *   PRD §10, 24 Dec, J3), and the `BottleStage` niche, in the static HTML
+ *   PRD §10, 24 Dec, J3), the hand's photo, which the client renders once it
+ *   has read the URL (T2.6c, J24), and the `BottleStage` niche, in the static HTML
  *   empty (T4.4, Tech §6).
  * - Visit: the `VisitStatus` line, in the static HTML empty (T2.10, F6.3).
  * - Hero: the `HeroVideo` wrapper, in the static HTML empty (T4.2, F12).
@@ -252,6 +253,7 @@ export const HYDRATION_PROBES = [
   "#offers [data-bundle-toggle]",
   "#gallery dialog[data-lightbox]",
   "#shade-studio [data-look-option]",
+  "#shade-studio [data-hand] img",
   "#shade-studio [data-bottle-niche]",
   "#visit [data-visit-status]",
   "[data-hero-media] [data-hero-video]",

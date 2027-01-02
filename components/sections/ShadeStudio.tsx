@@ -13,15 +13,18 @@ import {
 } from "@/components/shade/ShadeProvider";
 import { ShadePicker } from "@/components/shade/ShadePicker";
 import { ShapePicker } from "@/components/shade/ShapePicker";
+import { TonePicker } from "@/components/shade/TonePicker";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { copy, sections } from "@/content/copy";
 import {
   defaultLook,
+  defaultTone,
   finishes,
   shades,
   shapes,
+  tones,
   type Shade,
 } from "@/content/shades";
 import { splitMeta } from "@/lib/fill";
@@ -29,9 +32,9 @@ import { telHref } from "@/lib/links";
 import { LOOK_KEYS, type LookKey } from "@/lib/look-url";
 
 /**
- * Shade studio, 05 (PRD §6 item 7; F10.1 to F10.4, F10.7 to F10.9; brief §4.7,
- * §5.4, §5.8; DS §3, §7.8 to §7.10; Tech §6; PRD §10, 24 Dec, J3 to J14;
- * 28 Dec, J19).
+ * Shade studio, 05 (PRD §6 item 7; F10.1 to F10.4, F10.7 to F10.9, F10.11;
+ * brief §4.7, §5.4, §5.8; DS §3, §7.8 to §7.10a; Tech §6; PRD §10, 24 Dec, J3
+ * to J14; 28 Dec, J19; 30 Dec, J24).
  *
  * A Server Component around five small islands: `ShadeProvider` holds the
  * look, `LookButton`, `NailHand`, `LookSummary` and `BottleStage` read it. All
@@ -49,8 +52,9 @@ import { LOOK_KEYS, type LookKey } from "@/lib/look-url";
  *   as tall as the niche in columns 9 to 12. The drag hint shows only with a
  *   live canvas and moves nothing: from 768 px its line is reserved under the
  *   niche, below that it stands in the free 50 px above it (J19).
- * - Console: shade card, Shape and Finish. Without JS it is hidden and takes
- *   no space (J9); the default hand, the summary, the Call and the note stay.
+ * - The skin tone row under the stage, then the console: shade card, Shape and
+ *   Finish. Without JS both are hidden and take no space (J9); the default
+ *   hand, the summary, the Call and the note stay.
  * - The Call spans the width below 768 px and is the secondary button there,
  *   the primary from 768 px (J14); below 768 px its label may wrap and the
  *   button grows with it when the text is enlarged (48 px tall otherwise).
@@ -67,6 +71,7 @@ const options: LookLabelOptions = {
   shade: shades.map(({ id, name }) => ({ id, label: name })),
   shape: shapes,
   finish: finishes,
+  tone: tones.map(({ id, name }) => ({ id, label: name })),
 };
 
 /** The CSS variables `HandArt` and the shape preview read, per shade. */
@@ -120,6 +125,7 @@ export function ShadeStudio() {
         <ShadeProvider
           options={options}
           defaultLook={defaultLook}
+          defaultTone={defaultTone}
           sectionId={SECTION.id}
         >
           <NailHand colours={colours} className="mt-12 lg:mt-16">
@@ -148,6 +154,8 @@ export function ShadeStudio() {
                 <div className="absolute inset-x-0 bottom-0 h-[18%] bg-ledge" />
               </BottleStage>
             </div>
+
+            <TonePicker label={shadeStudio.groupTone} idPrefix={SECTION.id} />
 
             <div
               className={[

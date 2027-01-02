@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, test } from "vitest";
 
-import { LOOK_KEYS, readLook, writeLook, type LookOptions } from "./look-url";
+import {
+  LOOK_KEYS,
+  readLook,
+  readTone,
+  writeLook,
+  type LookOptions,
+} from "./look-url";
 
 const options: LookOptions = {
   shade: [{ id: "red" }, { id: "blue" }],
@@ -96,5 +102,46 @@ describe("writeLook (F10.7, J5)", () => {
     expect(
       readLook(writeLook(look, "?ref=x"), options, fallback),
     ).toStrictEqual(look);
+  });
+});
+
+describe("the skin tone (F10.7, F10.8, F10.11, J24)", () => {
+  const tones = [{ id: "pale" }, { id: "dark" }];
+  const look = { shade: "blue", shape: "flat", finish: "wet" };
+  const query = "shade=blue&shape=flat&finish=wet";
+
+  test("reads a tone that is in the list, the first of a repeated one", () => {
+    expect(readTone("?tone=dark&shade=blue", tones)).toBe("dark");
+    expect(readTone("tone=dark&tone=pale", tones)).toBe("dark");
+  });
+
+  test.each(["", "?shade=blue", "tone=", "tone=Dark", "tone=nope&tone=dark"])(
+    "%j has no valid tone",
+    (search) => {
+      expect(readTone(search, tones)).toBeUndefined();
+    },
+  );
+
+  test("a tone is no part of the look", () => {
+    expect(readLook(`${query}&tone=dark`, options, fallback)).toStrictEqual(
+      look,
+    );
+  });
+
+  test("is written after the look only when there is one; the URL without it is exactly the old one", () => {
+    expect(writeLook(look)).toBe(query);
+    expect(writeLook({ ...look, tone: undefined }, "?ref=x")).toBe(
+      `ref=x&${query}`,
+    );
+    expect(writeLook({ ...look, tone: "dark" }, "?ref=x")).toBe(
+      `ref=x&${query}&tone=dark`,
+    );
+  });
+
+  test("replaces a tone in place; an invalid one is dropped", () => {
+    expect(
+      writeLook({ ...look, tone: "pale" }, "?tone=dark&ref=x&tone=nope"),
+    ).toBe(`tone=pale&ref=x&${query}`);
+    expect(writeLook(look, "?tone=nope&ref=x")).toBe(`ref=x&${query}`);
   });
 });
