@@ -58,7 +58,7 @@ pnpm video        # encode hero video
 
 - `content/*.ts`: **all** content (prices, durations, hours, phone, FAQ, testimonials, copy). Components never contain hard-coded prices, numbers or sentences.
 - `components/sections/`: one file per section, in PRD order.
-- `components/shade/`: Shade studio state and SVG hand.
+- `components/shade/`: Shade studio state, the hand and the pickers.
 - `components/three/`: 3D only.
 - `components/icons/`: custom SVG icons as React components.
 - `components/motion/`: `HeroVideo` (video and pause/play), `OnView` (section reveals and icon draw-on); later `ScrollLottie`.
@@ -111,7 +111,7 @@ pnpm video        # encode hero video
 ## Shade studio and design system
 
 - One source of colour: tokens in `app/globals.css` + the polish palette in `content/shades.ts`. Never a hex in a component.
-- `ShadeProvider` is the only state for colour, shape and finish; `NailHand`, `LookSummary` and the 3D bottle only read it.
+- `ShadeProvider` is the only state for colour, shape, finish and skin tone; `NailHand`, `LookSummary` and the 3D bottle only read it.
 - URL sync uses `lib/look.ts` (client code imports only its data-free core, `lib/look-url.ts`) and `history.replaceState`; invalid query values fall back to defaults silently.
 - "Call to book this look" is always visible under the summary.
 - From T5.1 on, every new component or token also appears on `/styleguide` right away (T5.1 builds the page and shows everything that exists by then).

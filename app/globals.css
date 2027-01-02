@@ -613,6 +613,8 @@
  * inside it, but variables inherit into it, so they switch the layers.
  * "polish" is the flat shade under gloss and cat-eye.
  * The shapes switch by opacity, so they can cross-fade (J20).
+ * --nail-drop, --nail-shading and --nail-shine are how strong the shared
+ * light of `content/shades.ts` is under a finish (DS §3.3, J24).
  */
 @layer components {
   [data-shape="almond"] {
@@ -630,13 +632,18 @@
   }
   [data-finish="chrome"] {
     --nail-chrome: inline;
+    --nail-shine: 0;
   }
   [data-finish="cat-eye"] {
     --nail-polish: inline;
     --nail-cat-eye: inline;
+    --nail-shine: 0.55;
   }
   [data-finish="french"] {
     --nail-french: inline;
+    --nail-drop: 0.24;
+    --nail-shading: 0.38;
+    --nail-shine: 0.8;
   }
 
   [data-nail-shape] {
@@ -668,6 +675,15 @@
   }
   [data-nail-layer="brush"] {
     display: var(--nail-brush, none);
+  }
+  [data-nail-layer="drop"] {
+    opacity: var(--nail-drop, 1);
+  }
+  [data-nail-layer="shading"] {
+    opacity: var(--nail-shading, 1);
+  }
+  [data-nail-layer="shine"] {
+    opacity: var(--nail-shine, 1);
   }
 }
 
@@ -765,6 +781,13 @@
  * Lengths and angles inside an icon are in its 48 viewBox units: 8 units are
  * 4 px at 24 px.
  */
+
+/* Changes nothing (the build drops an empty one): see the skin tone below. */
+@keyframes stay {
+  to {
+    opacity: 1;
+  }
+}
 
 /* A line draws itself. The dash pattern and offset leave no dot of its round cap. */
 @keyframes draw {
@@ -870,6 +893,21 @@
     animation: rise-2 var(--duration-reveal) var(--ease-out);
   }
 
+  /* A new skin tone fades in over the old hand; its end removes the old one. */
+  [data-photo] + [data-photo] {
+    animation: appear var(--duration-slide) var(--ease-in-out);
+  }
+  /*
+   * With reduced motion it is there at once. The animation changes nothing and
+   * is only there to end: one of 0 ms may end without an event (Chromium), and
+   * the old hand would stay underneath.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    [data-photo] + [data-photo] {
+      animation: stay 50ms;
+    }
+  }
+
   @media screen and (prefers-reduced-motion: no-preference) {
     /*
      * Section reveals and icon draw-on. `OnView` sets data-motion: "wait"
@@ -903,7 +941,7 @@
      */
     [data-shape]:not([data-turn="0"]) {
       --nail-brush: inline;
-      --nail-fade: calc(var(--duration-slide) / 2);
+      --nail-fade: var(--duration-slide);
 
       [data-coat="coat"] stop {
         transition: stop-color var(--duration-swatch) var(--ease-in-out);
@@ -914,12 +952,17 @@
     }
     /*
      * Rules match inside a <use> only if they start there, hence the variable.
-     * The new shape fades in over the old one, which fades out after it, so
-     * the nail is never half transparent.
+     * The old shape fades out while the new one fades in, and "plus-lighter"
+     * adds the two up instead of laying one over the other. So halfway the
+     * polish is not half transparent, and the shadow and the sheer French base
+     * are not doubled.
      */
+    [data-nail] {
+      isolation: isolate;
+    }
     [data-nail-shape] {
-      transition: opacity var(--nail-fade, 0ms) var(--ease-in-out)
-        calc((1 - var(--shown)) * var(--nail-fade, 0ms));
+      mix-blend-mode: plus-lighter;
+      transition: opacity var(--nail-fade, 0ms) var(--ease-in-out);
     }
 
     /*
@@ -954,7 +997,7 @@
       [data-bundle]:has([data-offers-call]:hover) {
         --lid: 1;
       }
-      [data-look-group="shade"] button:hover {
+      :is([data-look-group="shade"], [data-look-group="tone"]) button:hover {
         --lift: 1;
       }
       /* The outline of a shape redraws, tip first. */

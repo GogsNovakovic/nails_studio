@@ -190,7 +190,8 @@ export const copy = {
     eyebrow: "Shade studio",
     heading: em("Try it on the hand first", "hand"),
     intro:
-      "Pick a shade, a shape and a finish. The hand and the bottle change together, and the page address keeps your look so you can send it to a friend.",
+      "Pick your skin tone, then a shade, a shape and a finish. The hand and the bottle change together, and the page address keeps your look so you can send it to a friend.",
+    groupTone: "Skin tone",
     groupShade: "Shade",
     groupShape: "Shape",
     groupFinish: "Finish",
@@ -200,7 +201,7 @@ export const copy = {
     summary: "{shade} · {shape} · {finish}",
     call: "Call to book this look",
     note: "Colours on screen are a guide, so mention the look when you ring.",
-    /** Static fallback image only; the canvas and the SVG hand are `aria-hidden`. */
+    /** Static fallback image only; the canvas and the hand are `aria-hidden`. */
     bottleAlt: "Nail polish bottle filled with {shade}",
   },
 

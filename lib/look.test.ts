@@ -3,14 +3,16 @@ import { describe, expect, test } from "vitest";
 import { copy } from "@/content/copy";
 import {
   defaultLook,
+  defaultTone,
   finishes,
   shades,
   shapes,
+  tones,
   type Look,
 } from "@/content/shades";
 
 import { fill, splitMeta } from "./fill";
-import { lookLabels, parseLook, serializeLook } from "./look";
+import { lookLabels, parseLook, parseTone, serializeLook } from "./look";
 
 const allLooks: Look[] = shades.flatMap((shade) =>
   shapes.flatMap((shape) =>
@@ -133,6 +135,25 @@ describe("serializeLook (F10.7, D8b)", () => {
     expect(serializeLook(look)).toMatch(
       /^shade=[a-z-]+&shape=[a-z-]+&finish=[a-z-]+$/,
     );
+  });
+});
+
+describe("the skin tone (F10.8, F10.11, J24)", () => {
+  test.each(tones)(
+    "$id makes the round trip and leaves the look alone",
+    ({ id }) => {
+      const query = serializeLook(defaultLook, id);
+      expect(query).toBe(`${serializeLook(defaultLook)}&tone=${id}`);
+      expect(parseTone(query)).toBe(id);
+      expect(parseLook(query)).toStrictEqual(defaultLook);
+    },
+  );
+
+  test("absent or invalid is Medium, silently", () => {
+    expect(defaultTone).toBe("medium");
+    for (const query of ["", "?shade=cherry", "tone=", "tone=Deep", "tone=x"]) {
+      expect(parseTone(query)).toBe("medium");
+    }
   });
 });
 

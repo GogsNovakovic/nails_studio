@@ -1,6 +1,7 @@
 # Design system: Nails Studio (T0.3)
 
 > Status: **v1.9, 24 Dec 2026**, for Goran's review with T2.6b (v1.8 approved by him, 24 Dec). Owner: design-lead.
+> v1.9 addendum (realistic hand, Goran, PRD §10, 30 Dec, J24): §3.3 finish recipes for the hand, its fit and the wrist fade; §3.4 a soft shadow instead of the nail outline; new §7.10a skin tone picker; rounder almond tip (§7.9). Six skin tone colours in `content/shades.ts`, no new token.
 > v1.9 addendum (new footer badge, Goran, 29 Dec, PRD §10, J21): the badge shows the hero bottle instead of the hand, with a cap-400 ring, so magenta-500 is left on the favicon ring only (§1.1); magenta re-measured (§2, §12). No new token, no change to any screen total.
 > v1.9 changelog (T2.6b, Goran, PRD §10, 24 Dec, J12, J14): Shade studio is a blush-200 section (`bg-band`) with a blush-100 shade card and ink line art; only the bottle's niche and ledge stay plum; the plum scope is the lightbox alone, unchanged. `--color-contour` (now stone-500), `--color-niche` and `--color-ledge` are defined on `:root`; `--color-rule-strong` also draws the rule on blush-200 (§1, §3.1). The gloss highlight has a cream-100 stroke of its own (§3.3); swatches and nails on light read by the outline rule (§3.4). The Lottie clip is gone: the keep-out already keeps the line off the niche (§8.3). "Call to book this look" is secondary below 768 px, primary from 768 px (§7.1, §7.2). Every H2 is set at `"opsz" 18` (§4.3). Contrast (§10) and the section's magenta budget (§2) measured. No new hex value, no copy.
 > v1.8 addendum (T2.6 hand sketch approved, Goran, PRD §10, 24 Dec, J7): §3.3 records the gloss highlight's path, width and cap, the French smile curve as a `clipPath`, the hand's fit, and the forearm fade from 768 px. No version bump: no new token, colour or copy, no contrast or budget changes.
@@ -51,7 +52,7 @@ Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text
 | `--color-stone-300` | `#CDC3C3` | Disabled borders | Decorative only |
 | `--color-stone-400` | `#968A8C` | Disabled secondary label | Inactive components only (exempt) |
 | `--color-stone-500` | `#675B5E` | Muted text, eyebrows, minutes, inactive tabs, swatch contour ring (`--color-contour`), marble vein tint; in the logo: "Studio" in the signature wordmark and the two rules beside the badge lotus | Warm grey from the logo (`#675B5B`), nudged warmer |
-| `--color-ink-900` | `#2B1D22` | Text, icons, secondary button border, focus ring on media, Shade studio hand and nail outlines; logo line art (bottle, cap, brush and lotus contours) | Aubergine ink |
+| `--color-ink-900` | `#2B1D22` | Text, icons, secondary button border, focus ring on media, Shade studio nail shading; logo line art (bottle, cap, brush and lotus contours) | Aubergine ink |
 | `--color-magenta-500` | `#C1375C` | Favicon ring only (`logo-mark.svg`); the badge ring is cap-400 (PRD §10, J21) | **Never text, never a fill, never a texture** |
 | `--color-magenta-600` | `#A3245A` | Accent: primary button, links, active underline, focus ring, Lottie line; in the logo: "Nails" in the signature wordmark, and the polish, brush and drop of the badge | Deep polish magenta |
 | `--color-magenta-700` | `#8A1C4B` | Hover of anything magenta | |
@@ -68,7 +69,7 @@ Names map 1:1 to Tailwind 4 `@theme` variables, so `--color-ink-900` gives `text
 | `--color-plum-700` | `#5A3249` | **Ledge** (`--color-ledge`): the flat shelf the bottle stands on; hairline and pressed fill of the plum scope (not used today) |
 | `--color-plum-400` | `#B596A5` | Disabled icon on plum (`/styleguide` only) |
 | `--color-plum-300` | `#CBB3BE` | Lightbox counter |
-| `--color-cream-100` | `#F6EBE8` | Text, icons and icon button borders in the lightbox; rim light on the bottle; gloss highlight on the nails (§3.3) |
+| `--color-cream-100` | `#F6EBE8` | Text, icons and icon button borders in the lightbox; rim light on the bottle |
 | `--color-rose-200` | `#F6C4D5` | Accent hover of the plum scope (not used today) |
 | `--color-rose-300` | `#F0A6C0` | Lightbox focus ring, accent of the plum scope; fill light on the bottle (§3.4) |
 | `--color-rose-400` | `#E58BAF` | Accent pressed of the plum scope (not used today) |
@@ -273,6 +274,7 @@ At **1440 × 900**: the same elements, so the same total ≤ 13,619 px² = **1.0
 | Element | 375 × 667 | 768 × 1024 | 1024 × 768 | 1440 × 900 |
 |---|---|---|---|---|
 | Selected swatch ring, 2 px | 301.6 | 351.9 | 351.9 | 351.9 |
+| Selected skin tone ring, 2 px (J24) | 226.2 | 226.2 | 226.2 | 226.2 |
 | Swatch name underline, 1 px | 88.5 | 94.3 | 95.8 | 98.5 |
 | Shape underline, 2 px | 97.2 | 99.6 | 101.4 | 104.2 |
 | Finish underline, 2 px | 124.0 | 129.2 | 132.8 | 138.6 |
@@ -280,8 +282,8 @@ At **1440 × 900**: the same elements, so the same total ≤ 13,619 px² = **1.0
 | Header Call and nav underline | 0 | 4,449 | 4,449 | 4,449 |
 | Header wordmark (allowance) | 300 | 300 | 1,200 | 1,200 |
 | Lottie mid-page (allowance) | 700 | 1,120 | 1,350 | 1,515 |
-| **Total, px²** | **1,611.3** | **17,665.6** | **18,802.5** | **18,978.8** |
-| **Share** | **0.71%** of 375 × 603 | **2.25%** | **2.39%** | **1.46%** |
+| **Total, px²** | **1,837.5** | **17,891.8** | **19,028.7** | **19,205.0** |
+| **Share** | **0.81%** of 375 × 603 | **2.28%** | **2.42%** | **1.48%** |
 
 A full-width magenta Call at 375 px would be 335 × 48 = 16,080 px², 7.11% on its own. That is why it is the secondary button there; the bottom bar carries the magenta Call.
 
@@ -308,14 +310,14 @@ A light section on `bg-band`, with the light values of §1.3. No scope of its ow
 | Shade card panel | `--color-surface` | blush-100 | `#F3E9E5` |
 | Niche (backdrop behind the bottle) | `--color-niche` | plum-800 | `#47263A` |
 | Ledge (shelf under the bottle) | `--color-ledge` | plum-700 | `#5A3249` |
-| Text, hand line art and nail outline | `--color-fg` | ink-900 | `#2B1D22` |
+| Text | `--color-fg` | ink-900 | `#2B1D22` |
 | Muted text, inactive shapes and finish words | `--color-fg-muted` | stone-500 | `#675B5E` |
 | Selected ring and underlines, primary Call | `--color-accent` | magenta-600 | `#A3245A` |
 | Focus ring | `--color-focus` | magenta-600 | `#A3245A` |
 | Swatch contour ring, 1 px | `--color-contour` | stone-500 | `#675B5E` |
 | Rule above the summary, 1 px | `--color-rule-strong` | blush-300 | `#DDB9B7` |
 | Secondary Call, hover / pressed | `--color-secondary-hover` / `--color-secondary-pressed` | blush-100 / blush-300 | `#F3E9E5` / `#DDB9B7` |
-| Gloss highlight (§3.3), rim light (3D) | palette token | cream-100 | `#F6EBE8` |
+| Rim light (3D) | palette token | cream-100 | `#F6EBE8` |
 
 The niche is a flat rectangle (4:5, radius 2 px, no glow, no gradient) behind the bottle; the ledge is the bottom 18% of the niche.
 
@@ -334,6 +336,7 @@ Order is the card order (No. 01 to No. 10). `id` is the URL value (`?shade=teal-
 | `shade` | `blush-nude` · `magenta` · `cherry` · `teal-cat-eye` · `midnight-black` · `chrome-silver` · `neon-pink` · `peach-ombre` · `lilac-french` · `sky-french` | `magenta` |
 | `shape` | `almond` · `coffin` · `square` | `almond` |
 | `finish` | `gloss` · `chrome` · `cat-eye` · `french` | `gloss` |
+| `tone` (optional, written only after a pick, J24) | `fair` · `light` · `medium` · `tan` · `brown` · `deep` | `medium` |
 
 Display labels for shape and finish: Almond, Coffin, Square; Gloss, Chrome, Cat-eye, French.
 
@@ -373,28 +376,31 @@ One shared constant: **`frenchBase: #F2D6CE`** (sheer nude), the nail bed colour
 
 The shade table (§3.2), the per-shade finish values above, `frenchBase` and the finish material presets below all live in **`content/shades.ts`** (Tech §6). Components and the 3D scene only read them.
 
-| Finish | SVG hand (`NailHand`) | 3D polish material (overrides the shade's own values) |
+| Finish | The hand (`NailHand`) | 3D polish material (overrides the shade's own values) |
 |---|---|---|
-| `gloss` (default) | Flat `hex` fill, plus one cream-100 highlight stroke at 60% opacity along the nail's long axis (the highlight of the first badge's nails); path and width below | Shade's own metalness and roughness, `clearcoat: 1`, `clearcoatRoughness: 0.05` |
-| `chrome` | Linear gradient across the nail: `highlight` 0%, `hex` 35%, `shadow` 70%, `highlight` 100% | `metalness: 1`, `roughness: 0.08`, `clearcoat: 0.6`, colour `hex` |
-| `cat-eye` | `hex` fill plus a soft band in `catEyeBand`, 18% of nail length, angled 20°, at rest at 40% from the tip; it follows the pointer only after launch (J20); position and edges below | `metalness: 0.45`, `roughness: 0.30`, `clearcoat: 1`, `sheen: 1`, `sheenColor: catEyeBand` |
-| `french` | Nail in `frenchBase`, tip in `hex` cut to a smile curve whose centre sits at 72% of nail length, measured from the cuticle (on the centre line the tip covers the last 28%; Goran, 15 Dec); curve below | Bottle shows `hex` with gloss values (polish in a bottle has no French) |
+| `gloss` (default) | `hex` fill with the shared shading, one soft bright reflection on the left and a faint one on the right; values below | Shade's own metalness and roughness, `clearcoat: 1`, `clearcoatRoughness: 0.05` |
+| `chrome` | Linear gradient across the nail: `highlight` 0%, `hex` 35%, `shadow` 70%, `highlight` 100%, under a metallic light and dark overlay; values below | `metalness: 1`, `roughness: 0.08`, `clearcoat: 0.6`, colour `hex` |
+| `cat-eye` | `hex` fill plus a soft band in `catEyeBand`, 36% of nail length, angled 20°, at rest at 40% from the tip; it follows the pointer only after launch (J20); position and edges below | `metalness: 0.45`, `roughness: 0.30`, `clearcoat: 1`, `sheen: 1`, `sheenColor: catEyeBand` |
+| `french` | Translucent base over the finger, tip in `hex` cut to a smile curve whose centre sits at 72% of nail length, measured from the cuticle (on the centre line the tip covers the last 28%; Goran, 15 Dec); curve below | Bottle shows `hex` with gloss values (polish in a bottle has no French) |
 
 `peach-ombre` keeps its cuticle-to-tip gradient under `gloss` and `cat-eye`; under `chrome` it uses the chrome stops; under `french` it behaves like any other shade.
 
 **Cat-eye band at rest (J11).** All values are in the nail's own frame, tip up, so the band turns with each finger.
-- Position: the band's **centre line** crosses the nail's long axis at 40% of the nail length, measured from the tip. With the `nail-shapes.ts` outlines (cuticle at y 43, tips at y 5, 7 and 9) that is y 20.2 on almond, 21.4 on coffin and 22.6 on square.
+- Position: the band's **centre line** crosses the nail's long axis at 40% of the nail length, measured from the tip. With the `nail-shapes.ts` outlines (cuticle at y 43, tips at y 5, 7 and 9) that is y 20.2 on almond, 21.4 on coffin and 22.6 on square. The rounder almond tip (y 6, J24) keeps the y 5 measures.
 - Angle: 20° from the line across the nail, lower on the left, higher on the right.
-- Thickness: 18% of the nail length in all (6.8, 6.5 and 6.1 units), measured from one fully transparent edge to the other. It runs past both side walls and is clipped by the nail outline.
-- Edges: a linear gradient across the thickness, the opacity of `catEyeBand` 0 at 0%, 1 at 33.3%, 1 at 66.7%, 0 at 100%: a solid core of 6% of the nail length with a 6% fade on each side. No blur filter and no glow.
-- Checked in a render of all ten shades, with nails 61 px and 30 px long: hard edges read as a painted stripe and a fade with no solid core gets lost at 30 px. The band is decoration: on light shades it stays quiet (peach ombre 1.40:1 against its own fill, midnight black 6.03:1), and the finish is always named in the summary.
+- Thickness: 36% of the nail length in all (J24), measured from one fully transparent edge to the other. It runs past both side walls and is clipped by the nail outline.
+- Edges: a linear gradient across the thickness, the opacity of `catEyeBand` 0 at 0%, 1 at 42%, 1 at 58%, 0 at 100%: a narrow core with a long fade on each side. No glow.
+- The band is decoration: on light shades it stays quiet (peach ombre 1.40:1 against its own fill, midnight black 6.03:1), and the finish is always named in the summary.
 
-**Gloss highlight.** One open stroke, the same path on all three shapes, in the nail's 48 × 48 frame: `M29.4 35.5C29.8 29 28.7 21.5 26.3 15.5`. It runs on the right half of the nail, from 7.5 units above the cuticle's lowest point up to y 15.5, and leans towards the centre at the tip.
-- Stroke: cream-100 at 60% opacity on every shade, set on the path itself (`var(--color-cream-100)`, never `currentColor`, which is the ink of the outline), **1.75 px**, round caps, no fill. `vector-effect="non-scaling-stroke"` keeps the width constant on screen at every nail size, like the 1.25 px outline.
-- Layer order: fill, highlight, outline. Gloss only: the other three finishes have no highlight.
-- Checked on magenta, peach ombre and midnight black, all three shapes, at the 1440 and 375 px hand sizes: it reads as a reflection and never touches the outline. The tightest place is the little finger on coffin, 0.5 px clear at 375 px and 0.3 px at 320 px. Against its own fill it measures 3.44:1 on magenta, 4.13:1 on teal, 4.17:1 on cherry and 6.26:1 on midnight black, 1.87:1 on neon pink, 1.64:1 on lilac and 1.22 to 1.36:1 on the four palest shades (peach ombre at its tip), where it stays a quiet sheen. That is fine: it is decoration, and the finish is named in the summary. More opacity would not help there (solid cream-100 reaches only 1.50:1 on blush nude) and would read as a painted stripe on the dark shades.
+**Light and shade on the hand's nails (J24).** In the nail's 48 × 48 frame, clipped by the nail outline, over the polish. Ink is ink-900; the light is `#FFF9F6`, kept with the recipe in `content/shades.ts`.
+- **Shading, every finish:** ink across the nail, opacity 0.34 at the left wall, 0.08 at 14%, 0 from 32% to 70%, 0.16 at 88%, 0.46 at the right wall; ink along the nail, 0.34 at the cuticle, 0.06 at 7%, 0 from 20% to 72%, 0.2 at the tip. Under French the whole layer is at 38%.
+- **Reflection:** a tapered strip left of the centre line, `M18.6 36C18 29 18.4 21 21.4 13.5L23 14.2C20.9 21.5 20.6 29 21 36.4Z`, light at 0, 0.75, 0.5, 0.7, 0 (at 0, 12, 50, 85, 100%, cuticle to tip), edges softened by 0.55 units. Full strength under gloss, 80% under French, 55% under cat-eye, none under chrome. Gloss alone adds a faint second one on the right: `M29.6 35C30 29 29.4 22 27.6 16`, 1.6 units wide, 28%, softened by 1.3.
+- **Chrome overlay,** across the nail: ink 0.35 at 0%, light 0.1 at 12%, 0.95 at 24%, 0.35 at 36%, ink 0.05 at 50%, 0.5 at 66%, 0.12 at 78%, light 0.7 at 88%, ink 0.35 at 100%.
+- **French base,** cuticle to smile: `#F0C9BF` at 0.46 and 0.62 (50%), `#F2D6CE` at 0.92 (85%) and 1, so the finger shows through near the cuticle.
+- **Cuticle edge:** a light line along the cuticle, 0.45 units, 30%, softened.
+- **Shadow under the nail:** the nail's outline in ink, moved by 0.35 and 0.55 units and softened by 0.95, at 42%; 10% under French.
 
-**French smile curve.** A `clipPath` on a second copy of the nail outline, filled with `hex`, over the `frenchBase` nail. In the nail's frame the clip is `M12 0H36V{c + 5.5}Q24 {c − 5.5} 12 {c + 5.5}Z`, where `c` is the smile's centre at 72% of nail length. The curve's highest point is `c`, on the centre line, and its wings drop towards the cuticle at the sides.
+**French smile curve.** A `clipPath` on a second copy of the nail outline, filled with `hex`, over the translucent base. In the nail's frame the clip is `M12 0H36V{c + 5.5}Q24 {c − 5.5} 12 {c + 5.5}Z`, where `c` is the smile's centre at 72% of nail length. The curve's highest point is `c`, on the centre line, and its wings drop towards the cuticle at the sides.
 
 | Shape | `c` | Clip path | Wings meet the outline |
 |---|---|---|---|
@@ -404,11 +410,11 @@ The shade table (§3.2), the per-shade finish values above, `frenchBase` and the
 
 The curve is the same on all three; the wings end higher on almond and coffin because those nails are narrower there.
 
-**The hand (J7).** One drawing with **five** nails. The first logo badge (replaced 29 Dec, PRD §10, J21) had a hand with four, so this is a new drawing in the same style, not a copy: thin even 1.25 px ink-900 line (as in that badge), long tapered fingers, nails from `nail-shapes.ts`. It lies across the stage from 768 px; below 768 px the same drawing is turned fingers-up and cropped at the wrist (brief §4.7). All five nails are fully visible at every width and in every shape. Goran approved the sketch on 24 Dec; the line paths, the five nail placements and the mobile transform are in `assets-src/sketches/t26-hand/` (`README.md`, `hand.svg`), and the build uses them unchanged.
-- **Fit from 768 px:** the drawing's frame is 690 × 400; scale = box height / 400, left aligned. A narrower box shows less forearm, never a smaller hand, so `preserveAspectRatio` "meet" on the full 690 × 400 frame is wrong here.
-- **Forearm fade, from 768 px only:** the two forearm lines fade out together and are gone at the box's right edge, with no visible cut. A CSS mask on the hand's box: `mask-image: linear-gradient(to right, var(--color-cream-100) calc(58% + 143px), transparent)`: solid up to 58% of the box width + 143 px, then linear to nothing at the right edge. Only the mask's alpha counts, its colour never shows. The paths do not change.
-- The percentage is the box's width, so the mask goes on the element that is exactly as wide as the hand's space (columns 1 to 7 on desktop), never on an SVG that overflows it. The fade is 30.5 px long at 768 (box 413 px), 57.3 at 1024 (477 px) and 146.8 at 1440 (690 px). It always starts right of the finger lines (drawing x 478 or more; they end at 351), so no nail or finger is ever faded.
-- **Below 768 px there is no mask:** the stage's bottom edge crops the wrist, and the lines stay solid down to it.
+**The hand (J24).** A realistic hand, back up, in six skin tones, all recoloured from one image (`docs/image-credits.md`). It lies across the stage from 768 px and stands fingers-up below. All five nails are fully visible at every width and in every shape, and every nail has skin on both sides, evenly.
+- **Fit from 768 px:** the hand's frame is 607 × 400, left aligned and vertically centred, as large as the box allows ("meet"); the photo runs on past the frame to the box's right edge. So the start of the wrist always shows: at 1440 px (box 690 × 400) the hand has its full size, at 1024 px (477 × 329) it is about 4% smaller than the stage's height allows, at 768 px (413 × 320) about 15%. From 768 to 1023 px the box is at most 552 px wide, so the photo always reaches its right edge.
+- **Wrist fade, from 768 px only:** a mask on the hand's box, solid up to 89.5% of its width, then linear to nothing at the right edge: 72 px at 1440, 50 px at 1024, 43 px at 768. No finger or nail is ever faded.
+- **Below 768 px** the frame is 172 × 220, bottom aligned and centred, so the widest nails stay whole at 320 px; the stage's bottom edge crops the back of the hand, with no mask.
+- **New tone:** the photos cross-fade, `--duration-slide`; at once with reduced motion. The nails do not move.
 
 **Colour change timing (F10.1).** This is the T4.1 motion; T2.6 is instant (below). On a swatch click, three things start **in the same frame and run in parallel**: the nail colour change (`--duration-swatch`, 400 ms), the brush-stroke mask growing cuticle to tip (`--duration-brush`, 500 ms), and the 3D polish colour lerp (400 ms). Nothing waits for anything else, so the new colour is fully on all five nails and in the bottle **within 500 ms**. With reduced motion the nail colour and the 3D colour switch instantly and the mask is skipped.
 - **What animates:** the colour itself, not `fill`. One nail is drawn once and cloned with `<use>`, and under gloss, cat-eye and chrome its fill is a gradient whose stops read CSS variables, so a `fill` transition does nothing there. The stops' `stop-color` carries the 400 ms (Tech §6).
@@ -418,7 +424,7 @@ The curve is the same on all three; the wings end higher on almond and coffin be
 
 **Default look (decided by Goran, 11 Dec):** `magenta` · `almond` · `gloss`. It matches the hero bottle and the bottle in the footer badge (magenta polish). Invalid query values fall back to this.
 
-### 3.4 Why every shade reads: two boundaries in the niche, one outline on light
+### 3.4 Why every shade reads: two boundaries in the niche, one ring on light
 
 **In the niche: the two-boundary rule.** Measured problem: dark polishes vanish on plum (magenta 1.50:1, cherry 1.20:1, midnight 1.41:1 against plum-800), while light polishes vanish against any light backdrop. No single backdrop colour can give 3:1 to both ends: midnight black needs a backdrop with relative luminance of at least 0.120, blush nude needs one of at most 0.149, and neon pink (luminance 0.25) needs at most 0.050, so it fails against anything in that narrow middle band.
 
@@ -454,23 +460,22 @@ Constraint that follows: the niche's relative luminance must stay at or below 0.
 
 **Static fallback (decided by Goran, 11 Dec; Tech §6):** ten pre-rendered AVIFs, one per shade, gloss finish, rendered from the same scene, niche, ledge and lights, so the two-boundary rule holds in the fallback too. The swatch swaps the image; with a non-gloss finish the fallback still shows the gloss render (the SVG hand shows the finish). No CSS tinting, because one tinted image loses the rim light. The edge-strip check above applies to all ten files.
 
-**On light: the outline rule (swatches and nails).** On blush the dark shades stand out by themselves and the light ones do not, so one dark outline does the job: **every circle and every nail carries an outline of at least 3:1 against the ground under it, at all times, whatever the shade.** The silhouette then never depends on the polish; where the fill also reaches 3:1, it reads twice. Where a dark polish merges with its outline (midnight black on ink, 1.15:1), the fill carries the shape (13.18:1).
+**On light: the ring rule (swatches and skin tones).** On blush the dark shades stand out by themselves and the light ones do not, so **every swatch and skin tone circle carries a ring of at least 3:1 against the ground under it, at all times, whatever the shade.** The nails on the hand had such an outline until J24; on a photo it looked drawn on. They have a soft shadow and shaded edges instead, so a pale nail on a pale hand stays quiet (blush nude French on Fair is the quietest, accepted). That is allowed: the hand is decoration, `aria-hidden`, and the swatch, its ring and the summary name the look.
 
 - **Swatches:** 1 px `--color-contour` (stone-500) ring on the blush-100 card, **5.44:1**.
-- **Nails:** 1.25 px ink-900 outline on blush-200, **11.51:1**. It also carries the French nail bed, which is almost the colour of the section (`frenchBase` 1.02:1), and the pale edges of a chrome nail (highlight stops 1.01 to 1.84:1).
 
-| No. | Shade | Swatch fill vs card (blush-100) | Swatch reads through | Nail fill vs section (blush-200) | Nail reads through |
-|---|---|---|---|---|---|
-| 01 | Blush nude | 1.47 | ring | 1.25 | outline |
-| 02 | Magenta | **7.32** | fill and ring | **6.23** | fill and outline |
-| 03 | Cherry | **9.15** | fill and ring | **7.79** | fill and outline |
-| 04 | Teal cat-eye | **8.29** | fill and ring | **7.06** | fill and outline |
-| 05 | Midnight black | **15.48** | fill and ring | **13.18** | fill |
-| 06 | Chrome silver | 1.35 | ring | 1.15 | outline |
-| 07 | Neon pink | 2.93 | ring | 2.50 | outline |
-| 08 | Peach ombre (tip / cuticle) | 1.63 / 1.16 | ring | 1.38 / 1.01 | outline |
-| 09 | Lilac French | 2.14 | ring | 1.83 | outline |
-| 10 | Sky French | 1.44 | ring | 1.23 | outline |
+| No. | Shade | Swatch fill vs card (blush-100) | Swatch reads through |
+|---|---|---|---|
+| 01 | Blush nude | 1.47 | ring |
+| 02 | Magenta | **7.32** | fill and ring |
+| 03 | Cherry | **9.15** | fill and ring |
+| 04 | Teal cat-eye | **8.29** | fill and ring |
+| 05 | Midnight black | **15.48** | fill and ring |
+| 06 | Chrome silver | 1.35 | ring |
+| 07 | Neon pink | 2.93 | ring |
+| 08 | Peach ombre (tip / cuticle) | 1.63 / 1.16 | ring |
+| 09 | Lilac French | 2.14 | ring |
+| 10 | Sky French | 1.44 | ring |
 
 ---
 
@@ -794,7 +799,7 @@ Focus (rectangle around the cell) and selected (ring around the circle) are diff
 
 Three `<button aria-pressed>`: Almond, Coffin, Square. Each is a single nail outline drawn to the icon spec (§8.1), 48 px, with its word under it in Small. Button box 80 × 96 px (minimums, so larger text can grow the box), 24 px apart: the row is 288 px and fits the 335 px module width at 375 px. **Below 360 px the gap is 16 px** (J11): 272 px, inside the 280 px content width at 320 px. The row may wrap (`flex-wrap`, 16 px row gap), which happens only with larger text. **Forced colours:** the selected underline takes the system `Highlight` colour.
 
-- **Almond:** tapered oval rising to a soft point. **Coffin:** sides taper to a flat, narrower tip with sharp corners. **Square:** straight sides, flat tip, 1.5 px corner softening. All three share the same cuticle curve and width so only the tip changes.
+- **Almond:** tapered oval rising to a rounded tip (J24), the same path as on the hand. **Coffin:** sides taper to a flat, narrower tip with sharp corners. **Square:** straight sides, flat tip, 1.5 px corner softening. All three share the same cuticle curve and width so only the tip changes.
 
 | State | Outline | Fill | Label |
 |---|---|---|---|
@@ -814,7 +819,16 @@ Four `<button aria-pressed>` words in a row: Gloss, Chrome, Cat-eye, French. Tit
 - Default: stone-500 (4.63:1). Hover: ink-900 (11.51:1). Selected: ink-900 plus a 2 px magenta-600 underline (5.07:1) that slides between words (same mechanics as the tabs). Focus ring magenta-600 (5.07:1). Pressed: **ink-900** at `opacity: 0.8` (6.76:1; stone-500 at 80% would drop to 3.21:1, and a tap has no hover state to turn the word ink first).
 - **Phasing (J8):** T2.6 ships a static underline under the selected word; the slide comes after launch, as in Prices (§7.6, J20).
 - **Forced colours:** the selected underline takes the system `Highlight` colour.
-- **Without JS (J9):** the shade, shape and finish groups with their labels are hidden (`noscript:`, `@media (scripting: none)`). The default hand, the niche, the summary, the Call and the note stay.
+- **Without JS (J9):** the skin tone, shade, shape and finish groups with their labels are hidden (`noscript:`, `@media (scripting: none)`). The default hand, the niche, the summary, the Call and the note stay.
+
+### 7.10a Skin tone picker (on blush-200, J24)
+
+Six `<button aria-pressed>` circles directly under the hand, in a group labelled "Skin tone" (Meta, stone-500). Each button's name is the tone's name; the selected name stands beside the row in Small, ink-900, `aria-hidden`, because the pressed button already says it.
+
+- Target 44 × 44 px, circle 28 px, 1 px stone-500 ring (4.63:1 on blush-200), so the pale tones read. Selected: 2 px magenta-600 ring at 3 px offset (5.07:1), as on the swatches. Focus: the standard ring around the target. Hover and pressed as the swatches (§7.8).
+- From 768 px: label, circles, selected name on one line, 16 px apart, 20 px under the stage; the row pulls left by the 8 px of empty target, so the first circle lines up with the label's gap.
+- Below 768 px: label and name on one line, the circles under them across the full module width, the first and last circle flush with its edges; 16 px under the stage.
+- Circle colours, in `content/shades.ts`: Fair `#DEB8A5`, Light `#CFA68D`, Medium `#C6946A`, Tan `#A97F5F`, Brown `#8A6147`, Deep `#66453A`. They keep their real colour in forced colours, like the swatches; the ring takes `CanvasText`, the selected ring `Highlight`.
 
 ### 7.11 Bundle toggle (Offers, on the blush-200 band)
 
@@ -1074,7 +1088,7 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Graphic | Against | Ratio | Result |
 |---|---|---|---|
 | Secondary button border, icon strokes, bundle box (ink-900) | porcelain-50 / blush-200 | 15.01 / 11.51:1 | pass |
-| Shade studio hand line, nail outline, selected shape outline (ink-900) | blush-200 | 11.51:1 | pass |
+| Selected shape outline (ink-900) | blush-200 | 11.51:1 | pass |
 | Inactive shape outline, Sparkle, eyebrow rule (stone-500) | blush-200 | 4.63:1 | pass |
 | Swatch contour ring (`--color-contour`, stone-500) | shade card blush-100 | 5.44:1 | pass |
 | Selected swatch ring and name underline (magenta-600) | shade card blush-100 | 5.95:1 | pass |
@@ -1090,7 +1104,7 @@ Method: WCAG 2.x relative luminance, `(L1 + 0.05) / (L2 + 0.05)`, computed in No
 | Lightbox icon button border and icon (cream-100, T2.5) | lightbox scrim `#321D28` | 13.39:1 | pass |
 | Lightbox icon button icon on its hover fill (cream-100) | plum-800 | 11.19:1 | pass |
 | Rim light contour (cream-100) | niche plum-800 | 11.19:1 | pass |
-| Each polish shade | §3.4 | on light, an outline of at least 3:1 around every circle and nail; in the niche, at least 3:1 against the niche or the rim | pass |
+| Each polish shade | §3.4 | on light, a ring of at least 3:1 around every circle; in the niche, at least 3:1 against the niche or the rim | pass |
 | Ink-900 focus ring | hero video, worst pixel in any text zone | 3.37:1 | pass |
 | Dot leader (blush-300) | porcelain-50 | 1.67:1 | decorative, `aria-hidden` |
 | Strong rule (`--color-rule-strong`, blush-300): bottom bar / Shade studio summary | porcelain-50 / blush-200 | 1.67 / 1.28:1 | decorative |
@@ -1143,12 +1157,12 @@ T3.1 re-check (PRD §10, 22 Dec, Z6): the AVIF posters measure 5.62, 5.05 and 4.
 | Banned phrases from AGENTS.md | None (grep) |
 | Invented facts | No prices, durations, awards or statistics. Shade names are from Tech §6; hex values are design decisions, colour cues taken from the reference photos (style only) and the hero bottle. Copy strings quoted here ("Call to book this look", "Open now · until 18:00", the hand-treatment note) come from the PRD |
 | Pure `#000` / `#FFF` | None; darkest colour `#16121B`, lightest `#FAF6F3` |
-| Contrast below AA | None for text or required UI. Below 3:1 only for decorative hairlines and rules, dot leaders and the shade card's edge, and for the exempt disabled label. Polish fills below 3:1 on light always carry an outline above it (§3.4) |
+| Contrast below AA | None for text or required UI. Below 3:1 only for decorative hairlines and rules, dot leaders and the shade card's edge, and for the exempt disabled label. Polish swatches below 3:1 on light always carry a ring above it, and so do the skin tone circles; the nails on the hand are decoration (§3.4) |
 | Bodoni below 28 px | None; smallest Bodoni use is Tab and H3 at 28 px |
 | Interaction states | Only `transform`, `opacity`, colour, `stroke-dashoffset` |
 | Spacing off the scale | None: paddings, gaps and margins use the 4 px scale steps (§5.1). Component sizes (44, 48, 56, 67, 80, 96, 114 px) and line positions (Lottie 6 px in, focus offset 3 px) are sizes, not spacing |
 | Focus offset | One value, 3 px; the inset bottom bar ring is the single documented exception |
-| Magenta budget | One basis (v1.3): 2.87% of the area above the bottom bar at 375 × 667, 1.68% of 768 × 1024, 1.73% of 1024 × 768, 1.05% of 1440 × 900 for the first screen, 0.71%, 2.25%, 2.39% and 1.46% for Shade studio, measured with real font metrics (§2). Brief screens on the same basis: Offers 2.26%, Visit 0.73%, footer 1.76% at 375 (`docs/design-brief.md` §4.5, §4.11, §4.12) |
+| Magenta budget | One basis (v1.3): 2.87% of the area above the bottom bar at 375 × 667, 1.68% of 768 × 1024, 1.73% of 1024 × 768, 1.05% of 1440 × 900 for the first screen, 0.81%, 2.28%, 2.42% and 1.48% for Shade studio, measured with real font metrics (§2). Brief screens on the same basis: Offers 2.26%, Visit 0.73%, footer 1.76% at 375 (`docs/design-brief.md` §4.5, §4.11, §4.12) |
 | Lottie overlap (F7.4) | Clipped between header and bottom bar, below both in z-order; no text, control or interactive image enters the keep-out margin or lane. Focus rings may reach 5 px into the margin and still clear the line by 8.5 px on mobile, 24.5 px on tablet and 19 px from the lane on desktop (§5.2) |
 | Header at 768 px | Five anchors and the compact Call fit the 688 px content width with 188.8 px left for the logo and its space; the 129 px wordmark leaves 59.8 px before the nav (§7.16) |
 | Hero text on the video | Columns 7 to 12 reach at most 93.1% of the frame (at 1392 px, where the 1200 px cap engages; 93.5% with a focus ring); the safe box x 50 to 94%, y 15 to 70% measures 5.04:1 worst over the poster and all 12 frames (§9, §10.4) |

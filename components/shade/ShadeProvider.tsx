@@ -10,15 +10,17 @@ import {
 
 import {
   readLook,
+  readTone,
   writeLook,
   type LookIds,
-  type LookKey,
+  type PickKey,
 } from "@/lib/look-url";
 
 /**
- * ShadeProvider (F10.7, F10.8; Tech §2, §6; PRD §10, 24 Dec, J3 to J5): the
- * one place that holds the look. `LookButton`, `NailHand` and `LookSummary`
- * read it through `useLook`; the 3D bottle does the same from T4.4.
+ * ShadeProvider (F10.7, F10.8, F10.11; Tech §2, §6; PRD §10, 24 Dec, J3 to
+ * J5, 30 Dec, J24): the one place that holds the look and the skin tone.
+ * `LookButton`, `NailHand`, `LookSummary` and the 3D bottle read them through
+ * `useLook`.
  *
  * The URL is the store. `useSyncExternalStore` reads the query string, with
  * an empty server snapshot, so hydration matches the static HTML (always the
@@ -32,25 +34,32 @@ import {
  * link the state is null, so the first pick there still goes through the
  * router, which sets the state again; later picks write once.
  *
+ * The skin tone is optional: it enters the URL with the first tone pick, and a
+ * link that has a valid one keeps it, so a link without it never changes. A
+ * tone pick is not a look pick: `picks` stays, so no brush starts and nothing
+ * is announced.
+ *
  * The ids and labels arrive as props, so no `content/` module enters client JS.
  */
 
 export type LookLabelOptions = {
-  readonly [K in LookKey]: readonly {
+  readonly [K in PickKey]: readonly {
     readonly id: string;
     readonly label: string;
   }[];
 };
 
 type LookContext = {
-  look: LookIds;
+  look: LookIds & { readonly tone: string };
+  /** False in the static HTML and while it hydrates: the URL is not read yet. */
+  ready: boolean;
   options: LookLabelOptions;
   /**
-   * The visitor's picks so far: 0 for the look the page opened with, which is
+   * The visitor's look picks so far: 0 for the look the page opened with, which is
    * neither announced (J4) nor animated.
    */
   picks: number;
-  pick: (key: LookKey, id: string) => void;
+  pick: (key: PickKey, id: string) => void;
 };
 
 const Context = createContext<LookContext | null>(null);
@@ -91,6 +100,7 @@ type ShadeProviderProps = {
   /** Every allowed id with its display label, in card order. */
   options: LookLabelOptions;
   defaultLook: LookIds;
+  defaultTone: string;
   /** The section's id, written as the hash, so a shared link opens on it. */
   sectionId: string;
   children: ReactNode;
@@ -99,18 +109,24 @@ type ShadeProviderProps = {
 export function ShadeProvider({
   options,
   defaultLook,
+  defaultTone,
   sectionId,
   children,
 }: ShadeProviderProps) {
   const [picks, setPicks] = useState(0);
-  const search = useSyncExternalStore(subscribe, getSearch, () => "");
-  const look = readLook<LookIds>(search, options, defaultLook);
+  const search = useSyncExternalStore(subscribe, getSearch, () => null);
+  /** The tone is `undefined` while the URL has no valid one. */
+  const read = (from: string) => ({
+    ...readLook<LookIds>(from, options, defaultLook),
+    tone: readTone(from, options.tone),
+  });
+  const look = read(search ?? "");
 
-  function pick(key: LookKey, id: string) {
+  function pick(key: PickKey, id: string) {
     const { history, location } = window;
     // From the store, not from `look`: two picks can land before a render.
-    const current = readLook<LookIds>(getSearch(), options, defaultLook);
-    const query = `?${writeLook({ ...current, [key]: id }, location.search)}`;
+    const next = { ...read(getSearch()), [key]: id };
+    const query = `?${writeLook(next, location.search)}`;
     const hash = `#${sectionId}`;
     unsaved = null;
     if (query + hash !== location.search + location.hash) {
@@ -121,9 +137,21 @@ export function ShadeProvider({
         unsavedAt = location.search;
       }
     }
-    setPicks((count) => count + 1);
+    if (key !== "tone") setPicks((count) => count + 1);
     listeners.forEach((listener) => listener());
   }
 
-  return <Context value={{ look, options, picks, pick }}>{children}</Context>;
+  return (
+    <Context
+      value={{
+        look: { ...look, tone: look.tone ?? defaultTone },
+        ready: search !== null,
+        options,
+        picks,
+        pick,
+      }}
+    >
+      {children}
+    </Context>
+  );
 }

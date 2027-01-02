@@ -279,30 +279,32 @@ Full-bleed blush-200 (`bg-band`), ink text, light roles throughout (DS §3.1). T
 **Desktop.**
 1. Heading row: number, eyebrow, H2 in columns 1 to 5; intro (Lead, ink-900) in columns 7 to 11, its last baseline on the H2's last baseline, as in the Gallery (checked from 1024 to 1440 px: the intro never rises above the eyebrow line). **64 px** to the stage.
 2. Stage band, columns 1 to 12, as tall as the niche:
-   - **Hand** in columns 1 to 7: ink-900 1.25 px line art, back of the hand up, five nails (almond in the default look), one new drawing in the style of the first logo badge's hand, which showed only four nails (J7, DS §3.3). It lies across the stage, scaled to the stage's height and left aligned, with every finger and nail in full; the forearm fades out before the right edge of columns 1 to 7 (DS §3.3).
+   - **Hand** in columns 1 to 7: a realistic hand, back up, five nails (almond in the default look), in the selected skin tone (J24, DS §3.3). It lies across the stage, left aligned, with every finger and nail in full and the start of the wrist; the wrist fades out at the right edge of columns 1 to 7 (DS §3.3).
    - **Niche** in columns 9 to 12: `--color-niche`, 4:5, width `min(100%, 320px)`, flush with the right content edge, ledge in `--color-ledge` at the bottom 18% (DS §3.1). It is 320 × 400 px from 1197 px up; below that columns 9 to 12 are narrower than 320 px, so it is 263 × 329 px at 1024 and 288 × 360 px at 1100. The stage takes the niche's height, so there is no empty strip above it.
    - Until T4.4 the niche is empty CSS, `aria-hidden`; T4.4 puts the 3D bottle in it and keeps it as the loading placeholder (J6).
    - Caption 8 px under the niche, on its left edge: "Drag to turn the bottle" (Caption, stone-500), rendered only when the canvas is live. Its 18 px line is reserved at all times from 768 px, so nothing moves when the canvas goes live.
-3. Console, 32 px below the caption's line (58 px below the stage): shade card (blush-100 panel, 5 × 2 swatches, DS §7.8) in columns 1 to 7; columns 8 to 12 hold the Shape group (three nail-outline buttons, DS §7.9) above the Finish group (four words, DS §7.10), each with a Meta label in stone-500, 16 px above its controls (label line box to button box). The Shape label is level with the card's top edge; Shape to Finish 48 px. The shade card has no visible label: "Shade" is only the group's accessible name (DS §7.8).
+   - **Skin tone** (DS §7.10a) directly under the hand, 20 px below the stage, in columns 1 to 7.
+3. Console, 32 px below the skin tone row: shade card (blush-100 panel, 5 × 2 swatches, DS §7.8) in columns 1 to 7; columns 8 to 12 hold the Shape group (three nail-outline buttons, DS §7.9) above the Finish group (four words, DS §7.10), each with a Meta label in stone-500, 16 px above its controls (label line box to button box). The Shape label is level with the card's top edge; Shape to Finish 48 px. The shade card has no visible label: "Shade" is only the group's accessible name (DS §7.8).
 4. Summary block, 40 px below the card, a 1 px blush-300 rule on top (`--color-rule-strong`), in columns 1 to 7, stacked: 24 px; label "Your look" (Meta) with the Sparkle icon (24 px, 8 px before the label); 8 px; the summary line in H3 style, ink-900; 24 px; **"Call to book this look" under the summary** (primary, magenta-600, standard with phone icon; F10.9); 12 px; the note (Small, stone-500). Columns 8 to 12 stay empty, so nothing sits beside the summary and the Call. The summary line alone may run past column 7: at 1024 px the widest look, "Midnight black · Almond · Chrome", is 476.7 px against 476.6 px of columns 1 to 7, and would wrap and push the Call down by a line.
-At 1440 × 900 the stage, its caption and the shade card fit one screen together (400 + 26 + 32 + 290 = 748 px of the 828 px under the header, measured), so a swatch click and its result are seen at once. The same holds at 1024 × 768 (329 + 26 + 32 + 289 = 676 of 696 px). At 1366 × 768 it does not: 748 of 696 px, so the bottom of the card's second row sits 52 px below the fold when the stage is at the top.
+At 1440 × 900 the stage, the skin tone row and the shade card still fit one screen under the header; at 1024 × 768 and 1366 × 768 the bottom of the card does not (the first row of swatches does).
 
 **768 to 1023.** Heading block on top (standard stack, §4.3), 48 px to the stage. Stage 320 px tall: hand on the left in the remaining width, niche 256 × 320 on the right, one `--spacing-gutter` apart (hand box 413 px at 768). The caption's line and 32 px, as on desktop. Shade card full width (cells 137 to 188 px, 288 px tall). 32 px; Shape and Finish side by side in two equal columns, one gutter apart (334 px each at 768; the rows are 288 and 300 px), labels level. 40 px; the summary's rule, then the summary and Call as on desktop.
 
 **Mobile.** Every module spans the full 335 px (DS §5.2).
 1. Heading block beside the number column, 48 px to the stage.
-2. Stage row, 220 px tall: hand in the left 183 px, niche 136 × 170 px (4:5) on the right, bottom-aligned, 16 px apart. The drag hint (Caption, stone-500, only with a live canvas) sits on two lines in the free 50 px above the niche, on its left edge, so nothing moves when it appears (J19). The hand is the same drawing turned fingers-up and cropped at the wrist on the stage's bottom edge (J7). The niche keeps its size at every width below 768 px and the hand's box takes the rest (128 px at 320, 575 px at 767), the hand centred in it at no more than the stage's height.
+2. Stage row, 220 px tall: hand in the left 183 px, niche 136 × 170 px (4:5) on the right, bottom-aligned, 16 px apart. The drag hint (Caption, stone-500, only with a live canvas) sits on two lines in the free 50 px above the niche, on its left edge, so nothing moves when it appears (J19). The hand stands fingers-up, cropped by the stage's bottom edge (J24). The niche keeps its size at every width below 768 px and the hand's box takes the rest (128 px at 320, 575 px at 767), the hand centred in it at no more than the stage's height.
+   **Skin tone** (DS §7.10a), 16 px below the stage: label and selected name on one line, six circles across the full width under it.
 3. Shade card, 16 px below: 5 × 2 cells of 67 × 114 px (DS §7.8), hex hidden. Panel height 16 + 114 + 8 + 114 + 16 = 268 px.
-   At 375 × 667 the stage and the shade card take 220 + 16 + 268 = 504 px (504.4 measured) of the 547 px between header and bottom bar, so every swatch tap shows its result on screen.
+   With the skin tone row between them, the stage and the whole shade card no longer fit one screen at 375 × 667 (J24); the stage and the first row of swatches do.
 4. 32 px; Shape row (288 px, DS §7.9); 32 px; Finish row (291 px measured), each with its Meta label 16 px above. Below 360 px both rows use 16 px gaps instead of 24, so they fit the 280 px content width at 320 (272 and 268 px).
 5. 40 px; the blush-300 rule; 24 px; "Your look" label; 8 px; the summary line in H3 at 28 px: the widest combination, "Midnight black · Almond · Chrome", measures 439.1 px, so it takes two lines at 335 px (and at 280 px; checked for all 120 looks); the summary box reserves two lines (68 px) so changing the look never shifts the Call button. One line from 768 up (439.1 px in 688; 500.9 px at 32 px in 676 on desktop).
 6. "Call to book this look" (**secondary**: 1 px ink outline, no fill, ink label and phone icon; standard size, full width; J14) 24 px under the reserved lines, note 12 px under it.
 
-**Without JS (J9).** The shade card and the Shape and Finish groups are hidden and take no space; the default hand, the niche, the summary ("Magenta · Almond · Gloss"), the Call and the note stay, the summary's rule 40 px below the stage block.
+**Without JS (J9).** The skin tone row, the shade card and the Shape and Finish groups are hidden and take no space; the Medium hand in the default look, the niche, the summary ("Magenta · Almond · Gloss"), the Call and the note stay, the summary's rule 40 px below the stage block.
 
-**Contrast (DS §10.1, §10.3).** On blush-200: H2, intro, summary and the secondary Call ink-900 11.51:1; number, eyebrow, group labels, inactive shapes and finish words, note and drag hint stone-500 4.63:1; selected underlines magenta-600 5.07:1. On the blush-100 card: swatch names ink-900 13.52:1; numbers and hex stone-500 5.44:1; selected ring and name underline magenta-600 5.95:1. Primary Call label porcelain-50 on magenta-600 6.61:1. Every swatch and nail has an outline of at least 3:1 whatever its shade (DS §3.4).
+**Contrast (DS §10.1, §10.3).** On blush-200: H2, intro, summary and the secondary Call ink-900 11.51:1; number, eyebrow, group labels, inactive shapes and finish words, note and drag hint stone-500 4.63:1; selected underlines magenta-600 5.07:1. On the blush-100 card: swatch names ink-900 13.52:1; numbers and hex stone-500 5.44:1; selected ring and name underline magenta-600 5.95:1. Primary Call label porcelain-50 on magenta-600 6.61:1. Every swatch and skin tone circle has a ring of at least 3:1 whatever its colour (DS §3.4).
 
-**Magenta (DS §2).** Worst case 0.71% at 375, 2.25% at 768, 2.39% at 1024 and 1.46% at 1440. A full-width magenta Call at 375 would be 7.11% on its own, so it is the secondary button there and the bottom bar carries the magenta Call. The polish on the nails and swatches is content and is not counted.
+**Magenta (DS §2).** Worst case 0.81% at 375, 2.28% at 768, 2.42% at 1024 and 1.48% at 1440. A full-width magenta Call at 375 would be 7.11% on its own, so it is the secondary button there and the bottom bar carries the magenta Call. The polish on the nails and swatches is content and is not counted.
 
 ### 4.8 The studio, 06
 
@@ -485,6 +487,7 @@ Screen readers hear the numeral and line as one sentence, for example "10% off n
 | `shades.number` | No. {nn} (for example "No. 04"; `aria-hidden`) |
 | shape labels | Almond · Coffin · Square |
 | finish labels | Gloss · Chrome · Cat-eye · French |
+| skin tone labels | Fair · Light · Medium · Tan · Brown · Deep |
 | `shades.default` | magenta · almond · gloss, shown as "Magenta · Almond · Gloss" |
 
 ### 5.5 `content/faq.ts` (F13; 8 questions)
@@ -628,7 +631,8 @@ Captions name what is shown (style, shape); they do not claim a client or a date
 |---|---|
 | `shadeStudio.eyebrow` | Shade studio |
 | `shadeStudio.heading` | Try it on the *hand* first |
-| `shadeStudio.intro` | Pick a shade, a shape and a finish. The hand and the bottle change together, and the page address keeps your look so you can send it to a friend. |
+| `shadeStudio.intro` | Pick your skin tone, then a shade, a shape and a finish. The hand and the bottle change together, and the page address keeps your look so you can send it to a friend. |
+| `shadeStudio.groupTone` | Skin tone |
 | `shadeStudio.groupShade` | Shade |
 | `shadeStudio.groupShape` | Shape |
 | `shadeStudio.groupFinish` | Finish |
@@ -637,7 +641,7 @@ Captions name what is shown (style, shape); they do not claim a client or a date
 | `shadeStudio.summary` | {shade} · {shape} · {finish} (each "·" is `aria-hidden` with a visually hidden comma, so it is read "Teal cat-eye, Almond, Gloss") |
 | `shadeStudio.call` | Call to book this look |
 | `shadeStudio.note` | Colours on screen are a guide, so mention the look when you ring. |
-| `shadeStudio.bottleAlt` | Nail polish bottle filled with {shade} (static fallback image only; the canvas and the SVG hand are `aria-hidden`) |
+| `shadeStudio.bottleAlt` | Nail polish bottle filled with {shade} (static fallback image only; the canvas and the hand are `aria-hidden`) |
 
 **The studio, 06**
 

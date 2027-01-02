@@ -169,6 +169,29 @@ export const defaultLook = {
 /** Swatch number label (`shades.number`), `aria-hidden`; `{nn}` is the shade's `no`. */
 export const shadeNumber = "No. {nn}";
 
+/** Skin tone of the hand (DS §7.10a; PRD §10, 30 Dec, J24), its circle's colour. */
+export type Tone = {
+  /** URL value (`&tone=deep`) and part of the photo's file name. */
+  readonly id: string;
+  readonly name: string;
+  readonly hex: Hex;
+};
+
+/** Picker order, light to dark. */
+export const tones = [
+  { id: "fair", name: "Fair", hex: "#DEB8A5" },
+  { id: "light", name: "Light", hex: "#CFA68D" },
+  { id: "medium", name: "Medium", hex: "#C6946A" },
+  { id: "tan", name: "Tan", hex: "#A97F5F" },
+  { id: "brown", name: "Brown", hex: "#8A6147" },
+  { id: "deep", name: "Deep", hex: "#66453A" },
+] as const satisfies readonly Tone[];
+
+export type ToneId = (typeof tones)[number]["id"];
+
+/** Shown for a link without a valid `tone`; not part of the look (J24). */
+export const defaultTone = "medium" satisfies ToneId;
+
 /** Nail bed colour under any French tip (sheer nude, DS §3.2). */
 export const frenchBase = "#F2D6CE" satisfies Hex;
 
@@ -205,15 +228,15 @@ export const finishMaterials = {
 } as const satisfies Record<FinishId, FinishMaterial>;
 
 /**
- * SVG hand finish recipes (DS §3.3), as shares of the nail length. Colours
- * come from the shade (and the cream-100 token for the gloss highlight); none
- * are set here.
- * - cat-eye: the band is 18% of the nail length, angled 20°, and rests 40% from the tip;
- *   it fades in and out across its thickness (`bandStops`, J11);
- * - french: the smile curve sits at 72% of the nail length, measured from the cuticle.
+ * Finish recipes of the nails on the hand (DS §3.3), as shares of the nail
+ * length. Colours come from the shade; none are set here.
+ * - cat-eye: the band is 36% of the nail length, angled 20°, and rests 40%
+ *   from the tip; it fades in and out across its thickness (`bandStops`, J24);
+ * - french: the smile curve sits at 72% of the nail length, measured from the
+ *   cuticle.
+ * Gloss is the shade under the shared light of `nailLight`.
  */
 type HandFinishShapes = {
-  readonly gloss: { readonly highlightOpacity: number };
   readonly chrome: {
     readonly stops: readonly {
       readonly offset: number;
@@ -232,13 +255,12 @@ type HandFinishShapes = {
   readonly french: { readonly smileFromCuticle: number };
 };
 
-/** One exact recipe shape per finish id; a finish without a shape fails `tsc`. */
+/** One exact recipe shape per finish id; a missing one fails `tsc`. */
 export type HandFinishes = {
-  readonly [F in FinishId]: HandFinishShapes[F];
+  readonly [F in Exclude<FinishId, "gloss">]: HandFinishShapes[F];
 };
 
 export const handFinishes = {
-  gloss: { highlightOpacity: 0.6 },
   chrome: {
     stops: [
       { offset: 0, colour: "highlight" },
@@ -248,15 +270,107 @@ export const handFinishes = {
     ],
   },
   "cat-eye": {
-    bandLength: 0.18,
+    bandLength: 0.36,
     bandAngleDeg: 20,
     restFromTip: 0.4,
     bandStops: [
       { offset: 0, opacity: 0 },
-      { offset: 1 / 3, opacity: 1 },
-      { offset: 2 / 3, opacity: 1 },
+      { offset: 0.42, opacity: 1 },
+      { offset: 0.58, opacity: 1 },
       { offset: 1, opacity: 0 },
     ],
   },
   french: { smileFromCuticle: 0.72 },
 } as const satisfies HandFinishes;
+
+/** A stop of a gradient in one colour that only changes its opacity. */
+export type LightStop = { readonly offset: number; readonly opacity: number };
+/** A stop that is either the light or ink. */
+export type MetalStop = LightStop & { readonly colour: "light" | "ink" };
+
+/**
+ * Light and shade on the hand's nails (DS §3.3; PRD §10, 30 Dec, J24), in the
+ * nail's 48 × 48 frame. Ink is the ink-900 token. `softness` is how far an edge
+ * fades, the standard deviation of a blur. How strong a part is under each
+ * finish is switched in `app/globals.css`, with the layers.
+ */
+export const nailLight = {
+  light: "#FFF9F6",
+  /** Ink over the polish: across from the left wall, along from the cuticle. */
+  shading: {
+    across: [
+      { offset: 0, opacity: 0.34 },
+      { offset: 0.14, opacity: 0.08 },
+      { offset: 0.32, opacity: 0 },
+      { offset: 0.7, opacity: 0 },
+      { offset: 0.88, opacity: 0.16 },
+      { offset: 1, opacity: 0.46 },
+    ],
+    along: [
+      { offset: 0, opacity: 0.34 },
+      { offset: 0.07, opacity: 0.06 },
+      { offset: 0.2, opacity: 0 },
+      { offset: 0.72, opacity: 0 },
+      { offset: 1, opacity: 0.2 },
+    ],
+  },
+  /** The bright strip left of the centre line, cuticle to tip. */
+  reflection: {
+    stops: [
+      { offset: 0, opacity: 0 },
+      { offset: 0.12, opacity: 0.75 },
+      { offset: 0.5, opacity: 0.5 },
+      { offset: 0.85, opacity: 0.7 },
+      { offset: 1, opacity: 0 },
+    ],
+    softness: 0.55,
+  },
+  /** The faint second one on the right, gloss only. */
+  glow: { width: 1.6, opacity: 0.28, softness: 1.3 },
+  /** Metal over the chrome gradient, across the nail. */
+  metal: [
+    { offset: 0, colour: "ink", opacity: 0.35 },
+    { offset: 0.12, colour: "light", opacity: 0.1 },
+    { offset: 0.24, colour: "light", opacity: 0.95 },
+    { offset: 0.36, colour: "light", opacity: 0.35 },
+    { offset: 0.5, colour: "ink", opacity: 0.05 },
+    { offset: 0.66, colour: "ink", opacity: 0.5 },
+    { offset: 0.78, colour: "ink", opacity: 0.12 },
+    { offset: 0.88, colour: "light", opacity: 0.7 },
+    { offset: 1, colour: "ink", opacity: 0.35 },
+  ],
+  /** The light line along the cuticle. */
+  cuticle: { width: 0.45, opacity: 0.3, softness: 0.55 },
+  /** The nail's own shadow on the finger. */
+  shadow: { x: 0.35, y: 0.55, opacity: 0.42, softness: 0.95 },
+  /** The sheer base under a French tip: the finger shows through at the cuticle. */
+  frenchBase: [
+    { offset: 0, colour: "#F0C9BF", opacity: 0.46 },
+    { offset: 0.5, colour: "#F0C9BF", opacity: 0.62 },
+    { offset: 0.85, colour: frenchBase, opacity: 0.92 },
+    { offset: 1, colour: frenchBase, opacity: 1 },
+  ],
+} as const satisfies {
+  readonly light: Hex;
+  readonly shading: Record<"across" | "along", readonly LightStop[]>;
+  readonly reflection: {
+    readonly stops: readonly LightStop[];
+    readonly softness: number;
+  };
+  readonly glow: Line;
+  readonly metal: readonly MetalStop[];
+  readonly cuticle: Line;
+  readonly shadow: {
+    readonly x: number;
+    readonly y: number;
+    readonly opacity: number;
+    readonly softness: number;
+  };
+  readonly frenchBase: readonly (LightStop & { readonly colour: Hex })[];
+};
+
+type Line = {
+  readonly width: number;
+  readonly opacity: number;
+  readonly softness: number;
+};
